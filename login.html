@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BVIMR — College Buddy | Neo-Brutalist Unified Portal Login</title>
+    <meta name="description" content="Secure unified authentication and direct workspace routing for BVIMR Students, Faculty, and Administrators.">
+
+    <!-- Typography: Cabinet Grotesk & Satoshi via Fontshare -->
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,400&f[]=satoshi@700,500,400&display=swap" rel="stylesheet">
+
+    <!-- Neo-Brutalist Design System Core Stylesheet -->
+    <link rel="stylesheet" href="neo-brutalist.css">
+
+    <style>
+        /* =====================================================================
+           LOGIN PORTAL SPECIFIC NEO-BRUTALIST STYLING
+           Strict 2px black borders, 0px blur hard shadows, yellow/sage/charcoal palette
+           ===================================================================== */
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--nb-primary); /* #ffe17c */
+            background-image: radial-gradient(rgba(0, 0, 0, 0.12) 2px, transparent 2px);
+            background-size: 32px 32px;
+            color: #000000;
+        }
+
+        /* Fixed Navigation Header */
+        .login-nav-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5rem; /* 80px (h-20) */
+            background-color: var(--nb-primary);
+            border-bottom: 2px solid #000000;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            box-sizing: border-box;
+        }
+
+        .login-brand-link {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+            color: #000000;
+        }
+
+        .login-brand-icon {
+            width: 2.5rem; /* 40px (10x10 Tailwind scale) */
+            height: 2.5rem;
+            background-color: #000000;
+            border: 2px solid #000000;
+            box-shadow: 3px 3px 0px 0px #000000;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .login-header-links {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .login-header-link {
+            font-family: var(--nb-font-body);
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #000000;
+            text-decoration: none;
+            padding: 0.35rem 0.65rem;
+            border-radius: 4px;
+            transition: var(--nb-transition-fast);
+        }
+
+        .login-header-link:hover {
+            background-color: #000000;
+            color: var(--nb-primary);
+            text-decoration: none;
+        }
+
+        /* Main Viewport Container */
+        .login-main-stage {
+            flex: 1;
+            padding-top: calc(5rem + 2.5rem);
+            padding-bottom: 4rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        /* ---------------------------------------------------------------------
+           SCREEN 1: WELCOME PORTAL SELECTION (Default View)
+           --------------------------------------------------------------------- */
+        .welcome-portal-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .welcome-header-center {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 3rem;
+        }
+
+        .portal-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            width: 100%;
+            margin-bottom: 2.5rem;
+        }
+
+        .portal-picker-card {
+            border: 2px solid #000000;
+            border-radius: 1rem;
+            padding: 2.25rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 8px 8px 0px 0px #000000;
+            transition: var(--nb-transition-push);
+            position: relative;
+            background-color: #ffffff;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .portal-picker-card:hover {
+            transform: translate(3px, 3px);
+            box-shadow: 5px 5px 0px 0px #000000;
+        }
+
+        /* Card color themes */
+        .portal-card-student {
+            background-color: var(--nb-accent); /* Sage #b7c6c2 */
+            color: #000000;
+        }
+
+        .portal-card-faculty {
+            background-color: var(--nb-primary); /* Yellow #ffe17c */
+            color: #000000;
+        }
+
+        .portal-card-admin {
+            background-color: #272727;          /* Charcoal #272727 */
+            color: #ffffff;                     /* White text */
+        }
+
+        .portal-card-admin h2,
+        .portal-card-admin h3,
+        .portal-card-admin p,
+        .portal-card-admin span {
+            color: #ffffff;
+        }
+
+        .portal-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.85rem;
+            border: 2px solid #000000;
+            border-radius: var(--nb-radius-full);
+            font-family: var(--nb-font-heading);
+            font-weight: 800;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            box-shadow: 2px 2px 0px 0px #000000;
+            margin-bottom: 1.25rem;
+            align-self: flex-start;
+        }
+
+        .portal-icon-container {
+            width: 4rem;
+            height: 4rem;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 3px 3px 0px 0px #000000;
+            margin-bottom: 1.25rem;
+        }
+
+        .portal-card-admin .portal-icon-container {
+            background-color: var(--nb-primary);
+            color: #000000;
+        }
+
+        .portal-card-title {
+            font-family: var(--nb-font-heading);
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            margin: 0 0 0.75rem 0;
+            line-height: 1.15;
+        }
+
+        .portal-card-desc {
+            font-family: var(--nb-font-body);
+            font-weight: 500;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1.75rem;
+        }
+
+        .portal-action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: auto;
+        }
+
+        /* ---------------------------------------------------------------------
+           SCREEN 2: SMART LOGIN FORM SCREEN
+           --------------------------------------------------------------------- */
+        .login-card-container {
+            width: 100%;
+            max-width: 580px;
+            background-color: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 1rem;
+            box-shadow: 12px 12px 0px 0px #000000; /* 12px hard shadow */
+            padding: 2.5rem;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .btn-back-portals {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: #f4f4f5;
+            border: 2px solid #000000;
+            border-radius: var(--nb-radius-md);
+            box-shadow: var(--nb-shadow-xs);
+            font-family: var(--nb-font-heading);
+            font-weight: 800;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding: 0.45rem 0.95rem;
+            cursor: pointer;
+            margin-bottom: 1.75rem;
+            color: #000000;
+            transition: var(--nb-transition-fast);
+        }
+
+        .btn-back-portals:hover {
+            background-color: var(--nb-primary);
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px 0px #000000;
+        }
+
+        /* Role Selector Tabs */
+        .role-selector-wrap {
+            margin-bottom: 1.5rem;
+        }
+
+        .role-selector-heading {
+            font-family: var(--nb-font-heading);
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.6rem;
+            display: block;
+        }
+
+        .role-cards-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .role-card {
+            border: 2px solid #000000;
+            border-radius: 8px;
+            background-color: #f4f4f5;
+            box-shadow: 3px 3px 0px 0px #000000;
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--nb-transition-fast);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .role-card:hover {
+            transform: translate(1px, 1px);
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+
+        .role-card.active {
+            background-color: var(--nb-primary);
+            box-shadow: 4px 4px 0px 0px #000000;
+            transform: translate(-1px, -1px);
+        }
+
+        .role-card-name {
+            font-family: var(--nb-font-heading);
+            font-weight: 800;
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            margin-top: 0.35rem;
+            color: #000000;
+        }
+
+        .role-card-badge {
+            font-size: 0.7rem;
+            font-family: var(--nb-font-body);
+            font-weight: 600;
+            color: #52525b;
+        }
+
+        /* Role Context Banner */
+        .role-context-banner {
+            border: 2px solid #000000;
+            border-radius: 8px;
+            box-shadow: 4px 4px 0px 0px #000000;
+            padding: 0.85rem 1.15rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-family: var(--nb-font-body);
+            font-size: 0.9rem;
+            line-height: 1.45;
+            background-color: var(--nb-accent);
+            color: #000000;
+        }
+
+        /* Form Controls */
+        .login-input-group {
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .input-relative-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 10px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            color: #000000;
+        }
+
+        .password-toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .form-options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            font-family: var(--nb-font-body);
+            font-size: 0.88rem;
+        }
+
+        .custom-checkbox-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            user-select: none;
+            font-weight: 600;
+        }
+
+        .forgot-link {
+            font-weight: 700;
+            color: #000000;
+            text-decoration: underline;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            .portal-selection-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .login-header-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =======================================================================
+         NAVIGATION HEADER (Fixed, 80px, #ffe17c, 2px solid black border)
+         ======================================================================= -->
+    <header class="login-nav-header">
+        <a href="index.html" class="login-brand-link" title="College Buddy Home">
+            <div class="login-brand-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffe17c" stroke="#000000" stroke-width="1.5">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+            </div>
+            <div style="display: flex; flex-direction: column; line-height: 1.1;">
+                <span style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.25rem; text-transform: uppercase;">COLLEGE BUDDY</span>
+                <span style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #272727;">UNIFIED PORTAL GATEWAY</span>
+            </div>
+        </a>
+
+        <!-- Quick Navigation -->
+        <nav class="login-header-links" aria-label="Portal Navigation">
+            <a href="index.html" class="login-header-link">Landing Home</a>
+        </nav>
+
+        <div>
+            <a href="index.html" class="nb-btn nb-btn-sm nb-btn-dark">
+                <span>&larr; Campus Home</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- =======================================================================
+         MAIN AUTHENTICATION STAGE
+         ======================================================================= -->
+    <main class="login-main-stage">
+
+        <!-- ===================================================================
+             SCREEN 1: WELCOME PORTAL SELECTION (Shown by default)
+             3 Portal Cards (Student, Faculty, Admin)
+             =================================================================== -->
+        <div id="welcome-portal-screen" class="welcome-portal-stage">
+            
+            <div class="welcome-header-center">
+                <span class="nb-pill nb-pill-white" style="margin-bottom: 0.85rem;">BVIMR ACADEMIC DIRECTORY</span>
+                <h1 class="nb-h1" style="font-size: clamp(2.25rem, 4.5vw, 3.5rem); text-transform: uppercase; margin: 0 0 1rem 0;">
+                    CHOOSE YOUR WORKSPACE PORTAL
+                </h1>
+                <p style="font-size: 1.15rem; font-family: var(--nb-font-body); font-weight: 500; color: #171e19; margin: 0;">
+                    Select your institutional role to launch your dedicated environment or sign in with your college credentials.
+                </p>
+            </div>
+
+            <!-- Active Session Banner (shown only if already signed in) -->
+            <div id="active-session-banner" class="nb-alert nb-alert-primary" style="display: none; width: 100%; max-width: 780px; margin-bottom: 2rem; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <div class="nb-alert-title" id="active-session-title">Active Session Detected</div>
+                    <div id="active-session-desc" style="font-size: 0.9rem; font-weight: 600;">You are currently signed in.</div>
+                </div>
+                <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                    <a href="#" id="btn-continue-session" class="nb-btn nb-btn-sm nb-btn-dark">Open My Portal &rarr;</a>
+                    <button type="button" id="btn-logout-session" class="nb-btn nb-btn-sm nb-btn-secondary">Sign Out</button>
+                </div>
+            </div>
+
+            <!-- 3 Neo-Brutalist Portal Cards -->
+            <div class="portal-selection-grid">
+                
+                <!-- 1. Student Portal Card -->
+                <div class="portal-picker-card portal-card-student portal-card" data-portal-role="student">
+                    <div>
+                        <div class="portal-badge-pill" style="background-color: #ffffff; color: #000000;">
+                            STUDENT ACCESS
+                        </div>
+                        <div class="portal-icon-container">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                            </svg>
+                        </div>
+                        <h2 class="portal-card-title">Student Portal</h2>
+                        <p class="portal-card-desc">
+                            Real-time 75% attendance engine, safe bunk calculator, lecture timetable, coursework assignments, and marks ledger.
+                        </p>
+                    </div>
+
+                    <div class="portal-action-btns">
+                        <button type="button" class="nb-btn nb-btn-dark nb-btn-block js-open-login" data-open-login="student">
+                            <span>Sign In as Student &rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Faculty Portal Card -->
+                <div class="portal-picker-card portal-card-faculty portal-card" data-portal-role="faculty">
+                    <div>
+                        <div class="portal-badge-pill" style="background-color: #ffffff; color: #000000;">
+                            FACULTY ACCESS
+                        </div>
+                        <div class="portal-icon-container">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                                <line x1="8" y1="6" x2="16" y2="6"/>
+                                <line x1="8" y1="10" x2="14" y2="10"/>
+                            </svg>
+                        </div>
+                        <h2 class="portal-card-title">Faculty Portal</h2>
+                        <p class="portal-card-desc">
+                            Class attendance logger, internal marks entry matrix, coursework publisher, and submission evaluation.
+                        </p>
+                    </div>
+
+                    <div class="portal-action-btns">
+                        <button type="button" class="nb-btn nb-btn-dark nb-btn-block js-open-login" data-open-login="faculty">
+                            <span>Sign In as Faculty &rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Admin Portal Card -->
+                <div class="portal-picker-card portal-card-admin portal-card" data-portal-role="admin">
+                    <div>
+                        <div class="portal-badge-pill" style="background-color: var(--nb-primary); color: #000000;">
+                            ADMIN ACCESS
+                        </div>
+                        <div class="portal-icon-container">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <polyline points="9 12 11 14 15 10"/>
+                            </svg>
+                        </div>
+                        <h2 class="portal-card-title" style="color: #ffffff;">Executive Admin</h2>
+                        <p class="portal-card-desc" style="color: #b7c6c2;">
+                            Student &amp; faculty directory provisioning, live feedback audits, class assignments, and audit logs.
+                        </p>
+                    </div>
+
+                    <div class="portal-action-btns">
+                        <button type="button" class="nb-btn nb-btn-primary nb-btn-block js-open-login" data-open-login="admin">
+                            <span>Sign In as Admin &rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ===================================================================
+             SCREEN 2: SMART LOGIN FORM SCREEN (Hidden by default, shown on click)
+             =================================================================== -->
+        <div id="login-form-screen" class="login-card-container" style="display: none;" aria-hidden="true">
+            
+            <!-- Return to Portals Button -->
+            <button type="button" id="btn-back-to-portals" class="btn-back-portals" aria-label="Back to portal selection">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+                <span>&larr; Back to Portals</span>
+            </button>
+
+            <!-- Card Header -->
+            <div style="margin-bottom: 1.5rem;">
+                <span class="nb-pill nb-pill-primary" style="margin-bottom: 0.5rem;">BVIMR NEW DELHI</span>
+                <h2 class="nb-h2" style="font-size: 1.85rem; text-transform: uppercase; margin: 0 0 0.35rem 0;">
+                    UNIFIED LOGIN GATEWAY
+                </h2>
+                <p style="font-family: var(--nb-font-body); font-size: 0.92rem; color: #52525b; margin: 0;">
+                    Select your active academic role to sign in or jump directly to your environment.
+                </p>
+            </div>
+
+            <!-- Role Selector Tabs inside Form -->
+            <div class="role-selector-wrap">
+                <span class="role-selector-heading">1. Select Authentication Role</span>
+                <div class="role-cards-bar" role="tablist">
+                    <!-- Student -->
+                    <div class="role-card active" data-role="student" role="tab" aria-selected="true" tabindex="0">
+                        <span style="font-size: 1.15rem;">🎓</span>
+                        <span class="role-card-name">Student</span>
+                        <span class="role-card-badge">BCA Class</span>
+                    </div>
+
+                    <!-- Faculty -->
+                    <div class="role-card" data-role="faculty" role="tab" aria-selected="false" tabindex="0">
+                        <span style="font-size: 1.15rem;">📚</span>
+                        <span class="role-card-name">Faculty</span>
+                        <span class="role-card-badge">Professor</span>
+                    </div>
+
+                    <!-- Admin -->
+                    <div class="role-card" data-role="admin" role="tab" aria-selected="false" tabindex="0">
+                        <span style="font-size: 1.15rem;">⚡</span>
+                        <span class="role-card-name">Admin</span>
+                        <span class="role-card-badge">Management</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Context Banner -->
+            <div id="role-context-banner" class="role-context-banner">
+                <span style="font-size: 1.25rem;">✦</span>
+                <span id="role-context-text">
+                    Signing in as <strong>Student</strong>. Access your BCA attendance records, semester marks, timetable, and assignments.
+                </span>
+            </div>
+
+            <!-- Authentication Form -->
+            <form id="smart-login-form" novalidate autocomplete="on">
+                <!-- Identifier Input -->
+                <div class="login-input-group">
+                    <label id="login-identifier-label" for="login-identifier" class="nb-label">
+                        Institutional Email
+                    </label>
+                    <div class="input-relative-wrap">
+                        <input 
+                            type="email" 
+                            id="login-identifier" 
+                            class="nb-input" 
+                            placeholder="e.g. student@bvimr.edu" 
+                            required 
+                            autocomplete="email"
+                        >
+                    </div>
+                    <span id="login-identifier-hint" style="display: block; font-family: var(--nb-font-body); font-size: 0.78rem; color: #71717a; margin-top: 0.35rem;">
+                        Enter your registered college email address
+                    </span>
+                </div>
+
+                <!-- Password Input -->
+                <div class="login-input-group">
+                    <label for="login-password" class="nb-label">
+                        Password
+                    </label>
+                    <div class="input-relative-wrap">
+                        <input 
+                            type="password" 
+                            id="login-password" 
+                            class="nb-input" 
+                            placeholder="Enter your password" 
+                            required 
+                            autocomplete="current-password"
+                        >
+                        <button type="button" id="btn-toggle-password" class="password-toggle-btn" aria-label="Show password" title="Toggle password visibility">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="form-options-row">
+                    <label class="custom-checkbox-wrap" for="login-remember">
+                        <input type="checkbox" id="login-remember" class="nb-checkbox" checked>
+                        <span>Remember this device</span>
+                    </label>
+                    <a href="#" id="link-forgot-password" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="btn-login-submit" class="nb-btn nb-btn-dark nb-btn-block" style="padding: 1rem; font-size: 1.05rem;">
+                    <span id="btn-login-text">Sign In as Student</span>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </button>
+
+                <!-- Feedback Toast Banner -->
+                <div id="login-toast-banner" class="nb-alert" style="display: none; margin-top: 1.25rem;">
+                    <span style="font-size: 1.15rem;">⚡</span>
+                    <span id="login-toast-message">Status notification</span>
+                </div>
+            </form>
+
+        </div>
+
+    </main>
+
+    <!-- =======================================================================
+         MODAL: FORGOT PASSWORD
+         ======================================================================= -->
+    <div id="modal-forgot-password" class="nb-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-forgot-title">
+        <div class="nb-modal">
+            <div class="nb-modal-header">
+                <h3 id="modal-forgot-title" class="nb-modal-title">Password Recovery</h3>
+                <button type="button" class="nb-modal-close js-close-modal" aria-label="Close dialog">&times;</button>
+            </div>
+            <div class="nb-modal-body">
+                <p>Recovering credentials for <strong id="modal-forgot-role-name">Student</strong> role.</p>
+                <p>Please contact your departmental BCA coordinator or administrator to reset your portal credentials.</p>
+            </div>
+            <div class="nb-modal-footer">
+                <button type="button" class="nb-btn nb-btn-sm nb-btn-dark js-close-modal">
+                    Understood
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase Client & Logic Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="env.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="login.js"></script>
+</body>
+</html>

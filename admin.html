@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BVIMR / COLLEGE BUDDY - ADMIN CONTROL CENTER</title>
+
+  <!-- Typography: Cabinet Grotesk & Satoshi via Fontshare CDN -->
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,400&f[]=satoshi@700,500,400&display=swap">
+
+  <!-- Core Neo-Brutalist Design System Stylesheet -->
+  <link rel="stylesheet" href="neo-brutalist.css">
+
+  <!-- Hide page until auth-guard verifies Admin role -->
+  <script>document.documentElement.style.visibility = 'hidden';</script>
+
+  <style>
+    /* ==========================================================================
+       ADMIN PANEL NEO-BRUTALIST LAYOUT ADJUSTMENTS & UTILITIES
+       Strict 2px black borders, 0-blur hard shadows, high contrast palette
+       ========================================================================== */
+    :root {
+      --admin-header-h: 5rem; /* 80px / h-20 */
+    }
+
+    body {
+      background-color: var(--nb-light, #f4f4f5);
+      color: #000000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Fixed Neo-Brutalist Top Header */
+    .admin-fixed-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--admin-header-h);
+      background-color: var(--nb-primary, #ffe17c);
+      border-bottom: 2px solid #000000;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+    }
+
+    .admin-header-container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* Left Brand Logo */
+    .admin-brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: #000000;
+      flex-shrink: 0;
+    }
+
+    .admin-bolt-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      background-color: #000000;
+      border: 2px solid #000000;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 2px 2px 0px 0px #000000;
+      flex-shrink: 0;
+    }
+
+    .admin-brand-title {
+      font-family: var(--nb-font-heading, 'Cabinet Grotesk', sans-serif);
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    /* Center Nav Links in bold Satoshi */
+    .admin-nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .admin-nav-item a {
+      font-family: var(--nb-font-body, 'Satoshi', sans-serif);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #000000;
+      text-decoration: none;
+      padding: 0.35rem 0.65rem;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      transition: var(--nb-transition-fast);
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .admin-nav-item a:hover,
+    .admin-nav-item a.active {
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      box-shadow: 3px 3px 0px 0px #000000;
+      transform: translate(-1px, -1px);
+    }
+
+    /* Right Header Controls */
+    .admin-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .admin-header-actions .nb-btn,
+    #supabase-status-pill {
+      white-space: nowrap;
+    }
+
+    #supabase-status-pill {
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Status Indicator Dot */
+    .status-dot-pulse {
+      width: 9px;
+      height: 9px;
+      background-color: #28c840;
+      border: 1px solid #000000;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 0.35rem;
+    }
+
+    /* Main Container offset for fixed header */
+    .admin-main-wrapper {
+      margin-top: var(--admin-header-h);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Hero Banner */
+    .admin-hero-banner {
+      border-bottom: 2px solid #000000;
+      padding: 3.5rem 1.5rem;
+    }
+
+    .admin-hero-content {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .admin-hero-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .admin-hero-title {
+      font-size: clamp(2.2rem, 5.5vw, 4rem);
+      margin-bottom: 1rem;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+    }
+
+    .admin-hero-desc {
+      font-size: 1.15rem;
+      max-width: 820px;
+      margin-bottom: 1.75rem;
+      color: #171e19;
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    .admin-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Section Inner Width */
+    .admin-content-section {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      width: 100%;
+    }
+
+    /* Stat Cards Grid */
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Filter Toolbar */
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      padding: 1.25rem;
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: 0.75rem;
+      box-shadow: 4px 4px 0px 0px #000000;
+    }
+
+    .admin-search-box {
+      flex: 1;
+      min-width: 260px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .admin-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill-btn {
+      font-family: var(--nb-font-heading);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      padding: 0.4rem 0.85rem;
+      border: 2px solid #000000;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      color: #000000;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px 0px #000000;
+      transition: var(--nb-transition-fast);
+    }
+
+    .filter-pill-btn:hover {
+      background-color: var(--nb-primary);
+      transform: translate(-1px, -1px);
+    }
+
+    .filter-pill-btn.active {
+      background-color: #000000;
+      color: #ffffff;
+      box-shadow: none;
+      transform: translate(2px, 2px);
+    }
+
+    /* Table Rating Stars */
+    .star-rating {
+      color: #000000;
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    /* Responsive Mobile Navigation */
+    .admin-mobile-toggle {
+      display: none;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: 6px;
+      padding: 0.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1140px) {
+      .admin-nav-menu {
+        display: none;
+      }
+      .admin-mobile-toggle {
+        display: inline-flex;
+      }
+      .admin-nav-menu.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: var(--admin-header-h);
+        left: 0;
+        right: 0;
+        background-color: #ffe17c;
+        border-bottom: 2px solid #000000;
+        box-shadow: 0 8px 0px 0px #000000;
+        padding: 1.5rem;
+        gap: 0.75rem;
+      }
+    }
+
+    /* Modal Backdrop Override */
+    .admin-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(23, 30, 25, 0.85);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .admin-modal-overlay.active {
+      display: flex;
+    }
+
+    /* System Log Feed */
+    .log-feed-container {
+      background-color: #171e19;
+      color: #b7c6c2;
+      border: 2px solid #000000;
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      font-family: var(--nb-font-mono, monospace);
+      font-size: 0.85rem;
+      max-height: 280px;
+      overflow-y: auto;
+      box-shadow: 4px 4px 0px 0px #000000;
+    }
+
+    .log-entry {
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed rgba(183, 198, 194, 0.2);
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      color: #ffe17c;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .log-badge-tag {
+      padding: 0.1rem 0.4rem;
+      border: 1px solid #ffe17c;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      color: #ffe17c;
+    }
+
+    /* Footer */
+    .admin-footer {
+      background-color: #171e19;
+      color: #ffffff;
+      border-top: 2px solid #000000;
+      padding: 2.5rem 1.5rem;
+      margin-top: auto;
+    }
+
+    .admin-footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. FIXED NEO-BRUTALIST HEADER (Top-0, h-20, #ffe17c, border-b-2 border-black)
+       ======================================================================== -->
+  <header class="admin-fixed-header">
+    <div class="admin-header-container">
+      
+      <!-- Left: Logo with a 10x10 black square icon containing a #ffe17c bolt -->
+      <a href="admin.html" class="admin-brand-link" title="BVIMR Administrative Portal">
+        <div class="admin-bolt-icon" aria-hidden="true">
+          <!-- Bolt icon in #ffe17c -->
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffe17c" stroke="#ffe17c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <span class="admin-brand-title">BVIMR / COLLEGE BUDDY - ADMIN</span>
+      </a>
+
+      <!-- Center: Navigation links in bold Satoshi -->
+      <nav aria-label="Admin Navigation">
+        <ul class="admin-nav-menu" id="admin-nav-menu">
+          <li class="admin-nav-item"><a href="#feedback-manager" class="active">Feedback Manager</a></li>
+          <li class="admin-nav-item"><a href="#user-directory">Student &amp; Faculty Directory</a></li>
+          <li class="admin-nav-item"><a href="#system-logs">System Logs</a></li>
+        </ul>
+      </nav>
+
+      <!-- Right: Supabase Connection Badge, Portal Switcher, Sign Out button -->
+      <div class="admin-header-actions">
+        <!-- Supabase Connection Badge -->
+        <span id="supabase-status-pill" class="nb-pill nb-pill-white" title="Supabase Row Level Security Active">
+          <span class="status-dot-pulse"></span>
+          <span id="supabase-pill-text">Supabase: Live RLS</span>
+        </span>
+
+        <!-- Home Navigation -->
+        <div class="admin-portal-switcher" style="display: flex; gap: 0.4rem;">
+          <a href="index.html" class="nb-btn nb-btn-sm nb-btn-outline" title="Return to College Buddy Main Landing">
+            <span>🏠 Landing</span>
+          </a>
+        </div>
+
+        <!-- Sign Out Button -->
+        <button type="button" id="admin-signout-btn" data-auth-signout class="nb-btn nb-btn-sm nb-btn-dark" title="Sign out of Admin Session">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button type="button" class="admin-mobile-toggle" id="admin-mobile-toggle" aria-label="Toggle Navigation">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. MAIN CONTENT WRAPPER
+       ======================================================================== -->
+  <div class="admin-main-wrapper">
+
+    <!-- HERO BANNER (32px radial dot pattern on #ffe17c) -->
+    <section class="admin-hero-banner nb-dot-pattern" aria-label="Admin Control Center Banner">
+      <div class="admin-hero-content">
+        <div class="admin-hero-badge-row">
+          <span class="nb-badge nb-badge-dark">ADMINISTRATIVE V2.0</span>
+          <span class="nb-pill nb-pill-white">
+            <span class="status-dot-pulse"></span>
+            PRODUCTION GATEWAY
+          </span>
+          <span class="nb-pill nb-pill-sage">POSTGRES 15.1 &bull; RLS ENFORCED</span>
+        </div>
+
+        <h1 class="admin-hero-title nb-h1">ADMINISTRATIVE CONTROL CENTER</h1>
+        
+        <p class="admin-hero-desc">
+          Centralized governance portal for Bharati Vidyapeeth Institute of Management &amp; Research (BVIMR). Audit live student feedback, resolve academic grievances, and manage student &amp; faculty rosters.
+        </p>
+
+        <div class="admin-hero-actions">
+          <button type="button" id="btn-export-feedback-csv" class="nb-btn nb-btn-dark">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export Feedback CSV</span>
+          </button>
+          
+          <button type="button" id="btn-open-add-user-modal" class="nb-btn nb-btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span>Add User (Student / Faculty)</span>
+          </button>
+
+          <button type="button" id="btn-refresh-all" class="nb-btn nb-btn-sage">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Sync Supabase Data</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTENT SECTIONS CONTAINER -->
+    <div class="admin-content-section">
+
+      <!-- ====================================================================
+           3. FOUR ADMIN METRIC CARDS
+           Total Feedback, Average Rating, Active Users, Supabase Status
+           ==================================================================== -->
+      <section class="admin-stats-grid" aria-label="Key Performance Indicators">
+        
+        <!-- Card 1: Total Feedback -->
+        <div class="nb-stat-card nb-card-hover">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span class="nb-stat-label">TOTAL FEEDBACK</span>
+            <div style="width: 36px; height: 36px; background-color: #ffe17c; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #000;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#000" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+          </div>
+          <div class="nb-stat-value" id="stat-total-feedback">0</div>
+          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #52525b;">
+            All student submissions in Supabase
+          </div>
+          <div class="nb-progress" style="height: 0.5rem; margin-top: 0.75rem;">
+            <div class="nb-progress-bar" style="width: 100%; background-color: #ffe17c;"></div>
+          </div>
+        </div>
+
+        <!-- Card 2: Average Rating -->
+        <div class="nb-stat-card nb-card-hover">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span class="nb-stat-label">AVERAGE RATING</span>
+            <div style="width: 36px; height: 36px; background-color: #ffe17c; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #000;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="#000" stroke="#000" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+          </div>
+          <div class="nb-stat-value" id="stat-avg-rating">0.0 ★</div>
+          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #52525b;" id="stat-avg-note">
+            Student satisfaction index (out of 5.0)
+          </div>
+          <div class="nb-progress" style="height: 0.5rem; margin-top: 0.75rem;">
+            <div class="nb-progress-bar" id="stat-avg-progress-bar" style="width: 80%; background-color: #ffe17c;"></div>
+          </div>
+        </div>
+
+        <!-- Card 3: Active Users (Students + Faculty) -->
+        <div class="nb-stat-card nb-card-hover">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span class="nb-stat-label">ACTIVE USERS</span>
+            <div style="width: 36px; height: 36px; background-color: #b7c6c2; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #000;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#000" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+          </div>
+          <div class="nb-stat-value" id="stat-active-users">0</div>
+          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #52525b;" id="stat-active-users-sub">
+            Loading directory profiles from Supabase...
+          </div>
+          <div class="nb-progress" style="height: 0.5rem; margin-top: 0.75rem;">
+            <div class="nb-progress-bar" style="width: 100%; background-color: #b7c6c2;"></div>
+          </div>
+        </div>
+
+        <!-- Card 4: Supabase Status (Live / RLS Secured) -->
+        <div class="nb-stat-card nb-card-hover">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span class="nb-stat-label">SUPABASE STATUS</span>
+            <div style="width: 36px; height: 36px; background-color: #28c840; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #000;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#000" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+          </div>
+          <div class="nb-stat-value" style="font-size: 1.65rem;" id="stat-db-status">Checking...</div>
+          <div id="stat-db-host" style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #52525b;">
+            Verifying Supabase session...
+          </div>
+          <div class="nb-progress" style="height: 0.5rem; margin-top: 0.75rem;">
+            <div class="nb-progress-bar" style="width: 100%; background-color: #28c840;"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           5. LIVE FEEDBACK MANAGER SECTION
+           Search, filter pills (All, 5-Star, Critical, Pending), Refresh button,
+           and Complete Feedback Table
+           ==================================================================== -->
+      <section id="feedback-manager" class="nb-card-lg" style="margin-bottom: 3rem;" aria-label="Feedback Manager">
+        <div class="nb-card-header" style="flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <h2 class="nb-h2" style="margin: 0;">LIVE FEEDBACK MANAGER</h2>
+              <span class="nb-badge nb-badge-primary">SUPABASE PUBLIC.FEEDBACK</span>
+            </div>
+            <p style="margin: 0.25rem 0 0; font-size: 0.95rem; color: #52525b;">
+              Audit student reviews, resolve reported issues, and reply directly with authenticated administrative privileges.
+            </p>
+          </div>
+          <div>
+            <span id="results-count-text" class="nb-pill nb-pill-white">Showing 0 submissions</span>
+          </div>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div class="admin-toolbar">
+          <!-- Search input -->
+          <div class="admin-search-box">
+            <input 
+              type="text" 
+              id="admin-search-input" 
+              class="nb-input" 
+              placeholder="Search by student, message, or category..." 
+              autocomplete="off"
+            >
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="admin-filter-group" role="group" aria-label="Feedback Filters">
+            <button type="button" class="filter-pill-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-pill-btn" data-filter="5-star">5-Star ★</button>
+            <button type="button" class="filter-pill-btn" data-filter="critical">Critical (&le; 2★)</button>
+            <button type="button" class="filter-pill-btn" data-filter="pending">Pending</button>
+            <button type="button" class="filter-pill-btn" data-filter="resolved">Resolved</button>
+          </div>
+
+          <!-- Actions -->
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <button type="button" id="btn-refresh-feedback" class="nb-btn nb-btn-sm nb-btn-primary" title="Refresh records from Supabase">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" id="btn-reset-filters" class="nb-btn nb-btn-sm nb-btn-outline" title="Clear search and filters">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Table Container -->
+        <div class="nb-table-container">
+          <table class="nb-table nb-table-striped" id="feedback-table">
+            <thead>
+              <tr>
+                <th scope="col" style="min-width: 180px;">Student / Author</th>
+                <th scope="col" style="min-width: 130px;">Rating</th>
+                <th scope="col" style="min-width: 140px;">Category</th>
+                <th scope="col" style="min-width: 280px;">Comment</th>
+                <th scope="col" style="min-width: 120px;">Sentiment / Status</th>
+                <th scope="col" style="min-width: 150px; text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="feedback-table-body">
+              <!-- Dynamically populated by admin.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Loading / Empty / Error State Notices -->
+        <div id="table-loading-state" class="nb-alert nb-alert-primary" style="display: none; margin-top: 1.25rem;">
+          <div class="nb-alert-icon">⚡</div>
+          <div class="nb-alert-body">
+            <div class="nb-alert-title">Loading Feedback Database</div>
+            <span>Fetching live student responses from Supabase <code>public.feedback</code> table...</span>
+          </div>
+        </div>
+
+        <div id="table-empty-state" class="nb-alert nb-alert-sage" style="display: none; margin-top: 1.25rem;">
+          <div class="nb-alert-icon">🔍</div>
+          <div class="nb-alert-body">
+            <div class="nb-alert-title">No Matching Feedback Found</div>
+            <span>No student feedback matches your active filter criteria. Try clicking "Reset" to view all records.</span>
+          </div>
+        </div>
+
+        <div id="table-error-state" class="nb-alert nb-alert-danger" style="display: none; margin-top: 1.25rem;">
+          <div class="nb-alert-icon">⚠️</div>
+          <div class="nb-alert-body">
+            <div class="nb-alert-title">Supabase Database Notice</div>
+            <span id="table-error-msg">Failed to query feedback table.</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           6. USER DIRECTORY MANAGER SECTION
+           Tabs to inspect & manage Students (Roll No, Name, Sem, Status)
+           and Faculty (Dept, Designation), with 'Add User' modal
+           ==================================================================== -->
+      <section id="user-directory" class="nb-card-lg" style="margin-bottom: 3rem;" aria-label="User Directory Manager">
+        <div class="nb-card-header" style="flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <h2 class="nb-h2" style="margin: 0;">USER DIRECTORY MANAGER</h2>
+              <span class="nb-badge nb-badge-sage">ACADEMIC ROSTER</span>
+            </div>
+            <p style="margin: 0.25rem 0 0; font-size: 0.95rem; color: #52525b;">
+              Audit enrolled BCA student profiles, verify semester status, and manage assigned faculty departments.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="nb-btn nb-btn-sm nb-btn-primary" id="btn-add-user-modal-trigger">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>+ Add Student</span>
+            </button>
+            <button type="button" class="nb-btn nb-btn-sm nb-btn-sage" id="btn-add-faculty-modal-trigger">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>+ Add Faculty</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Brutalist Folder Tabs -->
+        <ul class="nb-tabs" role="tablist">
+          <li>
+            <button type="button" class="nb-tab-btn active" id="tab-students-btn" role="tab" aria-selected="true" aria-controls="tab-students-panel">
+              Students Directory
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nb-tab-btn" id="tab-faculty-btn" role="tab" aria-selected="false" aria-controls="tab-faculty-panel">
+              Faculty &amp; Admin Directory
+            </button>
+          </li>
+        </ul>
+
+        <!-- Tab 1: Students Panel -->
+        <div class="nb-tab-content" id="tab-students-panel" role="tabpanel" aria-labelledby="tab-students-btn">
+          <div class="nb-table-container">
+            <table class="nb-table nb-table-striped" id="students-directory-table">
+              <thead>
+                <tr>
+                  <th scope="col">Roll / ERP ID</th>
+                  <th scope="col">Student Name</th>
+                  <th scope="col">Institutional Email</th>
+                  <th scope="col">Class Enrollment</th>
+                  <th scope="col">Account Role</th>
+                  <th scope="col" style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body">
+                <!-- Injected dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Faculty Panel -->
+        <div class="nb-tab-content" id="tab-faculty-panel" role="tabpanel" aria-labelledby="tab-faculty-btn" style="display: none;">
+          <div class="nb-table-container">
+            <table class="nb-table nb-table-striped" id="faculty-directory-table">
+              <thead>
+                <tr>
+                  <th scope="col">ERP ID</th>
+                  <th scope="col">Staff Name</th>
+                  <th scope="col">Institutional Email</th>
+                  <th scope="col">Assigned Subjects</th>
+                  <th scope="col">Assign Subject</th>
+                  <th scope="col">Account Role</th>
+                  <th scope="col" style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="faculty-table-body">
+                <!-- Injected dynamically by admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           6. SYSTEM LOGS & AUDIT TRAIL CARD
+           ==================================================================== -->
+      <section id="system-logs" class="nb-card-lg" style="margin-bottom: 3rem;" aria-label="System Logs">
+        <div class="nb-card-header" style="flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <h2 class="nb-h2" style="margin: 0;">SYSTEM AUDIT LOGS</h2>
+              <span class="nb-badge nb-badge-dark">IMMUTABLE LOG</span>
+            </div>
+            <p style="margin: 0.25rem 0 0; font-size: 0.95rem; color: #52525b;">
+              High-resolution event stream of administrative actions, user logins, and database commits.
+            </p>
+          </div>
+          <div>
+            <button type="button" id="btn-clear-logs" class="nb-btn nb-btn-sm nb-btn-outline">
+              Clear Display
+            </button>
+          </div>
+        </div>
+
+        <div class="log-feed-container" id="admin-log-feed">
+          <!-- Populated by admin.js -->
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       9. MODAL: FEEDBACK REPLY & RESOLVE DETAILS MODAL
+       ======================================================================== -->
+  <div class="admin-modal-overlay" id="feedback-details-modal" role="dialog" aria-modal="true" aria-labelledby="modal-student-name">
+    <div class="nb-modal" style="max-width: 640px;">
+      
+      <div class="nb-modal-header">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <h3 class="nb-modal-title" id="modal-student-name">Feedback Details</h3>
+          <span id="modal-status-pill" class="nb-pill nb-pill-dark">New</span>
+        </div>
+        <button type="button" class="nb-modal-close" id="modal-close-btn" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div class="nb-modal-body" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        
+        <!-- Meta Details Row -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; background-color: #f4f4f5; padding: 1rem; border: 2px solid #000; border-radius: 8px;">
+          <div>
+            <span style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Rating</span>
+            <div class="star-rating" id="modal-rating-stars">★★★★★</div>
+          </div>
+          <div>
+            <span style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Category</span>
+            <span class="nb-badge nb-badge-primary" id="modal-category">General</span>
+          </div>
+          <div>
+            <span style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Submitted At</span>
+            <span style="font-size: 0.85rem; font-weight: 600;" id="modal-timestamp">Recently</span>
+          </div>
+        </div>
+
+        <!-- Student Comment Block -->
+        <div>
+          <label class="nb-label">Student Review / Comment:</label>
+          <div id="modal-opinion" style="background-color: #ffffff; border: 2px solid #000; border-radius: 8px; padding: 1rem; font-size: 0.95rem; line-height: 1.5; box-shadow: 2px 2px 0px #000;">
+            No comment text provided.
+          </div>
+        </div>
+
+        <!-- Admin Reply Form (rendered only when public.feedback includes admin_reply column) -->
+        <div id="modal-admin-reply-group" style="display: none;">
+          <label for="modal-admin-reply" class="nb-label">Administrative Resolution &amp; Reply:</label>
+          <textarea 
+            id="modal-admin-reply" 
+            class="nb-textarea" 
+            placeholder="Type administrative resolution note or direct response to the student..." 
+            rows="3"
+          ></textarea>
+        </div>
+
+        <!-- Status Action Buttons -->
+        <div>
+          <label class="nb-label">Update Status:</label>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="nb-btn nb-btn-sm nb-btn-outline btn-modal-status" data-status="Pending">
+              Set as Pending
+            </button>
+            <button type="button" class="nb-btn nb-btn-sm nb-btn-sage btn-modal-status" data-status="Reviewed">
+              Mark as Reviewed
+            </button>
+            <button type="button" class="nb-btn nb-btn-sm nb-btn-primary btn-modal-status" data-status="Resolved">
+              Mark as Resolved ✓
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="nb-modal-footer">
+        <button type="button" id="modal-delete-btn" class="nb-btn nb-btn-sm nb-btn-danger" style="margin-right: auto;">
+          Delete Review
+        </button>
+        <button type="button" id="modal-footer-close" class="nb-btn nb-btn-sm nb-btn-outline">
+          Cancel
+        </button>
+        <button type="button" id="modal-save-reply-btn" class="nb-btn nb-btn-sm nb-btn-dark">
+          Save &amp; Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       10. MODAL: ADD USER (Student or Faculty)
+       ======================================================================== -->
+  <div class="admin-modal-overlay" id="add-user-modal" role="dialog" aria-modal="true" aria-labelledby="add-user-modal-title">
+    <div class="nb-modal" style="max-width: 560px;">
+      
+      <div class="nb-modal-header">
+        <h3 class="nb-modal-title" id="add-user-modal-title">Provision New User Account</h3>
+        <button type="button" class="nb-modal-close" id="add-user-close-btn" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <form id="add-user-form">
+        <div class="nb-modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
+          
+          <div class="nb-alert nb-alert-sage" style="margin: 0; padding: 0.75rem 1rem; font-size: 0.82rem;">
+            <div>
+              Creates a verified Supabase Auth account and profile. Select <strong>Student</strong> (with optional class enrollment) or <strong>Faculty</strong> (with optional subject assignment).
+            </div>
+          </div>
+
+          <div class="nb-form-group" style="margin: 0;">
+            <label for="new-user-role" class="nb-label">Account Role</label>
+            <select id="new-user-role" class="nb-select" required>
+              <option value="student" selected>Student (BCA / Academic Profile)</option>
+              <option value="faculty">Faculty (Professor / Instructor)</option>
+            </select>
+          </div>
+
+          <div class="nb-form-group" style="margin: 0;">
+            <label for="new-user-name" class="nb-label">Full Name</label>
+            <input type="text" id="new-user-name" class="nb-input" placeholder="e.g. Aarav Sharma" required>
+          </div>
+
+          <div class="nb-form-group" style="margin: 0;">
+            <label for="new-user-email" class="nb-label">Institutional Email</label>
+            <input type="email" id="new-user-email" class="nb-input" placeholder="e.g. student@bvimr.edu.in" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="nb-form-group" style="margin: 0;">
+              <label for="new-user-id" class="nb-label" id="new-user-id-label">Roll / ERP ID</label>
+              <input type="text" id="new-user-id" class="nb-input" placeholder="e.g. 2024BCA042" required>
+            </div>
+
+            <div class="nb-form-group" id="new-user-class-group" style="margin: 0;">
+              <label for="new-user-class" class="nb-label" id="new-user-class-label">Enroll Class (Optional)</label>
+              <select id="new-user-class" class="nb-select">
+                <option value="">Assign Class Later</option>
+              </select>
+            </div>
+
+            <div class="nb-form-group" id="new-user-subject-group" style="margin: 0; display: none;">
+              <label for="new-user-subject" class="nb-label" id="new-user-subject-label">Assign Subject (Optional)</label>
+              <select id="new-user-subject" class="nb-select">
+                <option value="">Assign Subject Later</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="nb-form-group" style="margin: 0;">
+            <label for="new-user-password" class="nb-label">Initial Password (min 6 characters)</label>
+            <input type="password" id="new-user-password" class="nb-input" minlength="6" placeholder="Set temporary password" required autocomplete="new-password">
+          </div>
+
+        </div>
+
+        <div class="nb-modal-footer">
+          <button type="button" id="add-user-cancel-btn" class="nb-btn nb-btn-sm nb-btn-outline">
+            Cancel
+          </button>
+          <button type="submit" id="add-user-submit-btn" class="nb-btn nb-btn-sm nb-btn-primary">
+            Create Student Account
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       11. FLOATING TOAST NOTIFICATION CONTAINER
+       ======================================================================== -->
+  <div class="nb-toast-container" id="admin-toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       12. FOOTER
+       ======================================================================== -->
+  <footer class="admin-footer">
+    <div class="admin-footer-inner">
+      <div>
+        <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.15rem; color: #ffe17c; margin-bottom: 0.25rem;">
+          BVIMR COLLEGE BUDDY &bull; ADMINISTRATIVE SUITE
+        </div>
+        <p style="margin: 0; font-size: 0.85rem; color: #b7c6c2;">
+          Bharati Vidyapeeth Institute of Management and Research &bull; All administrative rights reserved.
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="index.html" class="nb-btn nb-btn-sm nb-btn-outline" style="color: #fff; border-color: #ffe17c;">Main Landing 🏠</a>
+        <a href="admin.html" class="nb-btn nb-btn-sm nb-btn-outline" style="color: #ffe17c; border-color: #ffe17c;">Admin Console</a>
+        <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-primary">Sign Out</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       13. JAVASCRIPT BUNDLES
+       Supabase JS Client SDK, Configuration, Strict Auth Guard, Admin Logic
+       ======================================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="env.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth-guard.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BVIMR College Buddy — Student Academic Dashboard</title>
+
+  <!-- Typography: Cabinet Grotesk & Satoshi via Fontshare -->
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,400&f[]=satoshi@700,500,400&display=swap">
+
+  <!-- Core Neo-Brutalist Design System -->
+  <link rel="stylesheet" href="neo-brutalist.css">
+
+  <!-- Hide page until auth-guard verifies Student role -->
+  <script>document.documentElement.style.visibility = 'hidden';</script>
+
+  <style>
+    /* Student Panel Specific Custom Layout Styles adhering strictly to Neo-Brutalist rules */
+    :root {
+      --header-height: 80px;
+    }
+
+    body {
+      background-color: var(--nb-light);
+      padding-top: var(--header-height);
+      min-height: 100vh;
+      color: var(--nb-text);
+      font-family: var(--nb-font-body);
+    }
+
+    /* Fixed Header at top-0, h-20 (80px), background #ffe17c, border-b-2 border-black */
+    .student-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background-color: var(--nb-primary); /* #ffe17c */
+      border-bottom: 2px solid #000000;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      box-shadow: 0 4px 0 0 #000000;
+    }
+
+    .header-logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: #000000;
+    }
+
+    .header-bolt-icon {
+      width: 40px;
+      height: 40px;
+      background-color: #000000;
+      border: 2px solid #000000;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 2px 2px 0 0 #000000;
+      flex-shrink: 0;
+    }
+
+    .header-brand-text {
+      font-family: var(--nb-font-heading);
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header-nav-link {
+      font-family: var(--nb-font-body);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: #000000;
+      text-decoration: none;
+      padding: 0.4rem 0.7rem;
+      border: 2px solid transparent;
+      border-radius: var(--nb-radius-md);
+      transition: var(--nb-transition-fast);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .header-nav-link:hover {
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      box-shadow: 2px 2px 0 0 #000000;
+      text-decoration: none;
+    }
+
+    .header-nav-link.active {
+      background-color: #171e19;
+      color: #ffffff;
+      border: 2px solid #000000;
+      box-shadow: 3px 3px 0 0 #000000;
+    }
+
+    .header-right-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .portal-dropdown-wrapper {
+      position: relative;
+    }
+
+    .portal-switcher-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      font-family: var(--nb-font-heading);
+      font-weight: 800;
+      font-size: 0.85rem;
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-btn);
+      box-shadow: 3px 3px 0 0 #000000;
+      cursor: pointer;
+      text-decoration: none;
+      color: #000000;
+      transition: var(--nb-transition-push);
+    }
+
+    .portal-switcher-btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 0 #000000;
+      background-color: var(--nb-accent);
+    }
+
+    /* Container */
+    .student-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 5rem 1.5rem;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background-color: var(--nb-primary);
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-lg);
+      box-shadow: 8px 8px 0 0 #000000;
+      padding: 2.5rem 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-family: var(--nb-font-heading);
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      color: #000000;
+    }
+
+    .hero-student-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-family: var(--nb-font-body);
+      font-weight: 700;
+      font-size: 1.05rem;
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-md);
+      box-shadow: 4px 4px 0 0 #000000;
+      padding: 0.85rem 1.25rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+    }
+
+    .meta-divider {
+      width: 2px;
+      height: 18px;
+      background-color: #000000;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    /* Section Headers */
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 3rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 0.75rem;
+    }
+
+    .section-heading {
+      font-family: var(--nb-font-heading);
+      font-weight: 800;
+      font-size: 1.75rem;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Key Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .metric-card {
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-md);
+      box-shadow: 4px 4px 0 0 #000000;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--nb-transition-push);
+      cursor: default;
+    }
+
+    .metric-card:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 0 #000000;
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .metric-label {
+      font-family: var(--nb-font-heading);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #272727;
+    }
+
+    .metric-value {
+      font-family: var(--nb-font-heading);
+      font-weight: 800;
+      font-size: 2.25rem;
+      letter-spacing: -0.03em;
+      color: #000000;
+      line-height: 1;
+      margin-bottom: 0.65rem;
+    }
+
+    .metric-footer-text {
+      font-size: 0.85rem;
+      color: #3f3f46;
+      margin-top: 0.5rem;
+      font-weight: 500;
+    }
+
+    /* Attendance Layout */
+    .attendance-split-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .attendance-split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .subject-attendance-item {
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-md);
+      box-shadow: 4px 4px 0 0 #000000;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      transition: var(--nb-transition-fast);
+    }
+
+    .subject-attendance-item:hover {
+      background-color: #fffdf5;
+    }
+
+    .subject-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .subject-code-tag {
+      font-family: var(--nb-font-mono);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      background-color: var(--nb-light);
+      border: 1.5px solid #000000;
+      border-radius: 4px;
+    }
+
+    .progress-bar-flat {
+      width: 100%;
+      height: 18px;
+      background-color: var(--nb-light);
+      border: 2px solid #000000;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-right: 2px solid #000000;
+      transition: width 0.4s ease;
+    }
+
+    /* Calculator Box */
+    .bunk-calculator-box {
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-lg);
+      box-shadow: 8px 8px 0 0 #000000;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .calc-header {
+      background-color: var(--nb-primary);
+      border-bottom: 2px solid #000000;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .calc-body {
+      padding: 1.5rem;
+    }
+
+    .calc-result-banner {
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-md);
+      padding: 1.25rem;
+      margin-top: 1.25rem;
+      box-shadow: 4px 4px 0 0 #000000;
+    }
+
+    /* Timetable */
+    .day-selector-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .timetable-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .timetable-slot-card {
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-md);
+      box-shadow: 4px 4px 0 0 #000000;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: var(--nb-transition-fast);
+    }
+
+    .timetable-slot-card.current-active {
+      background-color: #fffde6;
+      border: 2px solid #000000;
+      box-shadow: 6px 6px 0 0 #000000;
+    }
+
+    .slot-time-badge {
+      font-family: var(--nb-font-mono);
+      font-weight: 700;
+      font-size: 0.8rem;
+      background-color: #000000;
+      color: #ffe17c;
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Assignments */
+    .assignment-filter-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .assignments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .assignment-card {
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: var(--nb-radius-md);
+      box-shadow: 4px 4px 0 0 #000000;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--nb-transition-push);
+    }
+
+    .assignment-card:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 0 #000000;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .header-nav {
+        display: none; /* Mobile menu support */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. FIXED NEO-BRUTALIST HEADER (top-0, h-20, #ffe17c, border-b-2 #000)
+       ======================================================================== -->
+  <header class="student-header" role="banner">
+    <!-- Left: Logo with 10x10 square bolt icon & Title -->
+    <a href="index.html" class="header-logo-container" title="Back to College Buddy Home">
+      <div class="header-bolt-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffe17c" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-brand-text">BVIMR / COLLEGE BUDDY - STUDENT</div>
+      </div>
+    </a>
+
+    <!-- Center: Navigation Links in Bold Satoshi -->
+    <nav class="header-nav" aria-label="Student Navigation">
+      <a href="#dashboard" class="header-nav-link active" data-nav="dashboard">Dashboard</a>
+      <a href="#attendance" class="header-nav-link" data-nav="attendance">Attendance</a>
+      <a href="#timetable" class="header-nav-link" data-nav="timetable">Timetable</a>
+      <a href="#assignments" class="header-nav-link" data-nav="assignments">Assignments</a>
+      <a href="#marks" class="header-nav-link" data-nav="marks">Marks & GPA</a>
+    </nav>
+
+    <!-- Right: Home, Student Profile Pill & Sign Out -->
+    <div class="header-right-group">
+      <a href="index.html" class="portal-switcher-btn" title="College Buddy Home">
+        <span style="font-size: 0.9rem;">🏠</span> Home
+      </a>
+      <button type="button" data-auth-signout class="portal-switcher-btn" style="background-color: var(--nb-danger); color: #000000;" title="Sign Out">
+        <span style="font-size: 0.9rem;">🚪</span> Sign Out
+      </button>
+
+      <!-- Student Profile Pill Badge -->
+      <div class="nb-pill nb-pill-white" style="box-shadow: 3px 3px 0 0 #000; padding: 0.4rem 0.9rem;">
+        <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: var(--nb-success); border: 1.5px solid #000; margin-right: 4px;"></span>
+        <span id="header-student-name" style="font-weight: 800;">Student</span>
+        <span id="header-student-program" style="font-size: 0.7rem; color: #52525b; font-weight: 700;"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. MAIN STUDENT ACADEMIC WORKSPACE
+       ======================================================================== -->
+  <main class="student-container">
+
+    <!-- HERO BANNER SECTION -->
+    <section id="dashboard" class="hero-banner nb-dot-pattern">
+      <div class="hero-banner-content">
+        <div class="hero-badge-row">
+          <span class="nb-pill nb-pill-dark">BVIMR NEW DELHI • CAMPUS PORTAL</span>
+          <span class="nb-pill nb-pill-white">READ-ONLY ACADEMIC VIEW</span>
+          <span class="nb-pill nb-pill-sage" id="hero-status-pill">VERIFIED STUDENT</span>
+        </div>
+
+        <h1 class="hero-title">STUDENT ACADEMIC DASHBOARD</h1>
+
+        <!-- Student metadata pill container -->
+        <div class="hero-student-meta">
+          <div>
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: #52525b; display: block;">Student Name</span>
+            <span id="hero-student-name" style="font-size: 1.15rem; font-weight: 800; font-family: var(--nb-font-heading);">Loading...</span>
+          </div>
+          <div class="meta-divider"></div>
+          <div>
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: #52525b; display: block;">Program &amp; Section</span>
+            <span id="hero-student-program">—</span>
+          </div>
+          <div class="meta-divider"></div>
+          <div>
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: #52525b; display: block;">ERP Student ID</span>
+            <span id="hero-student-erp" style="font-family: var(--nb-font-mono); font-weight: 800; color: #000000;">—</span>
+          </div>
+          <div class="meta-divider"></div>
+          <div>
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: #52525b; display: block;">Roll No / Email</span>
+            <span id="hero-student-roll" style="font-family: var(--nb-font-mono); font-weight: 700;">—</span>
+          </div>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="hero-actions">
+          <a href="#attendance" class="nb-btn nb-btn-dark">
+            <span>⚡</span> Quick Bunk Calc
+          </a>
+          <a href="#assignments" class="nb-btn nb-btn-secondary">
+            <span>📝</span> View Assignments
+          </a>
+          <a href="#timetable" class="nb-btn nb-btn-sage">
+            <span>📅</span> View Timetable
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         3. KEY METRICS GRID (4 Neo-Brutalist Stat Cards)
+         ======================================================================== -->
+    <section aria-label="Key Performance Metrics">
+      <div class="metrics-grid">
+        
+        <!-- Card 1: Attendance % -->
+        <div class="metric-card" id="metric-card-attendance">
+          <div>
+            <div class="metric-top">
+              <span class="metric-label">Overall Attendance</span>
+              <span id="overall-attendance-pill" class="nb-pill nb-pill-white">CHECKING...</span>
+            </div>
+            <div class="metric-value" id="overall-attendance-val">—</div>
+            <div class="progress-bar-flat">
+              <div id="overall-progress-fill" class="progress-fill" style="width: 0%; background-color: var(--nb-success);"></div>
+            </div>
+          </div>
+          <div class="metric-footer-text" id="overall-attendance-footer">
+            Loading attendance records from Supabase...
+          </div>
+        </div>
+
+        <!-- Card 2: Marks & Performance -->
+        <div class="metric-card">
+          <div>
+            <div class="metric-top">
+              <span class="metric-label">Evaluation Standing</span>
+              <span id="overall-gpa-pill" class="nb-pill nb-pill-sage">—</span>
+            </div>
+            <div class="metric-value" id="overall-gpa-val">—</div>
+            <div id="overall-gpa-sub" style="font-family: var(--nb-font-mono); font-weight: 700; font-size: 0.85rem; color: #171e19;">
+              Estimated SGPA &bull; 10-Point Scale
+            </div>
+          </div>
+          <div class="metric-footer-text" id="overall-gpa-footer">
+            Calculated from faculty-entered marks.
+          </div>
+        </div>
+
+        <!-- Card 3: Coursework -->
+        <div class="metric-card">
+          <div>
+            <div class="metric-top">
+              <span class="metric-label">Coursework</span>
+              <span id="assignments-count-pill" class="nb-pill nb-pill-primary">0 ACTIVE</span>
+            </div>
+            <div class="metric-value" id="assignments-count-val">0 <span style="font-size: 1.1rem; color: #52525b; font-weight: 700;">TASKS</span></div>
+            <div id="assignments-next-due" style="font-size: 0.85rem; font-weight: 700; color: #171e19;">
+              No upcoming deadlines
+            </div>
+          </div>
+          <div class="metric-footer-text" id="assignments-summary-footer">
+            Published coursework &amp; submission evaluations.
+          </div>
+        </div>
+
+        <!-- Card 4: Next Lecture -->
+        <div class="metric-card" style="background-color: #fffde6;">
+          <div>
+            <div class="metric-top">
+              <span class="metric-label">Today's Schedule</span>
+              <span id="next-lecture-badge" class="nb-pill nb-pill-dark">—</span>
+            </div>
+            <div class="metric-value" id="next-lecture-title" style="font-size: 1.55rem; line-height: 1.2;">—</div>
+            <div id="next-lecture-meta" style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.9rem; color: #171e19; margin-top: 0.35rem;">
+              Loading class timetable...
+            </div>
+          </div>
+          <div class="metric-footer-text" id="next-lecture-footer">
+            Synced with enrolled class timetable
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. ATTENDANCE TRACKER SECTION & INTERACTIVE BUNK CALCULATOR
+         ======================================================================== -->
+    <section id="attendance">
+      <div class="section-header-row">
+        <h2 class="section-heading">
+          <span>📊</span> ATTENDANCE TRACKER &amp; BUNK CALCULATOR
+        </h2>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <span class="nb-badge nb-badge-primary">GGSIPU / BVIMR 75% MANDATORY POLICY</span>
+        </div>
+      </div>
+
+      <div class="attendance-split-grid">
+        
+        <!-- Left: Dynamic Subject-wise breakdown from Supabase -->
+        <div>
+          <div style="margin-bottom: 1rem; font-weight: 700; text-transform: uppercase; font-family: var(--nb-font-heading); font-size: 1.1rem;">
+            Subject-Wise Attendance Breakdown
+          </div>
+
+          <div id="student-subjects-roster">
+            <div class="nb-card" style="text-align: center; padding: 2rem;">
+              Loading subject attendance records...
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Attend/Bunk Calculator -->
+        <div class="bunk-calculator-box">
+          <div class="calc-header">
+            <div>
+              <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.15rem; text-transform: uppercase;">
+                🎯 Interactive Bunk Calculator
+              </div>
+              <div style="font-size: 0.75rem; color: #171e19; font-weight: 700;">Instant 75% Rule Simulator</div>
+            </div>
+            <span class="nb-badge nb-badge-dark">LIVE MATH</span>
+          </div>
+
+          <div class="calc-body">
+            <div class="nb-form-group">
+              <label class="nb-label" for="calc-subject-select">Select Subject or Custom</label>
+              <select id="calc-subject-select" class="nb-select">
+                <option value="custom">-- Custom Simulation --</option>
+              </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="nb-form-group">
+                <label class="nb-label" for="calc-held-input">Total Held</label>
+                <input type="number" id="calc-held-input" class="nb-input" value="30" min="1" max="500">
+              </div>
+              <div class="nb-form-group">
+                <label class="nb-label" for="calc-attended-input">Total Attended</label>
+                <input type="number" id="calc-attended-input" class="nb-input" value="24" min="0" max="500">
+              </div>
+            </div>
+
+            <div class="nb-form-group">
+              <label class="nb-label" for="calc-target-input">Required Minimum Percentage</label>
+              <div class="nb-input-group">
+                <input type="number" id="calc-target-input" class="nb-input" value="75" min="50" max="100">
+                <div class="nb-input-group-addon">%</div>
+              </div>
+            </div>
+
+            <!-- Quick adjustment simulation buttons -->
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+              <button id="sim-attend-plus-btn" type="button" class="nb-btn nb-btn-sm nb-btn-sage" style="flex: 1;" title="Simulate attending next class">
+                +1 Attend Class
+              </button>
+              <button id="sim-bunk-plus-btn" type="button" class="nb-btn nb-btn-sm nb-btn-secondary" style="flex: 1;" title="Simulate bunking next class">
+                +1 Miss Class
+              </button>
+              <button id="sim-reset-btn" type="button" class="nb-btn nb-btn-sm nb-btn-outline" title="Reset to selected subject">
+                Reset
+              </button>
+            </div>
+
+            <!-- Calculated Output Banner -->
+            <div id="calc-result-banner" class="calc-result-banner nb-bg-primary">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 0.95rem; text-transform: uppercase;">
+                  Simulation Result
+                </span>
+                <span id="calc-percentage-tag" class="nb-pill nb-pill-white">80.0%</span>
+              </div>
+              <div id="calc-verdict-title" style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.25rem; line-height: 1.2; margin-bottom: 0.4rem;">
+                Enter attendance counts above
+              </div>
+              <div id="calc-verdict-detail" style="font-size: 0.85rem; font-weight: 500; color: #171e19;">
+                Adjust Total Held and Attended to preview how many lectures you can miss or need to attend.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         5. TIMETABLE SECTION (Mon-Sat Interactive Schedule)
+         ======================================================================== -->
+    <section id="timetable">
+      <div class="section-header-row">
+        <h2 class="section-heading">
+          <span>📅</span> WEEKLY TIMETABLE &amp; LECTURE SCHEDULE
+        </h2>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <span class="nb-badge nb-badge-sage" id="timetable-class-badge">ENROLLED CLASS</span>
+          <button id="highlight-today-btn" type="button" class="nb-btn nb-btn-sm nb-btn-primary">
+            Jump to Today
+          </button>
+        </div>
+      </div>
+
+      <!-- Day Selector Tabs -->
+      <div class="day-selector-tabs" role="tablist">
+        <button type="button" class="nb-btn nb-btn-sm day-tab active" data-day="Monday">Monday</button>
+        <button type="button" class="nb-btn nb-btn-sm nb-btn-secondary day-tab" data-day="Tuesday">Tuesday</button>
+        <button type="button" class="nb-btn nb-btn-sm nb-btn-secondary day-tab" data-day="Wednesday">Wednesday</button>
+        <button type="button" class="nb-btn nb-btn-sm nb-btn-secondary day-tab" data-day="Thursday">Thursday</button>
+        <button type="button" class="nb-btn nb-btn-sm nb-btn-secondary day-tab" data-day="Friday">Friday</button>
+        <button type="button" class="nb-btn nb-btn-sm nb-btn-secondary day-tab" data-day="Saturday">Saturday</button>
+      </div>
+
+      <!-- Timetable Slot Cards Grid -->
+      <div id="timetable-slots-container" class="timetable-grid">
+        <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+          Loading timetable schedule...
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         6. ASSIGNMENTS & SUBMISSIONS SECTION (Read-Only from Supabase)
+         ======================================================================== -->
+    <section id="assignments">
+      <div class="section-header-row">
+        <h2 class="section-heading">
+          <span>📝</span> ASSIGNMENTS &amp; EVALUATION STATUS
+        </h2>
+        <span class="nb-pill nb-pill-sage">FACULTY PUBLISHED</span>
+      </div>
+
+      <!-- Filter pills -->
+      <div class="assignment-filter-row">
+        <button type="button" class="nb-pill nb-pill-dark assignment-filter-btn active" data-filter="all">All (<span id="count-all">0</span>)</button>
+        <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="published">Published (<span id="count-published">0</span>)</button>
+        <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="closed">Closed (<span id="count-closed">0</span>)</button>
+        <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="submissions">My Graded/Submitted (<span id="count-submissions">0</span>)</button>
+      </div>
+
+      <!-- Assignments Cards Grid -->
+      <div id="assignments-grid" class="assignments-grid">
+        <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+          Loading assignments...
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         7. MARKS & GRADES SECTION (Live from public.marks)
+         ======================================================================== -->
+    <section id="marks">
+      <div class="section-header-row">
+        <h2 class="section-heading">
+          <span>🏆</span> MARKS &amp; EVALUATION LEDGER
+        </h2>
+        <span class="nb-pill nb-pill-primary">OFFICIAL RECORD</span>
+      </div>
+
+      <div class="nb-table-container" style="margin-bottom: 2rem;">
+        <table class="nb-table nb-table-striped">
+          <thead>
+            <tr>
+              <th>Subject Code</th>
+              <th>Course Title</th>
+              <th>Exam Type</th>
+              <th>Marks Obtained</th>
+              <th>Max Marks</th>
+              <th>Percentage</th>
+              <th>Grade</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="marks-table-body">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 2rem;">Loading marks from Supabase...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FLOATING TOAST CONTAINER
+       ======================================================================== -->
+  <div id="toast-container" class="nb-toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       NEO-BRUTALIST FOOTER
+       ======================================================================== -->
+  <footer style="background-color: var(--nb-bg); color: #ffffff; border-top: 2px solid #000000; padding: 3rem 1.5rem 4rem 1.5rem; margin-top: 4rem;">
+    <div style="max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;">
+      <div>
+        <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.25rem; color: var(--nb-primary); text-transform: uppercase;">
+          BVIMR / COLLEGE BUDDY — STUDENT PORTAL
+        </div>
+        <p style="color: var(--nb-accent); margin: 0.4rem 0 0 0; font-size: 0.9rem;">
+          Bharati Vidyapeeth Institute of Management &amp; Research, New Delhi • Official Academic Hub
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="index.html" class="nb-btn nb-btn-sm nb-btn-primary">
+          Main Landing 🏠
+        </a>
+        <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger">
+          Sign Out 🚪
+        </button>
+      </div>
+    </div>
+
+    <div style="max-width: 1320px; margin: 2rem auto 0 auto; padding-top: 1.5rem; border-top: 1.5px solid #272727; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: #a1a1aa;">
+      <div>© 2026 BVIMR College Buddy. Authenticated Student Workspace.</div>
+      <div id="footer-student-meta">Session: Active</div>
+    </div>
+  </footer>
+
+  <!-- Supabase & Auth Guard Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="env.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth-guard.js"></script>
+  <script src="student.js"></script>
+</body>
+</html>
