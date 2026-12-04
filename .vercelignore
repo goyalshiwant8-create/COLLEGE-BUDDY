@@ -1,0 +1,17 @@
+.env
+.env.*
+*.env
+env.js
+dist/
+.git
+.gitignore
+GIT DEMO/
+database/
+supabase/
+*.docx
+*.log
+build-dist.ps1
+server.ps1
+server.js
+start-server.bat
+node_modules/

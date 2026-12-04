@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BVIMR / COLLEGE BUDDY - ADMIN CONTROL CENTER</title>
 
-  <!-- Typography: Cabinet Grotesk & Satoshi via Fontshare CDN -->
-  <link rel="preconnect" href="https://api.fontshare.com">
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,400&f[]=satoshi@700,500,400&display=swap">
+  <!-- Typography: Fraunces, Plus Jakarta Sans & JetBrains Mono via Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600;1,9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Core Neo-Brutalist Design System Stylesheet -->
+  <!-- Core Botanical Design System Stylesheet -->
   <link rel="stylesheet" href="neo-brutalist.css">
 
   <!-- Hide page until auth-guard verifies Admin role -->
@@ -17,30 +18,34 @@
 
   <style>
     /* ==========================================================================
-       ADMIN PANEL NEO-BRUTALIST LAYOUT ADJUSTMENTS & UTILITIES
-       Strict 2px black borders, 0-blur hard shadows, high contrast palette
+       ADMIN PANEL — BIRD ON A BRANCH ORGANIC BOTANICAL STYLING
        ========================================================================== */
     :root {
-      --admin-header-h: 5rem; /* 80px / h-20 */
+      --admin-header-h: 4.75rem;
     }
 
     body {
-      background-color: var(--nb-light, #f4f4f5);
-      color: #000000;
+      background-color: var(--cb-canvas);
+      background-image:
+        radial-gradient(circle at 86% 12%, rgba(68, 117, 85, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 12% 42%, rgba(223, 162, 75, 0.05) 0%, transparent 40%);
+      color: var(--cb-ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Fixed Neo-Brutalist Top Header */
+    /* Fixed Frosted Cream Top Header */
     .admin-fixed-header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       height: var(--admin-header-h);
-      background-color: var(--nb-primary, #ffe17c);
-      border-bottom: 2px solid #000000;
+      background-color: rgba(248, 247, 242, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
+      box-shadow: 0 2px 14px rgba(27, 47, 36, 0.04);
       z-index: 100;
       display: flex;
       align-items: center;
@@ -54,99 +59,108 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     /* Left Brand Logo */
     .admin-brand-link {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.6rem;
       text-decoration: none;
-      color: #000000;
+      color: var(--cb-forest);
       flex-shrink: 0;
     }
 
     .admin-bolt-icon {
-      width: 2.5rem;
-      height: 2.5rem;
-      background-color: #000000;
-      border: 2px solid #000000;
-      border-radius: 4px;
+      width: 2.35rem;
+      height: 2.35rem;
+      background-color: var(--cb-forest);
+      border: 1px solid rgba(30, 58, 43, 0.20);
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 2px 2px 0px 0px #000000;
+      box-shadow: 0 4px 10px rgba(30, 58, 43, 0.16);
       flex-shrink: 0;
     }
 
+    .admin-bolt-icon svg {
+      fill: var(--cb-amber) !important;
+      stroke: none !important;
+    }
+
     .admin-brand-title {
-      font-family: var(--nb-font-heading, 'Cabinet Grotesk', sans-serif);
-      font-weight: 800;
-      font-size: 1.02rem;
+      font-family: var(--nb-font-heading);
+      font-weight: 700;
+      font-size: 0.94rem;
       letter-spacing: -0.02em;
-      text-transform: uppercase;
+      color: var(--cb-forest);
       line-height: 1.15;
       white-space: nowrap;
     }
 
-    /* Center Nav Links in bold Satoshi */
+    /* Center Nav Links */
     .admin-nav-menu {
       display: flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.2rem;
       list-style: none;
       margin: 0;
       padding: 0;
     }
 
     .admin-nav-item a {
-      font-family: var(--nb-font-body, 'Satoshi', sans-serif);
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: #000000;
+      font-family: var(--nb-font-body);
+      font-weight: 600;
+      font-size: 0.81rem;
+      color: var(--cb-muted);
       text-decoration: none;
-      padding: 0.35rem 0.65rem;
-      border: 2px solid transparent;
-      border-radius: 8px;
+      padding: 0.36rem 0.68rem;
+      border: 1px solid transparent;
+      border-radius: 9999px;
       transition: var(--nb-transition-fast);
       display: inline-block;
       white-space: nowrap;
     }
 
-    .admin-nav-item a:hover,
+    .admin-nav-item a:hover {
+      background-color: var(--cb-mint-soft);
+      color: var(--cb-forest);
+    }
+
     .admin-nav-item a.active {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      box-shadow: 3px 3px 0px 0px #000000;
-      transform: translate(-1px, -1px);
+      background-color: var(--cb-forest);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(30, 58, 43, 0.18);
     }
 
     /* Right Header Controls */
     .admin-header-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
       flex-shrink: 0;
     }
 
     .admin-header-actions .nb-btn,
     #supabase-status-pill {
       white-space: nowrap;
+      padding: 0.38rem 0.72rem;
+      font-size: 0.76rem;
     }
 
     #supabase-status-pill {
-      max-width: 195px;
+      max-width: 155px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     /* Status Indicator Dot */
     .status-dot-pulse {
-      width: 9px;
-      height: 9px;
-      background-color: #28c840;
-      border: 1px solid #000000;
+      width: 8px;
+      height: 8px;
+      background-color: var(--cb-leaf);
       border-radius: 50%;
       display: inline-block;
       margin-right: 0.35rem;
@@ -374,10 +388,10 @@
 
     /* Footer */
     .admin-footer {
-      background-color: #171e19;
-      color: #ffffff;
-      border-top: 2px solid #000000;
-      padding: 2.5rem 1.5rem;
+      background-color: #1c3a2b;
+      color: #eef4f0;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 3rem 1.5rem 5rem 1.5rem;
       margin-top: auto;
     }
 
@@ -389,6 +403,111 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 1.5rem;
+    }
+
+    /* Bird on a Branch Botanical Overrides for Inline Admin Elements */
+    .admin-hero-banner {
+      background-color: var(--cb-canvas) !important;
+      background-image:
+        radial-gradient(circle at 80% 18%, rgba(68, 117, 85, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 12% 75%, rgba(223, 162, 75, 0.07) 0%, transparent 40%) !important;
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10) !important;
+    }
+
+    .admin-hero-title {
+      font-family: var(--nb-font-heading) !important;
+      color: var(--cb-forest) !important;
+      text-transform: none !important;
+      letter-spacing: -0.025em !important;
+    }
+
+    .admin-hero-desc {
+      color: var(--cb-muted) !important;
+    }
+
+    .filter-pill-btn {
+      background-color: var(--cb-surface) !important;
+      border: 1px solid rgba(30, 58, 43, 0.16) !important;
+      border-radius: 9999px !important;
+      box-shadow: none !important;
+      color: var(--cb-muted) !important;
+    }
+
+    .filter-pill-btn:hover {
+      background-color: var(--cb-mint-soft) !important;
+      color: var(--cb-forest) !important;
+    }
+
+    .filter-pill-btn.active {
+      background-color: var(--cb-forest) !important;
+      color: #ffffff !important;
+      border-color: var(--cb-forest) !important;
+      box-shadow: 0 4px 12px rgba(30, 58, 43, 0.18) !important;
+    }
+
+    .log-feed-container {
+      background-color: var(--cb-forest-deep) !important;
+      border: 1px solid rgba(30, 58, 43, 0.20) !important;
+      border-radius: 18px !important;
+      box-shadow: var(--nb-shadow-md) !important;
+    }
+
+    .log-time,
+    .log-badge-tag {
+      color: var(--cb-amber) !important;
+      border-color: rgba(223, 162, 75, 0.45) !important;
+      border-radius: 9999px !important;
+    }
+
+    .admin-modal-overlay {
+      background-color: rgba(21, 41, 30, 0.56) !important;
+      backdrop-filter: blur(5px);
+    }
+
+    .admin-main-wrapper [style*="border: 2px solid #000"],
+    .admin-main-wrapper [style*="border:2px solid #000"] {
+      border: 1px solid rgba(30, 58, 43, 0.14) !important;
+      box-shadow: none !important;
+      border-radius: 12px !important;
+    }
+
+    .admin-main-wrapper [style*="#b7c6c2"] {
+      background-color: var(--cb-mint-soft) !important;
+      color: var(--cb-forest) !important;
+    }
+
+    .admin-main-wrapper [style*="#28c840"] {
+      background-color: #e7f4eb !important;
+      color: #1f6338 !important;
+    }
+
+    .admin-main-wrapper .nb-progress-bar[style*="#28c840"] {
+      background-color: var(--cb-leaf) !important;
+      border: none !important;
+    }
+
+    .admin-main-wrapper .nb-progress-bar[style*="#b7c6c2"] {
+      background-color: #6b8e78 !important;
+      border: none !important;
+    }
+
+    .admin-main-wrapper [style*="#ffe17c"] {
+      background-color: var(--cb-amber-soft) !important;
+      border: 1px solid rgba(107, 68, 35, 0.18) !important;
+      color: var(--cb-wood) !important;
+      border-radius: 12px !important;
+    }
+
+    .admin-main-wrapper .nb-progress-bar[style*="#ffe17c"] {
+      background-color: var(--cb-amber) !important;
+      border: none !important;
+    }
+
+    #modal-opinion {
+      background-color: var(--cb-sand) !important;
+      border: 1px solid rgba(30, 58, 43, 0.14) !important;
+      border-radius: 14px !important;
+      box-shadow: none !important;
     }
   </style>
 </head>
@@ -901,18 +1020,18 @@
 
           <div class="nb-form-group" style="margin: 0;">
             <label for="new-user-name" class="nb-label">Full Name</label>
-            <input type="text" id="new-user-name" class="nb-input" placeholder="e.g. Aarav Sharma" required>
+            <input type="text" id="new-user-name" class="nb-input" placeholder="Enter full name" required>
           </div>
 
           <div class="nb-form-group" style="margin: 0;">
             <label for="new-user-email" class="nb-label">Institutional Email</label>
-            <input type="email" id="new-user-email" class="nb-input" placeholder="e.g. student@bvimr.edu.in" required>
+            <input type="email" id="new-user-email" class="nb-input" placeholder="Enter institutional email" required>
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
             <div class="nb-form-group" style="margin: 0;">
               <label for="new-user-id" class="nb-label" id="new-user-id-label">Roll / ERP ID</label>
-              <input type="text" id="new-user-id" class="nb-input" placeholder="e.g. 2024BCA042" required>
+              <input type="text" id="new-user-id" class="nb-input" placeholder="Enter roll or ERP ID" required>
             </div>
 
             <div class="nb-form-group" id="new-user-class-group" style="margin: 0;">
@@ -961,17 +1080,18 @@
   <footer class="admin-footer">
     <div class="admin-footer-inner">
       <div>
-        <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.15rem; color: #ffe17c; margin-bottom: 0.25rem;">
-          BVIMR COLLEGE BUDDY &bull; ADMINISTRATIVE SUITE
+        <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.2rem; color: #ffffff; margin-bottom: 0.3rem;">
+          BVIMR College Buddy &bull; Administrative Suite
         </div>
-        <p style="margin: 0; font-size: 0.85rem; color: #b7c6c2;">
-          Bharati Vidyapeeth Institute of Management and Research &bull; All administrative rights reserved.
+        <p style="margin: 0; font-size: 0.86rem; color: #c3d6ca;">
+          Bharati Vidyapeeth Institute of Management and Research &bull; Bird on a Branch Edition.
         </p>
       </div>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-        <a href="index.html" class="nb-btn nb-btn-sm nb-btn-outline" style="color: #fff; border-color: #ffe17c;">Main Landing 🏠</a>
-        <a href="admin.html" class="nb-btn nb-btn-sm nb-btn-outline" style="color: #ffe17c; border-color: #ffe17c;">Admin Console</a>
-        <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-primary">Sign Out</button>
+      <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
+        <button type="button" onclick="window.flyBackToCanopy && window.flyBackToCanopy()" class="nb-btn nb-btn-sm nb-btn-amber">&uarr; Fly Back to Canopy</button>
+        <a href="index.html" class="nb-btn nb-btn-sm nb-btn-secondary">Main Landing</a>
+        <a href="admin.html" class="nb-btn nb-btn-sm nb-btn-outline" style="color: #ffffff; border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.06);">Admin Console</a>
+        <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger">Sign Out</button>
       </div>
     </div>
   </footer>
@@ -985,5 +1105,6 @@
   <script src="supabase-config.js"></script>
   <script src="auth-guard.js"></script>
   <script src="admin.js"></script>
+  <script src="bird-theme.js"></script>
 </body>
 </html>

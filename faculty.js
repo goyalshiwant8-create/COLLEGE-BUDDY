@@ -14,6 +14,11 @@
     'End Term': 100
   };
 
+  const STORAGE_BUCKET = 'course-materials';
+  const STORAGE_PREFIX = `storage://${STORAGE_BUCKET}/`;
+  const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+  const ALLOWED_FILE_EXT_RE = /\.(pdf|doc|docx|png|jpe?g)$/i;
+
   let authCtx = null;
   let state = {
     assignedSubjects: [],   // { assignmentId, subject: { id, name, code, class_id }, cls: { id, name, course, year, section } }
@@ -23,8 +28,10 @@
     attendanceRecords: [],
     marksRecords: [],
     assignments: [],
+    notes: [],
     submissions: [],
     submissionsUnavailable: false,
+    notesUnavailable: false,
     attendanceDraft: new Map(), // `${subjectId}|${date}|${studentId}` -> 'present'|'absent'|'late'
     marksDraft: new Map()       // `${subjectId}|${examType}|${studentId}` -> { marks_obtained, remarks }
   };
@@ -47,6 +54,98 @@
     const trimmed = url.trim();
     if (/^https?:\/\//i.test(trimmed)) return trimmed;
     return '';
+  }
+
+  function isMaterialUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (trimmed.startsWith(STORAGE_PREFIX) || safeHttpUrl(trimmed)) return trimmed;
+    return '';
+  }
+
+  function formatFileSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n <= 0) return '';
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  async function uploadFileToCourseMaterials(file, subjectId) {
+    if (!file) return '';
+    if (!subjectId) throw new Error('Please select a subject before uploading.');
+    if (file.size <= 0) throw new Error('Selected file is empty (0 bytes).');
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw new Error(`File exceeds 25 MB limit (${formatFileSize(file.size)}).`);
+    }
+    if (!ALLOWED_FILE_EXT_RE.test(file.name || '')) {
+      throw new Error('Allowed file formats: PDF, DOC, DOCX, PNG, JPG.');
+    }
+
+    const safeName = (file.name || 'material.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+    // Second path segment MUST be subjectId to satisfy course-materials storage RLS
+    const objectPath = `materials/${subjectId}/${Date.now()}_${safeName}`;
+    const { error } = await authCtx.client.storage
+      .from(STORAGE_BUCKET)
+      .upload(objectPath, file, {
+        contentType: file.type || undefined,
+        upsert: false
+      });
+
+    if (error) {
+      throw new Error(error.message || 'Storage upload failed. Ensure course-materials bucket is enabled.');
+    }
+    return `${STORAGE_PREFIX}${objectPath}`;
+  }
+
+  async function openMaterialResource(fileUrl, noteId, driveFileId) {
+    try {
+      const trimmed = String(fileUrl || '').trim();
+
+      if (trimmed.startsWith(STORAGE_PREFIX)) {
+        const objectPath = trimmed.slice(STORAGE_PREFIX.length);
+        const { data, error } = await authCtx.client.storage
+          .from(STORAGE_BUCKET)
+          .createSignedUrl(objectPath, 300);
+        if (error || !data?.signedUrl) {
+          throw new Error(error?.message || 'Unable to generate temporary download link.');
+        }
+        window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      if (driveFileId && noteId && window.SUPABASE_CONFIG?.url) {
+        const { data: sessionData } = await authCtx.client.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const endpoint = `${window.SUPABASE_CONFIG.url.replace(/\/+$/, '')}/functions/v1/google-drive?action=download&note_id=${encodeURIComponent(noteId)}`;
+          const res = await fetch(endpoint, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              apikey: window.SUPABASE_CONFIG.anonKey || ''
+            }
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            window.open(blobUrl, '_blank', 'noopener,noreferrer');
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+            return;
+          }
+        }
+      }
+
+      const httpUrl = safeHttpUrl(trimmed);
+      if (httpUrl) {
+        window.open(httpUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      showToast('No downloadable file or valid link attached.', 'error');
+    } catch (err) {
+      console.error('Open material error:', err);
+      showToast('Could not open file: ' + (err.message || 'Access denied'), 'error');
+    }
   }
 
   function csvCell(val) {
@@ -161,6 +260,30 @@
     document.getElementById('btn-save-marks')?.addEventListener('click', saveMarksToSupabase);
     document.getElementById('btn-export-marks')?.addEventListener('click', exportMarksCSV);
 
+    // Live file attachment previews for Assignments & Notes
+    document.getElementById('assign-file-input')?.addEventListener('change', (e) => {
+      const meta = document.getElementById('assign-file-meta');
+      const file = e.target?.files?.[0];
+      if (!meta) return;
+      meta.textContent = file
+        ? `Ready to upload: ${file.name} (${formatFileSize(file.size)})`
+        : 'Optional: Upload a file directly to Supabase Storage or paste a reference URL below.';
+    });
+
+    document.getElementById('notes-file-input')?.addEventListener('change', (e) => {
+      const meta = document.getElementById('notes-file-meta');
+      const titleInput = document.getElementById('notes-title-input');
+      const file = e.target?.files?.[0];
+      if (meta) {
+        meta.textContent = file
+          ? `Ready to upload: ${file.name} (${formatFileSize(file.size)})`
+          : 'Select a study material file to upload, or enter an external link below.';
+      }
+      if (file && titleInput && !titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+      }
+    });
+
     // Close modal on backdrop click or Escape
     const backdrop = document.getElementById('score-feedback-modal');
     if (backdrop) {
@@ -184,8 +307,10 @@
     state.attendanceRecords = [];
     state.marksRecords = [];
     state.assignments = [];
+    state.notes = [];
     state.submissions = [];
     state.submissionsUnavailable = false;
+    state.notesUnavailable = false;
     state.attendanceDraft.clear();
     state.marksDraft.clear();
 
@@ -244,15 +369,16 @@
       // Populate subject selectors immediately so dropdowns never freeze on "Loading..."
       populateSubjectSelectors();
 
-      // Fetch enrollments, attendance, marks, assignments, submissions in parallel (graceful per-table handling)
-      const [enrollRes, attRes, marksRes, assignRes, subRes] = await Promise.all([
+      // Fetch enrollments, attendance, marks, assignments, submissions, notes in parallel (graceful per-table handling)
+      const [enrollRes, attRes, marksRes, assignRes, subRes, notesRes] = await Promise.all([
         classIds.length > 0
           ? client.from('student_enrollments').select('id, student_id, class_id, roll_number').in('class_id', classIds).order('roll_number', { ascending: true })
           : Promise.resolve({ data: [], error: null }),
         client.from('attendance_records').select('id, student_id, subject_id, marked_by, date, status').in('subject_id', subjectIds),
         client.from('marks').select('id, student_id, subject_id, exam_type, marks_obtained, max_marks, remarks, entered_by').in('subject_id', subjectIds),
         client.from('assignments').select('id, subject_id, class_id, created_by, title, description, questions, reference_url, due_date, total_marks, status, created_at').in('subject_id', subjectIds).order('due_date', { ascending: true }),
-        client.from('submissions').select('id, student_id, subject_id, title, file_url, status, grade, feedback_note, submitted_at').in('subject_id', subjectIds).order('submitted_at', { ascending: false })
+        client.from('submissions').select('id, student_id, subject_id, title, file_url, status, grade, feedback_note, submitted_at').in('subject_id', subjectIds).order('submitted_at', { ascending: false }),
+        fetchNotesForSubjects(subjectIds)
       ]);
 
       const nonFatalErrors = [];
@@ -270,11 +396,21 @@
         }
       }
 
+      if (notesRes.error) {
+        const msg = String(notesRes.error.message || '');
+        if (notesRes.error.code === 'PGRST205' || /schema cache|does not exist/i.test(msg)) {
+          state.notesUnavailable = true;
+        } else {
+          nonFatalErrors.push('Notes: ' + msg);
+        }
+      }
+
       const enrollRows = enrollRes.error ? [] : (enrollRes.data || []);
       state.attendanceRecords = attRes.error ? [] : (attRes.data || []);
       state.marksRecords = marksRes.error ? [] : (marksRes.data || []);
       state.assignments = assignRes.error ? [] : (assignRes.data || []);
       state.submissions = subRes.error ? [] : (subRes.data || []);
+      state.notes = notesRes.error ? [] : (notesRes.data || []);
 
       const studentIds = [...new Set([
         ...enrollRows.map((e) => e.student_id),
@@ -317,6 +453,7 @@
       renderMarksTable();
       renderSubmissionsList();
       renderPublishedAssignments();
+      renderPublishedNotes();
 
       if (nonFatalErrors.length > 0) {
         console.warn('Partial faculty load warnings:', nonFatalErrors);
@@ -335,7 +472,7 @@
     const grid = document.getElementById('assigned-classes-grid');
     if (grid) {
       grid.innerHTML = `
-        <div class="nb-card" style="background: #ffffff; border: 2px solid #000; box-shadow: 6px 6px 0px #000; padding: 1.5rem;">
+        <div class="nb-card" style="padding: 1.5rem;">
           <h3 class="nb-h3" style="margin-bottom: 0.5rem;">No Assigned Subjects Found</h3>
           <p style="margin: 0; color: #52525b;">An Administrator must assign subjects to your account in <code>faculty_assignments</code> before rosters, attendance, marks, and coursework appear here.</p>
         </div>
@@ -345,6 +482,7 @@
     renderMarksTable();
     renderSubmissionsList();
     renderPublishedAssignments();
+    renderPublishedNotes();
   }
 
   function getSubjectLabel(entry) {
@@ -354,7 +492,7 @@
   }
 
   function populateSubjectSelectors() {
-    const ids = ['attendance-subject-select', 'marks-subject-select', 'assign-subject'];
+    const ids = ['attendance-subject-select', 'marks-subject-select', 'assign-subject', 'notes-subject-select'];
     ids.forEach((selectId) => {
       const sel = document.getElementById(selectId);
       if (!sel) return;
@@ -454,12 +592,12 @@
         const isEven = idx % 2 === 0;
         const pillCls = isEven ? 'nb-pill-primary' : 'nb-pill-sage';
         const secBadgeCls = isEven ? 'nb-badge-sage' : 'nb-badge-primary';
-        const barColor = isEven ? '#ffe17c' : '#b7c6c2';
+        const barColor = isEven ? '#dfa24b' : '#447555';
         const btnCls = isEven ? 'nb-btn-primary' : 'nb-btn-sage';
         const classLabel = entry.cls.name || `${entry.cls.course || 'Class'} ${entry.cls.section || ''}`.trim();
 
         return `
-          <div class="nb-card-lg" style="background: #ffffff; border: 2px solid #000; box-shadow: 8px 8px 0px #000; display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="nb-card-lg" style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
                 <span class="nb-pill ${pillCls}">CODE: ${escapeHtml(entry.subject.code || 'SUBJ')}</span>
@@ -488,7 +626,7 @@
               </div>
             </div>
 
-            <div style="display: flex; gap: 0.75rem; border-top: 2px solid #000; padding-top: 1rem; margin-top: 0.5rem;">
+            <div style="display: flex; gap: 0.75rem; border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1rem; margin-top: 0.5rem;">
               <button type="button" class="nb-btn ${btnCls} nb-btn-sm" onclick="selectClassForAttendance('${escapeHtml(entry.subject.id)}')">
                 ⚡ Take Attendance
               </button>
@@ -1012,13 +1150,37 @@
     showToast('Marks spreadsheet CSV exported.', 'success');
   }
 
+  async function fetchNotesForSubjects(subjectIds) {
+    if (!subjectIds || subjectIds.length === 0) return { data: [], error: null };
+    const fullRes = await authCtx.client
+      .from('notes')
+      .select('id, subject_id, uploaded_by, title, description, file_url, drive_file_id, file_name, file_size, mime_type, created_at')
+      .in('subject_id', subjectIds)
+      .order('created_at', { ascending: false });
+
+    if (!fullRes.error) return fullRes;
+
+    // Fallback to core Block 11 columns if optional metadata columns are absent
+    if (/column .* does not exist/i.test(String(fullRes.error.message || ''))) {
+      return authCtx.client
+        .from('notes')
+        .select('id, subject_id, uploaded_by, title, description, file_url, created_at')
+        .in('subject_id', subjectIds)
+        .order('created_at', { ascending: false });
+    }
+    return fullRes;
+  }
+
   async function handleCreateAssignment() {
     const subjectId = document.getElementById('assign-subject')?.value;
     const title = document.getElementById('assign-title')?.value.trim();
     const dueDate = document.getElementById('assign-due')?.value;
     const maxMarks = Number(document.getElementById('assign-marks')?.value || 25);
     const refUrl = document.getElementById('assign-ref-url')?.value.trim();
+    const questions = document.getElementById('assign-questions')?.value.trim();
     const description = document.getElementById('assign-desc')?.value.trim();
+    const file = document.getElementById('assign-file-input')?.files?.[0] || null;
+    const btn = document.getElementById('btn-publish-assignment');
 
     const entry = state.subjectById.get(subjectId);
     if (!entry || !title || !dueDate || !description) {
@@ -1031,14 +1193,26 @@
       return;
     }
 
+    const origBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = file ? 'Uploading File & Publishing...' : 'Publishing...';
+    }
+
     try {
+      let resolvedRefUrl = refUrl || null;
+      if (file) {
+        resolvedRefUrl = await uploadFileToCourseMaterials(file, subjectId);
+      }
+
       const payload = {
         subject_id: subjectId,
         class_id: entry.cls.id,
         created_by: authCtx.user.id,
         title,
         description,
-        reference_url: refUrl || null,
+        questions: questions || null,
+        reference_url: resolvedRefUrl,
         due_date: new Date(`${dueDate}T23:59:00`).toISOString(),
         total_marks: maxMarks,
         status: 'published'
@@ -1057,6 +1231,8 @@
 
       state.assignments = refreshed || [];
       document.getElementById('create-assignment-form')?.reset();
+      const fileMeta = document.getElementById('assign-file-meta');
+      if (fileMeta) fileMeta.textContent = 'Optional: Upload a file directly to Supabase Storage or paste a reference URL below.';
       populateSubjectSelectors();
       const dueEl = document.getElementById('assign-due');
       if (dueEl) dueEl.value = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
@@ -1068,7 +1244,188 @@
     } catch (err) {
       console.error('Create assignment error:', err);
       showToast('Failed to publish assignment: ' + (err.message || 'Database error'), 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
+      }
     }
+  }
+
+  async function handleUploadNotes() {
+    const subjectId = document.getElementById('notes-subject-select')?.value;
+    const title = document.getElementById('notes-title-input')?.value.trim();
+    const mode = document.getElementById('notes-storage-mode')?.value || 'supabase';
+    const externalUrl = document.getElementById('notes-external-url')?.value.trim();
+    const description = document.getElementById('notes-desc-input')?.value.trim();
+    const file = document.getElementById('notes-file-input')?.files?.[0] || null;
+    const btn = document.getElementById('btn-upload-notes');
+
+    if (!subjectId || !state.subjectById.has(subjectId)) {
+      showToast('Please select an assigned subject first.', 'error');
+      return;
+    }
+    if (!title) {
+      showToast('Please enter a title for the lecture notes.', 'error');
+      return;
+    }
+    if (externalUrl && !safeHttpUrl(externalUrl)) {
+      showToast('External URL must start with http:// or https://', 'error');
+      return;
+    }
+    if (!file && !externalUrl) {
+      showToast('Please select a file to upload or enter an external link.', 'error');
+      return;
+    }
+
+    const origBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = file ? 'Uploading Notes...' : 'Saving Notes...';
+    }
+
+    try {
+      if (mode === 'gdrive') {
+        if (!file) throw new Error('Select a PDF file for Google Drive upload.');
+        if (!/\.pdf$/i.test(file.name || '') && file.type !== 'application/pdf') {
+          throw new Error('Google Drive integration supports PDF documents only.');
+        }
+        const { data: sessionData } = await authCtx.client.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        const baseUrl = window.SUPABASE_CONFIG?.url?.replace(/\/+$/, '');
+        if (!token || !baseUrl) throw new Error('Supabase session or URL unavailable.');
+
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('subject_id', subjectId);
+        fd.append('title', title);
+        fd.append('description', description || '');
+
+        const res = await fetch(`${baseUrl}/functions/v1/google-drive?action=upload`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            apikey: window.SUPABASE_CONFIG.anonKey || ''
+          },
+          body: fd
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(body.error || `Google Drive upload failed (${res.status})`);
+        }
+      } else {
+        let finalFileUrl = externalUrl || '';
+        if (file) {
+          finalFileUrl = await uploadFileToCourseMaterials(file, subjectId);
+        }
+
+        const coreRow = {
+          subject_id: subjectId,
+          uploaded_by: authCtx.user.id,
+          title,
+          description: description || null,
+          file_url: finalFileUrl
+        };
+
+        const extendedRow = file
+          ? { ...coreRow, file_name: file.name, file_size: file.size, mime_type: file.type || 'application/octet-stream' }
+          : coreRow;
+
+        let insertRes = await authCtx.client.from('notes').insert([extendedRow]);
+        if (insertRes.error && /column .* does not exist/i.test(String(insertRes.error.message || ''))) {
+          insertRes = await authCtx.client.from('notes').insert([coreRow]);
+        }
+        if (insertRes.error) throw insertRes.error;
+      }
+
+      const subjectIds = state.assignedSubjects.map((e) => e.subject.id);
+      const refreshedRes = await fetchNotesForSubjects(subjectIds);
+      if (!refreshedRes.error) {
+        state.notes = refreshedRes.data || [];
+      }
+
+      document.getElementById('upload-notes-form')?.reset();
+      const meta = document.getElementById('notes-file-meta');
+      if (meta) meta.textContent = 'Select a study material file to upload, or enter an external link below.';
+      populateSubjectSelectors();
+      renderPublishedNotes();
+      showToast(`Uploaded notes "${title}" successfully.`, 'success');
+    } catch (err) {
+      console.error('Notes upload error:', err);
+      showToast('Failed to upload notes: ' + (err.message || 'Storage or permission error'), 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
+      }
+    }
+  }
+
+  async function deleteNote(noteId) {
+    if (!confirm('Delete this study note?')) return;
+    try {
+      const target = state.notes.find((n) => n.id === noteId);
+      const { error } = await authCtx.client.from('notes').delete().eq('id', noteId);
+      if (error) throw error;
+
+      if (target?.file_url && target.file_url.startsWith(STORAGE_PREFIX)) {
+        const objPath = target.file_url.slice(STORAGE_PREFIX.length);
+        await authCtx.client.storage.from(STORAGE_BUCKET).remove([objPath]).catch(() => {});
+      }
+
+      state.notes = state.notes.filter((n) => n.id !== noteId);
+      renderPublishedNotes();
+      showToast('Study note removed from Supabase.', 'success');
+    } catch (err) {
+      console.error('Delete note error:', err);
+      showToast('Failed to delete note: ' + (err.message || 'Permission error'), 'error');
+    }
+  }
+
+  function renderPublishedNotes() {
+    const container = document.getElementById('published-notes-container');
+    const countEl = document.getElementById('published-notes-count');
+    if (countEl) {
+      countEl.textContent = `${state.notes.length} Note${state.notes.length === 1 ? '' : 's'}`;
+    }
+    if (!container) return;
+
+    if (state.notes.length === 0) {
+      container.innerHTML = state.notesUnavailable
+        ? '<div style="text-align:center; padding: 1.5rem; color: var(--cb-muted);">Notes table is not active in Supabase yet.</div>'
+        : '<div style="text-align:center; padding: 1.5rem; color: var(--cb-muted);">No lecture notes uploaded for your subjects yet. Use the form on the left to upload!</div>';
+      return;
+    }
+
+    container.innerHTML = state.notes
+      .map((n) => {
+        const entry = state.subjectById.get(n.subject_id);
+        const subjName = entry ? getSubjectLabel(entry) : 'Assigned Subject';
+        const hasDownload = Boolean(isMaterialUrl(n.file_url) || n.drive_file_id);
+        const canDelete = n.uploaded_by === authCtx.user.id;
+        const sizeLabel = n.file_size ? ` (${formatFileSize(n.file_size)})` : '';
+
+        return `
+          <div class="submission-item" style="align-items: flex-start;">
+            <div style="flex: 1;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem;">
+                <strong>${escapeHtml(n.title)}</strong>
+                <span class="nb-badge nb-badge-sage">${escapeHtml(subjName)}</span>
+                <span class="nb-badge nb-badge-white">${escapeHtml(formatDateShort(n.created_at))}${escapeHtml(sizeLabel)}</span>
+              </div>
+              ${n.description ? `<p style="margin: 0 0 0.45rem 0; font-size: 0.85rem; color: var(--cb-muted);">${escapeHtml(n.description)}</p>` : ''}
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                ${hasDownload
+                  ? `<button type="button" class="nb-btn nb-btn-sm nb-btn-sage" onclick="openMaterialResource('${escapeHtml(n.file_url || '')}', '${escapeHtml(n.id)}', '${escapeHtml(n.drive_file_id || '')}')">📥 View / Download Material</button>`
+                  : ''}
+                ${n.file_name ? `<span style="font-size: 0.76rem; color: var(--cb-muted); font-family: var(--nb-font-mono);">${escapeHtml(n.file_name)}</span>` : ''}
+              </div>
+            </div>
+            ${canDelete ? `<button type="button" class="nb-btn nb-btn-danger nb-btn-sm" onclick="deleteNote('${escapeHtml(n.id)}')">Delete</button>` : ''}
+          </div>
+        `;
+      })
+      .join('');
   }
 
   async function deleteAssignment(assignmentId) {
@@ -1108,7 +1465,7 @@
       .map((a) => {
         const entry = state.subjectById.get(a.subject_id);
         const subjName = entry ? getSubjectLabel(entry) : 'Assigned Subject';
-        const refLink = safeHttpUrl(a.reference_url);
+        const refLink = isMaterialUrl(a.reference_url);
         const canDelete = a.created_by === authCtx.user.id;
 
         return `
@@ -1121,7 +1478,8 @@
                 <span class="nb-badge nb-badge-white">Due: ${escapeHtml(formatDateShort(a.due_date))}</span>
               </div>
               <p style="margin: 0 0 0.35rem 0; font-size: 0.85rem; color: #52525b;">${escapeHtml(a.description || '')}</p>
-              ${refLink ? `<a href="${escapeHtml(refLink)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.8rem; font-weight: 700;">Reference Link ↗</a>` : ''}
+              ${a.questions ? `<div style="font-size: 0.8rem; color: var(--cb-forest); background: var(--cb-sand); padding: 0.45rem 0.65rem; border-radius: 8px; margin-bottom: 0.45rem;"><strong>Questions:</strong> ${escapeHtml(a.questions)}</div>` : ''}
+              ${refLink ? `<button type="button" class="nb-btn nb-btn-sm nb-btn-outline" onclick="openMaterialResource('${escapeHtml(refLink)}', '', '')">📎 View Attached Sheet / Link ↗</button>` : ''}
             </div>
             ${canDelete ? `<button type="button" class="nb-btn nb-btn-dark nb-btn-sm" onclick="deleteAssignment('${escapeHtml(a.id)}')">Delete</button>` : ''}
           </div>
@@ -1294,14 +1652,14 @@
     const toast = document.createElement('div');
     toast.className = 'nb-toast';
     if (type === 'success') {
-      toast.style.backgroundColor = '#b7c6c2';
-      toast.style.color = '#000000';
+      toast.style.backgroundColor = '#eaf2ec';
+      toast.style.color = '#1e3a2b';
     } else if (type === 'error') {
-      toast.style.backgroundColor = '#171e19';
-      toast.style.color = '#ffe17c';
+      toast.style.backgroundColor = '#1e3a2b';
+      toast.style.color = '#dfa24b';
     } else {
-      toast.style.backgroundColor = '#ffe17c';
-      toast.style.color = '#000000';
+      toast.style.backgroundColor = '#f9efe1';
+      toast.style.color = '#6b4423';
     }
 
     const msgSpan = document.createElement('span');
@@ -1330,6 +1688,9 @@
   window.updateMarksDraftCell = updateMarksDraftCell;
   window.handleCreateAssignment = handleCreateAssignment;
   window.deleteAssignment = deleteAssignment;
+  window.handleUploadNotes = handleUploadNotes;
+  window.deleteNote = deleteNote;
+  window.openMaterialResource = openMaterialResource;
   window.openFeedbackModal = openFeedbackModal;
   window.closeFeedbackModal = closeFeedbackModal;
   window.submitGradeAndFeedback = submitGradeAndFeedback;

@@ -53,6 +53,7 @@ $publicFiles = @(
   'admin.html',
   'admin.js',
   'neo-brutalist.css',
+  'bird-theme.js',
   'env.js',
   'supabase-config.js',
   'auth-guard.js'

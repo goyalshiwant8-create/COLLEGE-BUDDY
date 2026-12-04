@@ -64,33 +64,33 @@
             name: 'Student',
             targetUrl: 'student.html',
             label: 'Student Email',
-            placeholder: 'e.g. student@bvimr.edu',
+            placeholder: 'Enter your registered student email',
             hint: 'Enter your registered BVIMR student email address',
             buttonText: 'Sign In as Student',
             bannerHtml: 'Signing in as <strong>Student</strong>. Access your attendance records, semester marks, timetable, and assignments.',
-            bannerBg: '#b7c6c2', // Sage
-            bannerColor: '#000000'
+            bannerBg: '#eaf2ec', // Botanical Mint
+            bannerColor: '#1e3a2b'
         },
         faculty: {
             name: 'Faculty',
             targetUrl: 'faculty.html',
             label: 'Faculty Email',
-            placeholder: 'e.g. faculty@bvimr.edu',
+            placeholder: 'Enter your registered faculty email',
             hint: 'Enter your registered institutional faculty email address',
             buttonText: 'Sign In as Faculty',
             bannerHtml: 'Signing in as <strong>Faculty</strong>. Access assigned subjects, log class attendance, enter marks, and grade submissions.',
-            bannerBg: '#ffe17c', // Yellow
-            bannerColor: '#000000'
+            bannerBg: '#f9efe1', // Soft Honey Wood
+            bannerColor: '#6b4423'
         },
         admin: {
             name: 'Admin',
             targetUrl: 'admin.html',
             label: 'Administrator Email',
-            placeholder: 'e.g. admin@bvimr.edu',
+            placeholder: 'Enter your administrator email',
             hint: 'Supabase-authenticated administrator account',
             buttonText: 'Sign In as Administrator',
             bannerHtml: 'Signing in as <strong>Administrator</strong>. Manage student/faculty profiles, class assignments, and live feedback.',
-            bannerBg: '#272727', // Charcoal
+            bannerBg: '#1e3a2b', // Deep Forest Evergreen
             bannerColor: '#ffffff'
         }
     };
@@ -196,7 +196,7 @@
             roleContextText.innerHTML = config.bannerHtml;
             roleContextBanner.style.backgroundColor = config.bannerBg;
             roleContextBanner.style.color = config.bannerColor;
-            roleContextBanner.style.borderColor = '#000000';
+            roleContextBanner.style.borderColor = 'rgba(30, 58, 43, 0.20)';
         }
 
         // Hide any previous toast message

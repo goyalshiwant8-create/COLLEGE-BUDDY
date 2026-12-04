@@ -1,9 +1,10 @@
 {
   "name": "college-buddy",
   "version": "2.4.0",
-  "description": "BVIMR College Buddy - Neo-Brutalist Academic Portal (Student, Faculty, Admin)",
+  "description": "BVIMR College Buddy - Academic Operating Suite (Student, Faculty, Admin)",
   "main": "server.js",
   "scripts": {
+    "build": "node build.js",
     "start": "node server.js",
     "dev": "node server.js"
   },

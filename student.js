@@ -21,11 +21,73 @@
       .replace(/'/g, '&#039;');
   }
 
+  const STORAGE_BUCKET = 'course-materials';
+  const STORAGE_PREFIX = `storage://${STORAGE_BUCKET}/`;
+  let activeStudentClient = null;
+
   function safeHttpUrl(url) {
     if (!url || typeof url !== 'string') return '';
     const trimmed = url.trim();
     return /^https?:\/\//i.test(trimmed) ? trimmed : '';
   }
+
+  function isMaterialUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (trimmed.startsWith(STORAGE_PREFIX) || safeHttpUrl(trimmed)) return trimmed;
+    return '';
+  }
+
+  async function openStudentMaterial(fileUrl, noteId, driveFileId) {
+    try {
+      const client = activeStudentClient || window.getSupabaseClient?.();
+      const trimmed = String(fileUrl || '').trim();
+
+      if (trimmed.startsWith(STORAGE_PREFIX) && client) {
+        const objectPath = trimmed.slice(STORAGE_PREFIX.length);
+        const { data, error } = await client.storage
+          .from(STORAGE_BUCKET)
+          .createSignedUrl(objectPath, 300);
+        if (error || !data?.signedUrl) {
+          throw new Error(error?.message || 'Unable to unlock file.');
+        }
+        window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      if (driveFileId && noteId && window.SUPABASE_CONFIG?.url && client) {
+        const { data: sessionData } = await client.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const endpoint = `${window.SUPABASE_CONFIG.url.replace(/\/+$/, '')}/functions/v1/google-drive?action=download&note_id=${encodeURIComponent(noteId)}`;
+          const res = await fetch(endpoint, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              apikey: window.SUPABASE_CONFIG.anonKey || ''
+            }
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            window.open(blobUrl, '_blank', 'noopener,noreferrer');
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+            return;
+          }
+        }
+      }
+
+      const httpUrl = safeHttpUrl(trimmed);
+      if (httpUrl) {
+        window.open(httpUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      showToast('File Unavailable', 'No valid link or file attached.', 'danger');
+    } catch (err) {
+      showToast('Download Error', err.message || 'Unable to access study material.', 'danger');
+    }
+  }
+  window.openStudentMaterial = openStudentMaterial;
 
   function showToast(title, message, variant = 'primary') {
     const container = document.getElementById('toast-container');
@@ -33,8 +95,6 @@
 
     const toast = document.createElement('div');
     toast.className = `nb-toast nb-alert-${variant}`;
-    toast.style.border = '2px solid #000000';
-    toast.style.boxShadow = '6px 6px 0px 0px #000000';
 
     toast.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
@@ -65,7 +125,7 @@
 
   function initNavigation() {
     const navLinks = document.querySelectorAll('.header-nav-link');
-    const sections = ['dashboard', 'attendance', 'timetable', 'assignments', 'marks'];
+    const sections = ['dashboard', 'attendance', 'timetable', 'assignments', 'notes', 'marks'];
 
     navLinks.forEach((link) => {
       link.addEventListener('click', function (e) {
@@ -440,7 +500,7 @@
               ${escapeHtml(slot.subjects?.name || 'Subject')}
             </div>
           </div>
-          <div style="border-top: 1.5px solid #000; padding-top: 0.75rem; margin-top: 0.75rem; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600;">
+          <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 0.75rem; margin-top: 0.75rem; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600;">
             <span>📍 ${escapeHtml(slot.room_number || 'TBA')}</span>
             <span style="font-weight: 700;">👨‍🏫 ${escapeHtml(slot.profiles?.full_name || 'Faculty')}</span>
           </div>
@@ -551,7 +611,7 @@
               </div>
               <div style="margin-top: 1rem;">
                 ${sub.feedback_note ? `
-                  <div style="background-color: #f0fdf4; border: 1.5px solid #000; border-radius: 4px; padding: 0.6rem; font-size: 0.85rem;">
+                  <div style="background-color: #eaf5ee; border: 1px solid rgba(47, 125, 78, 0.24); border-radius: 10px; padding: 0.6rem; font-size: 0.85rem;">
                     <strong>Faculty Note:</strong> ${escapeHtml(sub.feedback_note)}
                   </div>` : ''}
               </div>
@@ -575,7 +635,7 @@
       grid.innerHTML = list.map((a) => {
         const dueStr = a.due_date ? new Date(a.due_date).toLocaleDateString() : 'No deadline set';
         const pillClass = a.status === 'published' ? 'nb-pill-primary' : 'nb-pill-white';
-        const refLink = safeHttpUrl(a.reference_url);
+        const refLink = isMaterialUrl(a.reference_url);
         return `
           <div class="assignment-card">
             <div>
@@ -587,10 +647,10 @@
                 ${escapeHtml(a.title)}
               </div>
               ${a.description ? `<p style="font-size: 0.9rem; color: #272727; margin-bottom: 0.75rem;">${escapeHtml(a.description)}</p>` : ''}
-              ${a.questions ? `<div style="background: var(--nb-light); border: 1.5px solid #000; border-radius: 6px; padding: 0.65rem; font-size: 0.85rem; margin-bottom: 0.75rem;"><strong>Questions / Prompts:</strong><br>${escapeHtml(a.questions)}</div>` : ''}
-              ${refLink ? `<div style="margin-bottom: 0.75rem;"><a href="${escapeHtml(refLink)}" target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn-sm nb-btn-outline">Open Reference Link ↗</a></div>` : ''}
+              ${a.questions ? `<div style="background: var(--cb-sand); border: 1px solid rgba(30, 58, 43, 0.14); border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; margin-bottom: 0.75rem;"><strong>Questions / Prompts:</strong><br>${escapeHtml(a.questions)}</div>` : ''}
+              ${refLink ? `<div style="margin-bottom: 0.75rem;"><button type="button" class="nb-btn nb-btn-sm nb-btn-outline" onclick="openStudentMaterial('${escapeHtml(refLink)}', '', '')">📎 Open Question Sheet / Link ↗</button></div>` : ''}
             </div>
-            <div style="border-top: 1.5px solid #000; padding-top: 0.75rem; margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 0.75rem; margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; flex-wrap: wrap; gap: 0.5rem;">
               <span>🗓️ Due: ${escapeHtml(dueStr)}</span>
               <span>💯 Max Marks: ${escapeHtml(a.total_marks)}</span>
             </div>
@@ -609,6 +669,49 @@
     });
 
     render();
+  }
+
+  function renderNotesSection(notesRows) {
+    const grid = document.getElementById('student-notes-grid');
+    const countBadge = document.getElementById('student-notes-count');
+    if (countBadge) {
+      countBadge.textContent = `${notesRows.length} MATERIAL${notesRows.length === 1 ? '' : 'S'}`;
+    }
+    if (!grid) return;
+
+    if (notesRows.length === 0) {
+      grid.innerHTML = `
+        <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2.25rem;">
+          <h3>No Study Materials Published Yet</h3>
+          <p style="margin: 0; color: var(--cb-muted);">Lecture notes and PDFs uploaded by your faculty will appear here automatically.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = notesRows.map((n) => {
+      const matUrl = isMaterialUrl(n.file_url);
+      const canDownload = Boolean(matUrl || n.drive_file_id);
+      const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString() : 'Recent';
+      return `
+        <div class="assignment-card">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+              <span class="subject-code-tag">${escapeHtml(n.subjects?.code || 'SUB')} • ${escapeHtml(n.subjects?.name || 'Course')}</span>
+              <span class="nb-pill nb-pill-sage">${escapeHtml(dateStr)}</span>
+            </div>
+            <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.15rem; line-height: 1.25; margin-bottom: 0.5rem;">
+              ${escapeHtml(n.title)}
+            </div>
+            ${n.description ? `<p style="font-size: 0.9rem; color: var(--cb-muted); margin-bottom: 0.85rem;">${escapeHtml(n.description)}</p>` : ''}
+          </div>
+          <div style="border-top: 1px solid rgba(30, 58, 43, 0.10); padding-top: 0.75rem; margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            ${n.file_name ? `<span style="font-family: var(--nb-font-mono); font-size: 0.74rem; color: var(--cb-muted);">${escapeHtml(n.file_name)}</span>` : '<span style="font-size: 0.78rem; color: var(--cb-muted);">Study Material</span>'}
+            ${canDownload ? `<button type="button" class="nb-btn nb-btn-sm nb-btn-sage" onclick="openStudentMaterial('${escapeHtml(n.file_url || '')}', '${escapeHtml(n.id)}', '${escapeHtml(n.drive_file_id || '')}')">📥 View / Download</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   function renderMarksSection(marksRows) {
@@ -677,6 +780,7 @@
     if (!auth) return;
 
     const { client, user, profile } = auth;
+    activeStudentClient = client;
     const displayName = profile.full_name || user.email || 'Student';
     const erpId = profile.erp_id || 'Unassigned';
 
@@ -762,6 +866,27 @@
       marksPromise
     ]);
 
+    const enrolledSubjectIds = (subRes.data || []).map((s) => s.id).filter(Boolean);
+    let notesRows = [];
+    if (enrolledSubjectIds.length > 0) {
+      let notesRes = await client
+        .from('notes')
+        .select('id, subject_id, title, description, file_url, drive_file_id, file_name, created_at, subjects(name, code)')
+        .in('subject_id', enrolledSubjectIds)
+        .order('created_at', { ascending: false });
+
+      if (notesRes.error && /column .* does not exist/i.test(String(notesRes.error.message || ''))) {
+        notesRes = await client
+          .from('notes')
+          .select('id, subject_id, title, description, file_url, created_at, subjects(name, code)')
+          .in('subject_id', enrolledSubjectIds)
+          .order('created_at', { ascending: false });
+      }
+      if (!notesRes.error) {
+        notesRows = notesRes.data || [];
+      }
+    }
+
     const warnings = [];
     if (subRes.error) warnings.push(subRes.error.message);
     if (attRes.error) warnings.push(attRes.error.message);
@@ -782,6 +907,7 @@
     renderAttendanceSection(subRes.data || [], attRes.data || []);
     initTimetable(ttRes.data || []);
     initAssignments(assignRes.data || [], submRes.error ? [] : (submRes.data || []), submissionsUnavailable);
+    renderNotesSection(notesRows);
     renderMarksSection(marksRes.data || []);
 
     if (warnings.length > 0) {

@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BVIMR — College Buddy | Faculty Management Suite</title>
 
-  <!-- Typography: Fontshare CDN (Cabinet Grotesk 800, 700, 500, 400 & Satoshi 700, 500, 400) -->
-  <link rel="preconnect" href="https://api.fontshare.com">
-  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,400&f[]=satoshi@700,500,400&display=swap" rel="stylesheet">
+  <!-- Typography: Fraunces, Plus Jakarta Sans & JetBrains Mono via Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600;1,9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Production Neo-Brutalist Design System -->
+  <!-- Production Botanical Design System -->
   <link rel="stylesheet" href="neo-brutalist.css">
 
   <!-- Hide page until auth-guard verifies Faculty role -->
@@ -355,6 +356,204 @@
         display: none;
       }
     }
+    /* =====================================================================
+       BIRD ON A BRANCH — ORGANIC BOTANICAL THEME OVERRIDES
+       ===================================================================== */
+    body {
+      background-color: var(--cb-canvas) !important;
+      background-image:
+        radial-gradient(circle at 86% 12%, rgba(68, 117, 85, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 10% 50%, rgba(223, 162, 75, 0.05) 0%, transparent 40%) !important;
+      color: var(--cb-ink) !important;
+      font-family: var(--nb-font-body) !important;
+    }
+
+    .faculty-header {
+      background-color: rgba(248, 247, 242, 0.94) !important;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10) !important;
+      box-shadow: 0 2px 14px rgba(27, 47, 36, 0.04) !important;
+      padding: 0 1.25rem !important;
+    }
+
+    .faculty-header [style*="border: 2px solid"],
+    .faculty-header .nb-pill {
+      border: 1px solid rgba(30, 58, 43, 0.16) !important;
+      box-shadow: none !important;
+      border-radius: 9999px !important;
+    }
+
+    .faculty-header [style*="border-radius: 50%"] {
+      border-radius: 50% !important;
+    }
+
+    .faculty-header [style*="background: #000"],
+    .faculty-header [style*="background:#000"],
+    .faculty-header [style*="background-color: #000"] {
+      background-color: var(--cb-forest) !important;
+      border-color: rgba(30, 58, 43, 0.20) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 10px rgba(30, 58, 43, 0.16) !important;
+    }
+
+    .faculty-header svg {
+      fill: var(--cb-amber) !important;
+    }
+
+    .faculty-nav-links {
+      gap: 0.25rem !important;
+    }
+
+    .faculty-nav-links a {
+      font-family: var(--nb-font-body) !important;
+      font-weight: 600 !important;
+      font-size: 0.82rem !important;
+      padding: 0.36rem 0.68rem !important;
+      color: var(--cb-muted) !important;
+      border-radius: 9999px !important;
+      border: 1px solid transparent !important;
+      white-space: nowrap !important;
+    }
+
+    .faculty-nav-links a:hover {
+      background-color: var(--cb-mint-soft) !important;
+      color: var(--cb-forest) !important;
+      border-color: rgba(68, 117, 85, 0.18) !important;
+      box-shadow: none !important;
+    }
+
+    .faculty-nav-links a.active {
+      background-color: var(--cb-forest) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(30, 58, 43, 0.18) !important;
+    }
+
+    .faculty-hero {
+      background-color: var(--cb-canvas) !important;
+      background-image:
+        radial-gradient(circle at 80% 20%, rgba(68, 117, 85, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 12% 75%, rgba(223, 162, 75, 0.07) 0%, transparent 40%) !important;
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10) !important;
+    }
+
+    .faculty-hero .nb-h1,
+    .faculty-hero #hero-faculty-meta,
+    .section-tag {
+      font-family: var(--nb-font-heading) !important;
+      color: var(--cb-forest) !important;
+    }
+
+    .faculty-hero .nb-card {
+      background-color: var(--cb-surface) !important;
+      border: 1px solid rgba(30, 58, 43, 0.12) !important;
+      border-radius: 20px !important;
+      box-shadow: var(--nb-shadow-md) !important;
+    }
+
+    .section-tag span[style*="background:#000"] {
+      background: var(--cb-leaf) !important;
+      border-radius: 9999px !important;
+    }
+
+    /* Soft Organic Overrides on Inline Brittle Borders/Shadows */
+    main .nb-card,
+    main .nb-card-lg,
+    main .nb-table-container,
+    main .submission-item {
+      background-color: var(--cb-surface) !important;
+      border: 1px solid rgba(30, 58, 43, 0.12) !important;
+      border-radius: 20px !important;
+      box-shadow: var(--nb-shadow-md) !important;
+    }
+
+    main .nb-btn[style*="box-shadow"],
+    .nb-modal-footer .nb-btn[style*="box-shadow"] {
+      box-shadow: var(--nb-shadow-sm) !important;
+    }
+
+    /* Attendance Toggle Pills */
+    .status-btn-group {
+      gap: 0.45rem !important;
+    }
+
+    .status-toggle-btn {
+      font-family: var(--nb-font-body) !important;
+      font-weight: 700 !important;
+      border-radius: 9999px !important;
+      border: 1px solid rgba(30, 58, 43, 0.18) !important;
+      background-color: var(--cb-canvas) !important;
+      color: var(--cb-muted) !important;
+      box-shadow: none !important;
+    }
+
+    .status-toggle-btn.btn-present.active {
+      background-color: var(--cb-leaf) !important;
+      color: #ffffff !important;
+      border-color: var(--cb-leaf) !important;
+    }
+
+    .status-toggle-btn.btn-absent.active {
+      background-color: var(--nb-danger) !important;
+      color: #ffffff !important;
+      border-color: var(--nb-danger) !important;
+    }
+
+    .status-toggle-btn.btn-late.active {
+      background-color: var(--cb-amber) !important;
+      color: #182d22 !important;
+      border-color: var(--cb-amber) !important;
+    }
+
+    .marks-input {
+      font-family: var(--nb-font-mono) !important;
+      border: 1.5px solid rgba(30, 58, 43, 0.18) !important;
+      border-radius: 10px !important;
+      background-color: #ffffff !important;
+      color: var(--cb-forest) !important;
+      box-shadow: none !important;
+    }
+
+    /* Summary Cards & Inline Tints */
+    [style*="background-color: #ffe17c"],
+    [style*="background: #ffe17c"] {
+      background-color: var(--cb-amber-soft) !important;
+      border: 1px solid rgba(107, 68, 35, 0.18) !important;
+      border-radius: 14px !important;
+      color: var(--cb-wood) !important;
+      box-shadow: none !important;
+    }
+
+    [style*="background: #b7c6c2"],
+    [style*="background-color: #b7c6c2"] {
+      background-color: var(--cb-mint-soft) !important;
+      border: 1px solid rgba(68, 117, 85, 0.18) !important;
+      border-radius: 14px !important;
+      color: var(--cb-forest) !important;
+      box-shadow: none !important;
+    }
+
+    [style*="background: #f4f4f5"],
+    [style*="background-color: #f4f4f5"] {
+      background-color: var(--cb-sand) !important;
+      border: 1px solid rgba(30, 58, 43, 0.12) !important;
+      border-radius: 14px !important;
+      color: var(--cb-ink) !important;
+      box-shadow: none !important;
+    }
+
+    footer[style*="#171e19"] {
+      background-color: #1c3a2b !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+      padding-bottom: 5rem !important;
+    }
+
+    footer [style*="color: #ffe17c"] {
+      color: var(--cb-amber) !important;
+    }
+
+    footer [style*="color: #b7c6c2"] {
+      color: #c3d6ca !important;
+    }
   </style>
 </head>
 <body>
@@ -387,9 +586,10 @@
     <nav>
       <ul class="faculty-nav-links">
         <li><a href="#section-classes" class="active">Classes</a></li>
-        <li><a href="#section-attendance">Attendance Logger</a></li>
+        <li><a href="#section-attendance">Attendance</a></li>
         <li><a href="#section-marks">Marks Entry</a></li>
         <li><a href="#section-assignments">Assignments</a></li>
+        <li><a href="#section-notes">Upload Notes</a></li>
       </ul>
     </nav>
 
@@ -467,7 +667,10 @@
               <span>📝 Enter Marks</span>
             </a>
             <a href="#section-assignments" class="nb-btn nb-btn-sage">
-              <span>➕ New Coursework</span>
+              <span>➕ Upload Assignment</span>
+            </a>
+            <a href="#section-notes" class="nb-btn nb-btn-wood">
+              <span>📄 Upload Notes</span>
             </a>
           </div>
         </div>
@@ -783,12 +986,12 @@
           <span class="nb-pill nb-pill-sage">EVALUATION DESK</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 2rem;">
-          <!-- Left Column: Assignment Creator Form -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 2rem;">
+          <!-- Left Column: Assignment Creator & File Upload Form -->
           <div class="nb-card" style="background: #ffffff; border: 2px solid #000; box-shadow: 8px 8px 0px #000;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
-              <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Create New Coursework</h3>
-              <span class="nb-badge nb-badge-primary">NEW DRAFT</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+              <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Create &amp; Upload Assignment</h3>
+              <span class="nb-badge nb-badge-primary">COURSEWORK</span>
             </div>
 
             <form id="create-assignment-form" onsubmit="event.preventDefault(); handleCreateAssignment();">
@@ -818,10 +1021,25 @@
                 </div>
               </div>
 
+              <!-- Upload Assignment File (Question Paper PDF/DOC/Image) -->
+              <div class="nb-form-group">
+                <label for="assign-file-input" class="nb-label">Upload Assignment / Question Sheet (PDF, DOC, DOCX, Image — Max 25 MB)</label>
+                <input type="file" id="assign-file-input" class="nb-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+                <div id="assign-file-meta" style="font-size: 0.78rem; color: var(--cb-muted); margin-top: 0.35rem; font-weight: 600;">
+                  Optional: Upload a file directly to Supabase Storage or paste a reference URL below.
+                </div>
+              </div>
+
               <!-- Reference URL (Optional) -->
               <div class="nb-form-group">
-                <label for="assign-ref-url" class="nb-label">Reference URL (Optional)</label>
+                <label for="assign-ref-url" class="nb-label">Or Reference Link URL (Optional)</label>
                 <input type="url" id="assign-ref-url" class="nb-input" placeholder="https://...">
+              </div>
+
+              <!-- Questions / Prompts (Optional) -->
+              <div class="nb-form-group">
+                <label for="assign-questions" class="nb-label">Questions / Prompts (Optional)</label>
+                <textarea id="assign-questions" class="nb-textarea" style="min-height: 76px;" rows="2" placeholder="List assignment problems, lab exercises, or prompt questions..."></textarea>
               </div>
 
               <!-- Description / Rubric Guidelines -->
@@ -830,9 +1048,9 @@
                 <textarea id="assign-desc" class="nb-textarea" rows="3" placeholder="Specify technical requirements, expected deliverables, or schema..." required></textarea>
               </div>
 
-              <div style="border-top: 2px solid #000; padding-top: 1.25rem; display: flex; justify-content: flex-end;">
-                <button type="submit" class="nb-btn nb-btn-primary" style="box-shadow: 6px 6px 0px #000;">
-                  🚀 Publish Assignment to Students
+              <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1.15rem; display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap;">
+                <button type="submit" id="btn-publish-assignment" class="nb-btn nb-btn-primary">
+                  🚀 Upload &amp; Publish Assignment
                 </button>
               </div>
             </form>
@@ -840,10 +1058,10 @@
 
           <!-- Right Column: Student Submission Reviewer List -->
           <div class="nb-card" style="background: #ffffff; border: 2px solid #000; box-shadow: 8px 8px 0px #000; display: flex; flex-direction: column;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
               <div>
                 <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Student Submissions</h3>
-                <span style="font-size: 0.8rem; color: #52525b; font-weight: 700;">Click to evaluate, grade, and leave feedback</span>
+                <span style="font-size: 0.8rem; color: var(--cb-muted); font-weight: 700;">Click to evaluate, grade, and leave feedback</span>
               </div>
               <span class="nb-badge nb-badge-sage" id="pending-reviews-count">0 Pending</span>
             </div>
@@ -857,12 +1075,99 @@
 
         <!-- Published Assignments List -->
         <div class="nb-card" style="background: #ffffff; border: 2px solid #000; box-shadow: 8px 8px 0px #000; margin-top: 2rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
             <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Published Coursework List</h3>
             <span class="nb-badge nb-badge-primary" id="published-assignments-count">0 Active</span>
           </div>
           <div id="published-assignments-container" style="display: flex; flex-direction: column; gap: 0.85rem;">
             <!-- Dynamically populated via faculty.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           8. LECTURE NOTES & STUDY MATERIAL UPLOAD (#section-notes)
+           ===================================================================== -->
+      <section id="section-notes">
+        <div class="section-header-block">
+          <div class="section-title-wrapper">
+            <span class="section-tag">
+              <span style="display:inline-block; width:8px; height:8px; background:#000;"></span>
+              STUDY MATERIALS &amp; LECTURE NOTES
+            </span>
+            <h2 class="nb-h2" style="margin: 0;">Upload Lecture Notes &amp; PDFs</h2>
+          </div>
+          <span class="nb-pill nb-pill-primary">NOTES REPOSITORY</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 2rem;">
+          <!-- Left Column: Upload Notes Form -->
+          <div class="nb-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+              <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Publish Study Notes</h3>
+              <span class="nb-badge nb-badge-sage">MAX 25 MB</span>
+            </div>
+
+            <form id="upload-notes-form" onsubmit="event.preventDefault(); handleUploadNotes();">
+              <div class="nb-form-group">
+                <label for="notes-subject-select" class="nb-label">Assigned Subject</label>
+                <select id="notes-subject-select" class="nb-select" required>
+                  <option value="">Loading assigned subjects...</option>
+                </select>
+              </div>
+
+              <div class="nb-form-group">
+                <label for="notes-title-input" class="nb-label">Lecture Note / Unit Title</label>
+                <input type="text" id="notes-title-input" class="nb-input" placeholder="e.g. Unit 3 — AVL Trees &amp; Balancing Lecture Notes" required>
+              </div>
+
+              <div class="nb-form-group">
+                <label for="notes-storage-mode" class="nb-label">Upload Destination</label>
+                <select id="notes-storage-mode" class="nb-select">
+                  <option value="supabase">Supabase Private Vault (PDF, DOC, DOCX, Image)</option>
+                  <option value="gdrive">Google Drive Integration (PDF Only — Requires Admin Link)</option>
+                </select>
+              </div>
+
+              <div class="nb-form-group">
+                <label for="notes-file-input" class="nb-label">Choose Notes File (PDF, DOC, DOCX, PNG, JPG)</label>
+                <input type="file" id="notes-file-input" class="nb-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+                <div id="notes-file-meta" style="font-size: 0.78rem; color: var(--cb-muted); margin-top: 0.35rem; font-weight: 600;">
+                  Select a study material file to upload, or enter an external link below.
+                </div>
+              </div>
+
+              <div class="nb-form-group">
+                <label for="notes-external-url" class="nb-label">Or External Resource URL (Optional)</label>
+                <input type="url" id="notes-external-url" class="nb-input" placeholder="https://drive.google.com/...">
+              </div>
+
+              <div class="nb-form-group">
+                <label for="notes-desc-input" class="nb-label">Topic Summary / Instructions (Optional)</label>
+                <textarea id="notes-desc-input" class="nb-textarea" style="min-height: 84px;" rows="2" placeholder="Briefly describe the syllabus unit or key exam topics covered..."></textarea>
+              </div>
+
+              <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1.15rem; display: flex; justify-content: flex-end;">
+                <button type="submit" id="btn-upload-notes" class="nb-btn nb-btn-wood">
+                  📤 Upload Notes to Students
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Column: Uploaded Notes Library -->
+          <div class="nb-card" style="display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+              <div>
+                <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Uploaded Lecture Notes</h3>
+                <span style="font-size: 0.8rem; color: var(--cb-muted); font-weight: 700;">Synced with <code>public.notes</code> for enrolled students</span>
+              </div>
+              <span class="nb-badge nb-badge-primary" id="published-notes-count">0 Notes</span>
+            </div>
+
+            <div id="published-notes-container" style="display: flex; flex-direction: column; gap: 0.85rem; max-height: 540px; overflow-y: auto; padding-right: 0.25rem;">
+              <!-- Dynamically populated via faculty.js -->
+            </div>
           </div>
         </div>
       </section>
@@ -923,6 +1228,7 @@
           <li><a href="#section-attendance" style="color: #ffffff; text-decoration: none;">• Class Attendance Logger</a></li>
           <li><a href="#section-marks" style="color: #ffffff; text-decoration: none;">• Internal &amp; Exam Marks Entry</a></li>
           <li><a href="#section-assignments" style="color: #ffffff; text-decoration: none;">• Assignment Creator &amp; Reviewer</a></li>
+          <li><a href="#section-notes" style="color: #ffffff; text-decoration: none;">• Lecture Notes &amp; PDF Upload</a></li>
         </ul>
       </div>
 
@@ -942,11 +1248,14 @@
     <!-- Bottom Copyright Bar -->
     <div style="max-width: 1360px; margin: 0 auto; border-top: 1.5px solid #272727; padding-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.82rem; color: #71717a;">
       <div>
-        &copy; 2026 BVIMR New Delhi. All Rights Reserved. Built with Neo-Brutalist Architecture.
+        &copy; 2026 BVIMR New Delhi. All Rights Reserved. Bird on a Branch Edition.
       </div>
-      <div style="display: flex; gap: 1rem;">
-        <span class="nb-pill nb-pill-white" style="font-size: 0.72rem;">Satoshi 500 &amp; Cabinet Grotesk 800</span>
-        <span class="nb-pill nb-pill-primary" style="font-size: 0.72rem;">2px Hard Borders • 0px Blur</span>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button type="button" onclick="window.flyBackToCanopy && window.flyBackToCanopy()" class="nb-btn nb-btn-sm nb-btn-amber">
+          &uarr; Fly Back to Canopy
+        </button>
+        <span class="nb-pill nb-pill-white" style="font-size: 0.72rem;">Fraunces &amp; Plus Jakarta Sans</span>
+        <span class="nb-pill nb-pill-primary" style="font-size: 0.72rem;">Botanical Organic Theme</span>
       </div>
     </div>
   </footer>
@@ -1025,6 +1334,7 @@
   <script src="supabase-config.js"></script>
   <script src="auth-guard.js"></script>
   <script src="faculty.js"></script>
+  <script src="bird-theme.js"></script>
 
 </body>
 </html>

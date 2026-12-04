@@ -388,7 +388,7 @@
             <td><span class="nb-badge nb-badge-white">${escapeHtml(item.category)}</span></td>
             <td>
               <div style="font-size: 0.9rem;">${escapeHtml(item.opinion || 'No message provided.')}</div>
-              ${item.admin_reply ? `<div style="margin-top:0.35rem; font-size:0.78rem; color:#171e19; background:#ffe17c; border:1px solid #000; padding:0.2rem 0.5rem; border-radius:4px;"><strong>Reply:</strong> ${escapeHtml(item.admin_reply)}</div>` : ''}
+              ${item.admin_reply ? `<div style="margin-top:0.35rem; font-size:0.78rem; color:#6b4423; background:#f9efe1; border:1px solid rgba(107, 68, 35, 0.20); padding:0.25rem 0.65rem; border-radius:10px;"><strong>Reply:</strong> ${escapeHtml(item.admin_reply)}</div>` : ''}
             </td>
             <td>
               <span class="nb-badge ${badgeCls}">${escapeHtml(item.status)}</span>
@@ -880,9 +880,9 @@
 
     if (titleEl) titleEl.textContent = isFaculty ? 'Provision New Faculty Account' : 'Provision New Student Account';
     if (idLabelEl) idLabelEl.textContent = isFaculty ? 'Faculty ERP ID' : 'Roll / ERP ID';
-    if (idInputEl) idInputEl.placeholder = isFaculty ? 'e.g. FAC001' : 'e.g. 2024BCA042';
-    if (nameInputEl) nameInputEl.placeholder = isFaculty ? 'e.g. Prof. R. K. Verma' : 'e.g. Aarav Sharma';
-    if (emailInputEl) emailInputEl.placeholder = isFaculty ? 'e.g. faculty@bvimr.edu.in' : 'e.g. student@bvimr.edu.in';
+    if (idInputEl) idInputEl.placeholder = isFaculty ? 'Enter faculty ERP ID' : 'Enter student roll or ERP ID';
+    if (nameInputEl) nameInputEl.placeholder = isFaculty ? 'Enter faculty full name' : 'Enter student full name';
+    if (emailInputEl) emailInputEl.placeholder = isFaculty ? 'Enter faculty institutional email' : 'Enter student institutional email';
     if (pwdInputEl) pwdInputEl.placeholder = isFaculty ? 'Set temporary faculty password' : 'Set temporary student password';
     if (classGroupEl) classGroupEl.style.display = isFaculty ? 'none' : 'block';
     if (subjectGroupEl) subjectGroupEl.style.display = isFaculty ? 'block' : 'none';
@@ -1036,14 +1036,14 @@
     const toast = document.createElement('div');
     toast.className = 'nb-toast';
     if (type === 'success') {
-      toast.style.backgroundColor = '#b7c6c2';
-      toast.style.color = '#000000';
+      toast.style.backgroundColor = '#eaf2ec';
+      toast.style.color = '#1e3a2b';
     } else if (type === 'error') {
-      toast.style.backgroundColor = '#171e19';
-      toast.style.color = '#ffe17c';
+      toast.style.backgroundColor = '#1e3a2b';
+      toast.style.color = '#dfa24b';
     } else {
-      toast.style.backgroundColor = '#ffe17c';
-      toast.style.color = '#000000';
+      toast.style.backgroundColor = '#f9efe1';
+      toast.style.color = '#6b4423';
     }
 
     const msgSpan = document.createElement('span');

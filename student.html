@@ -5,73 +5,86 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BVIMR College Buddy — Student Academic Dashboard</title>
 
-  <!-- Typography: Cabinet Grotesk & Satoshi via Fontshare -->
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,400&f[]=satoshi@700,500,400&display=swap">
+  <!-- Typography: Fraunces, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600;1,9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Core Neo-Brutalist Design System -->
+  <!-- Core Botanical Design System -->
   <link rel="stylesheet" href="neo-brutalist.css">
 
   <!-- Hide page until auth-guard verifies Student role -->
   <script>document.documentElement.style.visibility = 'hidden';</script>
 
   <style>
-    /* Student Panel Specific Custom Layout Styles adhering strictly to Neo-Brutalist rules */
+    /* Student Panel — Bird on a Branch Organic Styling */
     :root {
-      --header-height: 80px;
+      --header-height: 76px;
     }
 
     body {
-      background-color: var(--nb-light);
+      background-color: var(--cb-canvas);
+      background-image:
+        radial-gradient(circle at 86% 12%, rgba(68, 117, 85, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 12% 40%, rgba(223, 162, 75, 0.05) 0%, transparent 40%);
       padding-top: var(--header-height);
       min-height: 100vh;
-      color: var(--nb-text);
+      color: var(--cb-ink);
       font-family: var(--nb-font-body);
     }
 
-    /* Fixed Header at top-0, h-20 (80px), background #ffe17c, border-b-2 border-black */
+    /* Fixed Frosted Cream Header */
     .student-header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       height: var(--header-height);
-      background-color: var(--nb-primary); /* #ffe17c */
-      border-bottom: 2px solid #000000;
+      background-color: rgba(248, 247, 242, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
+      box-shadow: 0 2px 14px rgba(27, 47, 36, 0.04);
       z-index: 1000;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 1.5rem;
-      box-shadow: 0 4px 0 0 #000000;
+      padding: 0 1.15rem;
+      gap: 0.75rem;
     }
 
     .header-logo-container {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
       text-decoration: none;
-      color: #000000;
+      color: var(--cb-forest);
+      flex-shrink: 0;
     }
 
     .header-bolt-icon {
-      width: 40px;
-      height: 40px;
-      background-color: #000000;
-      border: 2px solid #000000;
-      border-radius: 4px;
+      width: 38px;
+      height: 38px;
+      background-color: var(--cb-forest);
+      border: 1px solid rgba(30, 58, 43, 0.20);
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 2px 2px 0 0 #000000;
+      box-shadow: 0 4px 10px rgba(30, 58, 43, 0.16);
       flex-shrink: 0;
+    }
+
+    .header-bolt-icon svg {
+      fill: var(--cb-amber) !important;
+      stroke: none !important;
     }
 
     .header-brand-text {
       font-family: var(--nb-font-heading);
-      font-weight: 800;
-      font-size: 1.02rem;
+      font-weight: 700;
+      font-size: 0.88rem;
       letter-spacing: -0.02em;
-      text-transform: uppercase;
+      color: var(--cb-forest);
       line-height: 1.15;
       white-space: nowrap;
     }
@@ -79,7 +92,7 @@
     .header-nav {
       display: flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.15rem;
       list-style: none;
       margin: 0;
       padding: 0;
@@ -87,40 +100,49 @@
 
     .header-nav-link {
       font-family: var(--nb-font-body);
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      color: #000000;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--cb-muted);
       text-decoration: none;
-      padding: 0.4rem 0.7rem;
-      border: 2px solid transparent;
-      border-radius: var(--nb-radius-md);
+      padding: 0.34rem 0.56rem;
+      border: 1px solid transparent;
+      border-radius: 9999px;
       transition: var(--nb-transition-fast);
       cursor: pointer;
       white-space: nowrap;
     }
 
     .header-nav-link:hover {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      box-shadow: 2px 2px 0 0 #000000;
+      background-color: var(--cb-mint-soft);
+      color: var(--cb-forest);
       text-decoration: none;
     }
 
     .header-nav-link.active {
-      background-color: #171e19;
+      background-color: var(--cb-forest);
       color: #ffffff;
-      border: 2px solid #000000;
-      box-shadow: 3px 3px 0 0 #000000;
+      box-shadow: 0 4px 12px rgba(30, 58, 43, 0.18);
     }
 
     .header-right-group {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.38rem;
       flex-shrink: 0;
       white-space: nowrap;
+    }
+
+    .header-right-group .nb-btn-sm,
+    .header-right-group .nb-pill {
+      padding: 0.35rem 0.68rem;
+      font-size: 0.76rem;
+    }
+
+    .header-right-group > div:last-child,
+    .header-right-group > span:last-child {
+      max-width: 155px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .portal-dropdown-wrapper {
@@ -130,41 +152,41 @@
     .portal-switcher-btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.45rem 0.85rem;
-      font-family: var(--nb-font-heading);
-      font-weight: 800;
-      font-size: 0.85rem;
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-btn);
-      box-shadow: 3px 3px 0 0 #000000;
+      gap: 0.35rem;
+      padding: 0.38rem 0.78rem;
+      font-family: var(--nb-font-body);
+      font-weight: 700;
+      font-size: 0.8rem;
+      background-color: var(--cb-surface);
+      border: 1px solid rgba(30, 58, 43, 0.16);
+      border-radius: 9999px;
+      box-shadow: var(--nb-shadow-xs);
       cursor: pointer;
       text-decoration: none;
-      color: #000000;
+      color: var(--cb-forest);
       transition: var(--nb-transition-push);
     }
 
     .portal-switcher-btn:hover {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 0 #000000;
-      background-color: var(--nb-accent);
+      transform: translateY(-1px);
+      background-color: var(--cb-mint-soft);
     }
 
     /* Container */
     .student-container {
-      max-width: 1320px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 2rem 1.5rem 5rem 1.5rem;
+      padding: 2rem 1.5rem 4.5rem 1.5rem;
     }
 
-    /* Hero Banner */
+    /* Elevated Ivory Hero Banner */
     .hero-banner {
-      background-color: var(--nb-primary);
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-lg);
-      box-shadow: 8px 8px 0 0 #000000;
-      padding: 2.5rem 2rem;
+      background-color: var(--cb-surface);
+      border: 1px solid rgba(30, 58, 43, 0.12);
+      border-top: 4px solid var(--cb-leaf);
+      border-radius: 24px;
+      box-shadow: var(--nb-shadow-lg);
+      padding: 2.35rem 2rem;
       margin-bottom: 2rem;
       position: relative;
       overflow: hidden;
@@ -178,20 +200,19 @@
     .hero-badge-row {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
       margin-bottom: 1rem;
     }
 
     .hero-title {
       font-family: var(--nb-font-heading);
-      font-weight: 800;
-      font-size: clamp(2rem, 4vw, 3.25rem);
-      letter-spacing: -0.04em;
-      text-transform: uppercase;
-      line-height: 1.1;
+      font-weight: 700;
+      font-size: clamp(1.95rem, 3.8vw, 2.9rem);
+      letter-spacing: -0.025em;
+      line-height: 1.12;
       margin-bottom: 1rem;
-      color: #000000;
+      color: var(--cb-forest);
     }
 
     .hero-student-meta {
@@ -199,26 +220,25 @@
       flex-wrap: wrap;
       gap: 1.25rem;
       font-family: var(--nb-font-body);
-      font-weight: 700;
-      font-size: 1.05rem;
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-md);
-      box-shadow: 4px 4px 0 0 #000000;
-      padding: 0.85rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.96rem;
+      background-color: var(--cb-sand);
+      border: 1px solid rgba(30, 58, 43, 0.10);
+      border-radius: 16px;
+      padding: 0.9rem 1.25rem;
       margin-bottom: 1.5rem;
       align-items: center;
     }
 
     .meta-divider {
-      width: 2px;
-      height: 18px;
-      background-color: #000000;
+      width: 1px;
+      height: 20px;
+      background-color: rgba(30, 58, 43, 0.16);
     }
 
     .hero-actions {
       display: flex;
-      gap: 0.85rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
     }
 
@@ -231,36 +251,36 @@
       margin-bottom: 1.25rem;
       flex-wrap: wrap;
       gap: 1rem;
-      border-bottom: 2px solid #000000;
+      border-bottom: 1px solid rgba(30, 58, 43, 0.12);
       padding-bottom: 0.75rem;
     }
 
     .section-heading {
       font-family: var(--nb-font-heading);
-      font-weight: 800;
-      font-size: 1.75rem;
-      text-transform: uppercase;
+      font-weight: 700;
+      font-size: 1.65rem;
       letter-spacing: -0.02em;
       margin: 0;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
+      color: var(--cb-forest);
     }
 
     /* Key Metrics Grid */
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 1.25rem;
       margin-bottom: 2.5rem;
     }
 
     .metric-card {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-md);
-      box-shadow: 4px 4px 0 0 #000000;
-      padding: 1.5rem;
+      background-color: var(--cb-surface);
+      border: 1px solid rgba(30, 58, 43, 0.12);
+      border-radius: 20px;
+      box-shadow: var(--nb-shadow-md);
+      padding: 1.45rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -269,8 +289,8 @@
     }
 
     .metric-card:hover {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 0 #000000;
+      transform: translateY(-2px);
+      box-shadow: var(--nb-shadow-lg);
     }
 
     .metric-top {
@@ -281,27 +301,26 @@
     }
 
     .metric-label {
-      font-family: var(--nb-font-heading);
+      font-family: var(--nb-font-body);
       font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #272727;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      color: var(--cb-muted);
     }
 
     .metric-value {
       font-family: var(--nb-font-heading);
-      font-weight: 800;
-      font-size: 2.25rem;
-      letter-spacing: -0.03em;
-      color: #000000;
-      line-height: 1;
+      font-weight: 700;
+      font-size: 2.15rem;
+      letter-spacing: -0.025em;
+      color: var(--cb-forest);
+      line-height: 1.05;
       margin-bottom: 0.65rem;
     }
 
     .metric-footer-text {
-      font-size: 0.85rem;
-      color: #3f3f46;
+      font-size: 0.84rem;
+      color: var(--cb-muted);
       margin-top: 0.5rem;
       font-weight: 500;
     }
@@ -320,17 +339,18 @@
     }
 
     .subject-attendance-item {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-md);
-      box-shadow: 4px 4px 0 0 #000000;
+      background-color: var(--cb-surface);
+      border: 1px solid rgba(30, 58, 43, 0.12);
+      border-radius: 18px;
+      box-shadow: var(--nb-shadow-sm);
       padding: 1.25rem;
       margin-bottom: 1rem;
       transition: var(--nb-transition-fast);
     }
 
     .subject-attendance-item:hover {
-      background-color: #fffdf5;
+      background-color: #fafbf8;
+      box-shadow: var(--nb-shadow-md);
     }
 
     .subject-title-row {
@@ -345,60 +365,61 @@
     .subject-code-tag {
       font-family: var(--nb-font-mono);
       font-weight: 700;
-      font-size: 0.75rem;
-      padding: 0.2rem 0.5rem;
-      background-color: var(--nb-light);
-      border: 1.5px solid #000000;
-      border-radius: 4px;
+      font-size: 0.74rem;
+      padding: 0.2rem 0.55rem;
+      background-color: var(--cb-mint-soft);
+      color: var(--cb-forest);
+      border: 1px solid rgba(68, 117, 85, 0.20);
+      border-radius: 9999px;
     }
 
     .progress-bar-flat {
       width: 100%;
-      height: 18px;
-      background-color: var(--nb-light);
-      border: 2px solid #000000;
-      border-radius: 4px;
+      height: 12px;
+      background-color: var(--cb-sand);
+      border: 1px solid rgba(30, 58, 43, 0.10);
+      border-radius: 9999px;
       overflow: hidden;
-      margin: 0.5rem 0;
+      margin: 0.55rem 0;
       position: relative;
     }
 
     .progress-fill {
       height: 100%;
-      border-right: 2px solid #000000;
+      border-radius: 9999px;
       transition: width 0.4s ease;
     }
 
-    /* Calculator Box */
+    /* Bunk Calculator Box */
     .bunk-calculator-box {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-lg);
-      box-shadow: 8px 8px 0 0 #000000;
+      background-color: var(--cb-surface);
+      border: 1px solid rgba(30, 58, 43, 0.12);
+      border-radius: 22px;
+      box-shadow: var(--nb-shadow-lg);
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
     .calc-header {
-      background-color: var(--nb-primary);
-      border-bottom: 2px solid #000000;
-      padding: 1rem 1.25rem;
+      background-color: var(--cb-sand);
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
+      padding: 1.05rem 1.35rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
     .calc-body {
-      padding: 1.5rem;
+      padding: 1.4rem;
     }
 
     .calc-result-banner {
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-md);
-      padding: 1.25rem;
-      margin-top: 1.25rem;
-      box-shadow: 4px 4px 0 0 #000000;
+      border: 1px solid rgba(30, 58, 43, 0.14);
+      border-radius: 16px;
+      padding: 1.15rem;
+      margin-top: 1.2rem;
+      box-shadow: var(--nb-shadow-xs);
     }
 
     /* Timetable */
@@ -416,10 +437,10 @@
     }
 
     .timetable-slot-card {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-md);
-      box-shadow: 4px 4px 0 0 #000000;
+      background-color: var(--cb-surface);
+      border: 1px solid rgba(30, 58, 43, 0.12);
+      border-radius: 18px;
+      box-shadow: var(--nb-shadow-sm);
       padding: 1.25rem;
       display: flex;
       flex-direction: column;
@@ -429,19 +450,20 @@
     }
 
     .timetable-slot-card.current-active {
-      background-color: #fffde6;
-      border: 2px solid #000000;
-      box-shadow: 6px 6px 0 0 #000000;
+      background-color: var(--cb-mint-soft);
+      border: 1.5px solid rgba(68, 117, 85, 0.35);
+      box-shadow: var(--nb-shadow-md);
     }
 
     .slot-time-badge {
       font-family: var(--nb-font-mono);
       font-weight: 700;
-      font-size: 0.8rem;
-      background-color: #000000;
-      color: #ffe17c;
-      padding: 0.3rem 0.6rem;
-      border-radius: 4px;
+      font-size: 0.76rem;
+      background-color: var(--cb-mint-soft);
+      color: var(--cb-forest);
+      border: 1px solid rgba(68, 117, 85, 0.18);
+      padding: 0.3rem 0.7rem;
+      border-radius: 9999px;
       display: inline-block;
       margin-bottom: 0.75rem;
     }
@@ -456,16 +478,16 @@
 
     .assignments-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
       gap: 1.25rem;
     }
 
     .assignment-card {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: var(--nb-radius-md);
-      box-shadow: 4px 4px 0 0 #000000;
-      padding: 1.5rem;
+      background-color: var(--cb-surface);
+      border: 1px solid rgba(30, 58, 43, 0.12);
+      border-radius: 20px;
+      box-shadow: var(--nb-shadow-sm);
+      padding: 1.45rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -473,14 +495,13 @@
     }
 
     .assignment-card:hover {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 0 #000000;
+      transform: translateY(-2px);
+      box-shadow: var(--nb-shadow-md);
     }
 
-    /* Responsive adjustments */
     @media (max-width: 1024px) {
       .header-nav {
-        display: none; /* Mobile menu support */
+        display: none;
       }
     }
   </style>
@@ -503,29 +524,30 @@
       </div>
     </a>
 
-    <!-- Center: Navigation Links in Bold Satoshi -->
+    <!-- Center: Navigation Links -->
     <nav class="header-nav" aria-label="Student Navigation">
       <a href="#dashboard" class="header-nav-link active" data-nav="dashboard">Dashboard</a>
       <a href="#attendance" class="header-nav-link" data-nav="attendance">Attendance</a>
       <a href="#timetable" class="header-nav-link" data-nav="timetable">Timetable</a>
       <a href="#assignments" class="header-nav-link" data-nav="assignments">Assignments</a>
-      <a href="#marks" class="header-nav-link" data-nav="marks">Marks & GPA</a>
+      <a href="#notes" class="header-nav-link" data-nav="notes">Notes</a>
+      <a href="#marks" class="header-nav-link" data-nav="marks">Marks</a>
     </nav>
 
-    <!-- Right: Home, Student Profile Pill & Sign Out -->
+    <!-- Right: Home, Sign Out & Student Profile Pill -->
     <div class="header-right-group">
       <a href="index.html" class="portal-switcher-btn" title="College Buddy Home">
-        <span style="font-size: 0.9rem;">🏠</span> Home
+        <span style="font-size: 0.85rem;">🏠</span> Home
       </a>
-      <button type="button" data-auth-signout class="portal-switcher-btn" style="background-color: var(--nb-danger); color: #000000;" title="Sign Out">
-        <span style="font-size: 0.9rem;">🚪</span> Sign Out
+      <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger" title="Sign Out">
+        <span>🚪</span> Sign Out
       </button>
 
       <!-- Student Profile Pill Badge -->
-      <div class="nb-pill nb-pill-white" style="box-shadow: 3px 3px 0 0 #000; padding: 0.4rem 0.9rem;">
-        <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: var(--nb-success); border: 1.5px solid #000; margin-right: 4px;"></span>
-        <span id="header-student-name" style="font-weight: 800;">Student</span>
-        <span id="header-student-program" style="font-size: 0.7rem; color: #52525b; font-weight: 700;"></span>
+      <div class="nb-pill nb-pill-white" style="padding: 0.34rem 0.72rem; max-width: 165px; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center;">
+        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--cb-leaf); margin-right: 5px; flex-shrink: 0;"></span>
+        <span id="header-student-name" style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Student</span>
+        <span id="header-student-program" style="font-size: 0.7rem; color: var(--cb-muted); font-weight: 600; display: none;"></span>
       </div>
     </div>
   </header>
@@ -559,23 +581,26 @@
           </div>
           <div class="meta-divider"></div>
           <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; color: #52525b; display: block;">ERP Student ID</span>
-            <span id="hero-student-erp" style="font-family: var(--nb-font-mono); font-weight: 800; color: #000000;">—</span>
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--cb-muted); display: block;">ERP Student ID</span>
+            <span id="hero-student-erp" style="font-family: var(--nb-font-mono); font-weight: 700; color: var(--cb-forest);">—</span>
           </div>
           <div class="meta-divider"></div>
           <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; color: #52525b; display: block;">Roll No / Email</span>
-            <span id="hero-student-roll" style="font-family: var(--nb-font-mono); font-weight: 700;">—</span>
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--cb-muted); display: block;">Roll No / Email</span>
+            <span id="hero-student-roll" style="font-family: var(--nb-font-mono); font-weight: 700; color: var(--cb-ink);">—</span>
           </div>
         </div>
 
         <!-- Quick Action Buttons -->
         <div class="hero-actions">
-          <a href="#attendance" class="nb-btn nb-btn-dark">
+          <a href="#attendance" class="nb-btn nb-btn-primary">
             <span>⚡</span> Quick Bunk Calc
           </a>
           <a href="#assignments" class="nb-btn nb-btn-secondary">
             <span>📝</span> View Assignments
+          </a>
+          <a href="#notes" class="nb-btn nb-btn-wood">
+            <span>📚</span> Study Notes
           </a>
           <a href="#timetable" class="nb-btn nb-btn-sage">
             <span>📅</span> View Timetable
@@ -585,7 +610,7 @@
     </section>
 
     <!-- ========================================================================
-         3. KEY METRICS GRID (4 Neo-Brutalist Stat Cards)
+         3. KEY METRICS GRID (4 Stat Cards)
          ======================================================================== -->
     <section aria-label="Key Performance Metrics">
       <div class="metrics-grid">
@@ -615,7 +640,7 @@
               <span id="overall-gpa-pill" class="nb-pill nb-pill-sage">—</span>
             </div>
             <div class="metric-value" id="overall-gpa-val">—</div>
-            <div id="overall-gpa-sub" style="font-family: var(--nb-font-mono); font-weight: 700; font-size: 0.85rem; color: #171e19;">
+            <div id="overall-gpa-sub" style="font-family: var(--nb-font-mono); font-weight: 700; font-size: 0.84rem; color: var(--cb-leaf);">
               Estimated SGPA &bull; 10-Point Scale
             </div>
           </div>
@@ -631,8 +656,8 @@
               <span class="metric-label">Coursework</span>
               <span id="assignments-count-pill" class="nb-pill nb-pill-primary">0 ACTIVE</span>
             </div>
-            <div class="metric-value" id="assignments-count-val">0 <span style="font-size: 1.1rem; color: #52525b; font-weight: 700;">TASKS</span></div>
-            <div id="assignments-next-due" style="font-size: 0.85rem; font-weight: 700; color: #171e19;">
+            <div class="metric-value" id="assignments-count-val">0 <span style="font-size: 1rem; color: var(--cb-muted); font-weight: 700;">TASKS</span></div>
+            <div id="assignments-next-due" style="font-size: 0.85rem; font-weight: 700; color: var(--cb-wood);">
               No upcoming deadlines
             </div>
           </div>
@@ -642,14 +667,14 @@
         </div>
 
         <!-- Card 4: Next Lecture -->
-        <div class="metric-card" style="background-color: #fffde6;">
+        <div class="metric-card" style="background-color: var(--cb-amber-soft);">
           <div>
             <div class="metric-top">
               <span class="metric-label">Today's Schedule</span>
               <span id="next-lecture-badge" class="nb-pill nb-pill-dark">—</span>
             </div>
-            <div class="metric-value" id="next-lecture-title" style="font-size: 1.55rem; line-height: 1.2;">—</div>
-            <div id="next-lecture-meta" style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.9rem; color: #171e19; margin-top: 0.35rem;">
+            <div class="metric-value" id="next-lecture-title" style="font-size: 1.45rem; line-height: 1.2;">—</div>
+            <div id="next-lecture-meta" style="font-family: var(--nb-font-body); font-weight: 600; font-size: 0.88rem; color: var(--cb-wood); margin-top: 0.35rem;">
               Loading class timetable...
             </div>
           </div>
@@ -825,6 +850,24 @@
     </section>
 
     <!-- ========================================================================
+         7. LECTURE NOTES & STUDY MATERIALS (Live from public.notes)
+         ======================================================================== -->
+    <section id="notes">
+      <div class="section-header-row">
+        <h2 class="section-heading">
+          <span>📚</span> LECTURE NOTES &amp; STUDY MATERIALS
+        </h2>
+        <span class="nb-pill nb-pill-primary" id="student-notes-count">0 MATERIALS</span>
+      </div>
+
+      <div id="student-notes-grid" class="assignments-grid">
+        <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+          Loading study materials...
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
          7. MARKS & GRADES SECTION (Live from public.marks)
          ======================================================================== -->
     <section id="marks">
@@ -866,31 +909,34 @@
   <div id="toast-container" class="nb-toast-container" aria-live="polite"></div>
 
   <!-- ========================================================================
-       NEO-BRUTALIST FOOTER
+       DEEP EVERGREEN FOOTER
        ======================================================================== -->
-  <footer style="background-color: var(--nb-bg); color: #ffffff; border-top: 2px solid #000000; padding: 3rem 1.5rem 4rem 1.5rem; margin-top: 4rem;">
-    <div style="max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;">
+  <footer style="background-color: #1c3a2b; color: #eef4f0; border-top: 1px solid rgba(255,255,255,0.10); padding: 3.5rem 1.5rem 5rem 1.5rem; margin-top: 4rem;">
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;">
       <div>
-        <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.25rem; color: var(--nb-primary); text-transform: uppercase;">
-          BVIMR / COLLEGE BUDDY — STUDENT PORTAL
+        <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.3rem; color: #ffffff;">
+          BVIMR College Buddy &mdash; Student Portal
         </div>
-        <p style="color: var(--nb-accent); margin: 0.4rem 0 0 0; font-size: 0.9rem;">
-          Bharati Vidyapeeth Institute of Management &amp; Research, New Delhi • Official Academic Hub
+        <p style="color: #c3d6ca; margin: 0.35rem 0 0 0; font-size: 0.92rem;">
+          Bharati Vidyapeeth Institute of Management &amp; Research, New Delhi &bull; Serene Academic Hub
         </p>
       </div>
 
       <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="index.html" class="nb-btn nb-btn-sm nb-btn-primary">
-          Main Landing 🏠
+        <button type="button" onclick="window.flyBackToCanopy && window.flyBackToCanopy()" class="nb-btn nb-btn-sm nb-btn-amber">
+          &uarr; Fly Back to Canopy
+        </button>
+        <a href="index.html" class="nb-btn nb-btn-sm nb-btn-secondary">
+          Main Landing
         </a>
         <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger">
-          Sign Out 🚪
+          Sign Out
         </button>
       </div>
     </div>
 
-    <div style="max-width: 1320px; margin: 2rem auto 0 auto; padding-top: 1.5rem; border-top: 1.5px solid #272727; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: #a1a1aa;">
-      <div>© 2026 BVIMR College Buddy. Authenticated Student Workspace.</div>
+    <div style="max-width: 1280px; margin: 2rem auto 0 auto; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.12); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.82rem; color: #9ab3a3;">
+      <div>&copy; 2026 BVIMR College Buddy. Authenticated Student Workspace.</div>
       <div id="footer-student-meta">Session: Active</div>
     </div>
   </footer>
@@ -901,5 +947,6 @@
   <script src="supabase-config.js"></script>
   <script src="auth-guard.js"></script>
   <script src="student.js"></script>
+  <script src="bird-theme.js"></script>
 </body>
 </html>
