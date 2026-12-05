@@ -6,31 +6,6 @@
     path.includes('student.html') ||
     path.includes('faculty.html') ||
     path.includes('admin.html');
-  const isLoginPage = path.includes('login.html');
-
-  // Jab bhi user login page par aaye, dashboard splash reset kar do taaki login ke baad pakka chale
-  if (isLoginPage) {
-    sessionStorage.removeItem('cb_dashboard_splash_done');
-  }
-
-  // Decide karo ki splash chalana hai ya nahi
-  let shouldPlay = false;
-
-  if (isDashboard) {
-    // Student/Faculty/Admin login karke aaye to ek baar zaroor chalega
-    if (!sessionStorage.getItem('cb_dashboard_splash_done')) {
-      sessionStorage.setItem('cb_dashboard_splash_done', '1');
-      shouldPlay = true;
-    }
-  } else {
-    // App pehli baar open hone par chalega
-    if (!sessionStorage.getItem('cb_app_opened')) {
-      sessionStorage.setItem('cb_app_opened', '1');
-      shouldPlay = true;
-    }
-  }
-
-  if (!shouldPlay) return;
 
   const style = document.createElement('style');
   style.id = 'cb-splash-style';
@@ -132,7 +107,6 @@
       animation: cbTagIn 0.45s ease 1.25s forwards;
     }
 
-    /* Exit Animations */
     #cb-splash.cb-exit .cb-char {
       animation: cbCharOut 0.32s ease-in forwards;
     }

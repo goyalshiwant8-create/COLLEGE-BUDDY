@@ -52,7 +52,9 @@ const publicFiles = [
   'neo-brutalist.css',
   'bird-theme.js',
   'supabase-config.js',
-  'auth-guard.js'
+  'auth-guard.js',
+  'splash-intro.js',
+  'manifest.json',
 ];
 
 if (fs.existsSync(distDir)) {
