@@ -1,0 +1,8 @@
+{
+  "name": "College Buddy",
+  "short_name": "College Buddy",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f4f8f3",
+  "theme_color": "#f4f8f3"
+}
