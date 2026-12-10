@@ -264,9 +264,38 @@
     }
   }
 
+  function initLandingFaq() {
+    var headers = document.querySelectorAll('#faq-accordion .nb-accordion-header');
+    if (!headers.length) return;
+
+    headers.forEach(function (hdr) {
+      hdr.addEventListener('click', function () {
+        var item = hdr.closest('.nb-accordion-item');
+        var body = item ? item.querySelector('.nb-accordion-body') : null;
+        if (!item || !body) return;
+        var willOpen = body.hidden;
+
+        document.querySelectorAll('#faq-accordion .nb-accordion-item').forEach(function (other) {
+          var otherBody = other.querySelector('.nb-accordion-body');
+          var otherBtn = other.querySelector('.nb-accordion-header');
+          if (otherBody) otherBody.hidden = true;
+          if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          other.classList.remove('is-open');
+        });
+
+        if (willOpen) {
+          body.hidden = false;
+          hdr.setAttribute('aria-expanded', 'true');
+          item.classList.add('is-open');
+        }
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initHeroShowcase();
     initMiniAttendanceSimulator();
+    initLandingFaq();
     detectActiveSession();
   });
 })();

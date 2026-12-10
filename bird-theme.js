@@ -159,23 +159,30 @@
       var pct = Math.round(ratio * 100);
 
       // Compute bird vertical travel between top branch and footer branch
-      var topY = window.innerWidth <= 640 ? 74 : 66;
+      var isNarrow = window.innerWidth <= 768;
+      var topY = window.innerWidth <= 640 ? 64 : 66;
       var bottomY = Math.max(topY + 40, window.innerHeight - 108);
       var birdY = topY + ratio * (bottomY - topY);
       birdBtn.style.top = Math.round(birdY) + 'px';
 
       // Fade top branch nicely when scrolling down
-      topBranch.style.opacity = scrollY > 140 ? '0.18' : '0.96';
+      topBranch.style.opacity = scrollY > 120 ? '0.16' : (isNarrow ? '0.68' : '0.96');
 
       pctEl.textContent = pct + '%';
+      if (isNarrow && pct <= 8) {
+        statusPill.classList.add('is-compact-hidden');
+      } else {
+        statusPill.classList.remove('is-compact-hidden');
+      }
+
       if (pct <= 4) {
-        labelEl.textContent = 'Perched on Top Branch';
+        labelEl.textContent = isNarrow ? 'Top' : 'Perched on Top Branch';
         birdBtn.classList.remove('is-flying');
       } else if (pct >= 96) {
-        labelEl.textContent = 'Sitting on Branch';
+        labelEl.textContent = isNarrow ? 'Back to Top ↑' : 'Sitting on Branch';
         birdBtn.classList.remove('is-flying');
       } else {
-        labelEl.textContent = 'Flying Down...';
+        labelEl.textContent = isNarrow ? 'Back to Top ↑' : 'Flying Down...';
         birdBtn.classList.add('is-flying');
       }
     }

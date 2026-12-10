@@ -168,6 +168,14 @@
             align-items: center;
         }
 
+        .hero-container > *,
+        .hero-left-content,
+        .hero-mockup-wrapper,
+        .browser-mockup-neo {
+            min-width: 0;
+            max-width: 100%;
+        }
+
         .hero-announcement-badge {
             display: inline-flex;
             align-items: center;
@@ -177,12 +185,15 @@
             border: 1px solid rgba(68, 117, 85, 0.22);
             border-radius: 9999px;
             box-shadow: 0 2px 8px rgba(30, 58, 43, 0.05);
-            padding: 0.38rem 1rem;
+            padding: 0.38rem 0.95rem;
             font-family: var(--nb-font-body);
             font-weight: 700;
             font-size: 0.82rem;
-            letter-spacing: 0.02em;
-            margin-bottom: 1.4rem;
+            letter-spacing: 0.015em;
+            margin-bottom: 1.35rem;
+            max-width: 100%;
+            white-space: normal;
+            line-height: 1.35;
         }
 
         .pulse-indicator {
@@ -191,6 +202,7 @@
             border-radius: 50%;
             background-color: var(--cb-leaf);
             animation: pulse-ring 2s infinite;
+            flex-shrink: 0;
         }
 
         @keyframes pulse-ring {
@@ -201,13 +213,14 @@
         /* Editorial Serif Headline with Forest Leaf Italic Accent */
         .hero-title {
             font-family: var(--nb-font-heading);
-            font-size: clamp(2.85rem, 5.4vw, 4.5rem);
+            font-size: clamp(2.15rem, 6.2vw, 4.45rem);
             font-weight: 700;
             line-height: 1.06;
             letter-spacing: -0.025em;
             color: var(--cb-forest);
             text-transform: none;
-            margin: 0 0 1.4rem 0;
+            margin: 0 0 1.25rem 0;
+            overflow-wrap: break-word;
         }
 
         .hero-stroked-keyword {
@@ -265,18 +278,20 @@
 
         .browser-top-bar {
             background-color: var(--cb-sand);
-            padding: 0.8rem 1.25rem;
+            padding: 0.8rem 1.15rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid rgba(30, 58, 43, 0.10);
-            gap: 0.75rem;
+            gap: 0.65rem;
+            min-width: 0;
         }
 
         .browser-header-dots {
             display: flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.4rem;
+            flex-shrink: 0;
         }
 
         .browser-dot {
@@ -291,10 +306,12 @@
             color: var(--cb-muted);
             border: 1px solid rgba(30, 58, 43, 0.12);
             border-radius: 9999px;
-            padding: 0.25rem 0.9rem;
+            padding: 0.25rem 0.75rem;
             font-family: var(--nb-font-mono);
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             letter-spacing: 0.01em;
+            flex: 1 1 0%;
+            min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -1036,6 +1053,50 @@
             color: var(--cb-forest);
         }
 
+        .landing-highlights-strip {
+            background-color: var(--cb-surface);
+            border-bottom: 1px solid rgba(30, 58, 43, 0.10);
+            padding: 1.75rem 2rem;
+        }
+
+        .highlights-grid {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.15rem;
+        }
+
+        .highlight-metric-tile {
+            background-color: var(--cb-canvas);
+            border: 1px solid rgba(30, 58, 43, 0.10);
+            border-radius: 16px;
+            padding: 1.05rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .highlight-metric-value {
+            font-family: var(--nb-font-heading);
+            font-weight: 700;
+            font-size: 1.55rem;
+            line-height: 1.1;
+            color: var(--cb-forest);
+        }
+
+        .highlight-metric-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--cb-muted);
+        }
+
+        .faq-section {
+            background-color: var(--cb-surface);
+            border-bottom: 1px solid rgba(30, 58, 43, 0.10);
+            padding: 5rem 2rem;
+        }
+
         @media (max-width: 1024px) {
             .hero-container,
             .comparison-grid,
@@ -1046,9 +1107,10 @@
             .features-3col-grid,
             .personas-bento-grid,
             .testimonials-grid,
-            .footer-grid-4col {
+            .footer-grid-4col,
+            .highlights-grid {
                 grid-template-columns: repeat(2, 1fr);
-                gap: 1.5rem;
+                gap: 1.25rem;
             }
             .flow-horizontal-line { display: none; }
             .landing-nav-links { display: none; }
@@ -1056,34 +1118,45 @@
 
         @media (max-width: 768px) {
             .landing-header {
-                padding: 0 1rem;
-                height: 4.35rem;
+                padding: 0 0.9rem;
+                height: 4.1rem;
+                gap: 0.5rem;
+            }
+            .header-brand {
+                min-width: 0;
+                flex: 1 1 auto;
+                gap: 0.55rem;
+                overflow: hidden;
             }
             .hero-section {
-                padding-top: calc(4.35rem + 2rem);
-                padding-bottom: 3.25rem;
+                padding-top: calc(4.1rem + 1.65rem);
+                padding-bottom: 2.75rem;
             }
             .hero-container {
-                padding: 0 1.15rem;
-                gap: 2rem;
+                padding: 0 1rem;
+                gap: 1.85rem;
+            }
+            .landing-highlights-strip {
+                padding: 1.25rem 1rem;
             }
             .problem-solution-section,
             .feature-grid-section,
             .how-it-works-section,
             .personas-section,
             .testimonials-section,
+            .faq-section,
             .final-cta-section {
-                padding: 3.5rem 1.15rem;
+                padding: 3.15rem 1rem;
             }
             .landing-footer {
-                padding: 3rem 1.15rem 5rem 1.15rem;
+                padding: 2.75rem 1rem 4.75rem 1rem;
             }
             .features-3col-grid,
             .personas-bento-grid,
             .testimonials-grid,
             .footer-grid-4col {
                 grid-template-columns: 1fr;
-                gap: 1.25rem;
+                gap: 1.15rem;
             }
             .footer-bottom-bar {
                 padding-right: 0;
@@ -1091,11 +1164,35 @@
         }
 
         @media (max-width: 520px) {
+            .highlights-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
             .mockup-grid-top {
                 grid-template-columns: 1fr;
             }
             .browser-mockup-body {
-                padding: 1.05rem;
+                padding: 1rem;
+            }
+            .hero-cta-group {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.65rem;
+                width: 100%;
+                margin-bottom: 1.35rem;
+            }
+            .hero-cta-group #hero-primary-cta {
+                grid-column: 1 / -1;
+            }
+            .hero-cta-group .nb-btn-lg {
+                width: 100%;
+                padding: 0.78rem 0.9rem;
+                font-size: 0.88rem;
+            }
+            .hero-desc {
+                font-size: 0.98rem;
+                max-width: 100%;
+                margin-bottom: 1.5rem;
             }
             .problem-card,
             .solution-card,
@@ -1103,16 +1200,27 @@
             .persona-bento-card,
             .asymmetric-testimonial-card,
             .footer-canopy-card {
-                padding: 1.45rem;
+                padding: 1.3rem;
+            }
+            .brand-bolt-box {
+                width: 2.15rem;
+                height: 2.15rem;
+                border-radius: 10px;
             }
             .brand-title-main {
-                font-size: 1.05rem;
+                font-size: 1rem;
                 white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
             .header-cta-btn {
-                padding: 0.44rem 0.85rem;
-                font-size: 0.8rem;
+                padding: 0.42rem 0.78rem;
+                font-size: 0.78rem;
                 white-space: nowrap;
+            }
+            .cb-hamburger-btn {
+                width: 36px;
+                height: 36px;
             }
             .brand-title-sub {
                 display: none;
@@ -1156,16 +1264,16 @@
         </nav>
 
         <!-- Right: Portal Login Button + Responsive Menu Toggle -->
-        <div style="display: flex; align-items: center; gap: 0.55rem;">
+        <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
             <a href="login.html" id="landing-header-cta" class="header-cta-btn">
-                <span id="landing-header-cta-label">Login / Portal</span>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <span id="landing-header-cta-label">Portal Login</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     <polyline points="12 5 19 12 12 19"/>
                 </svg>
             </a>
             <button type="button" class="cb-hamburger-btn" data-cb-drawer-toggle="landing-mobile-drawer" aria-label="Open navigation menu" aria-expanded="false">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                     <line x1="4" y1="7" x2="20" y2="7"/>
                     <line x1="4" y1="12" x2="20" y2="12"/>
                     <line x1="4" y1="17" x2="20" y2="17"/>
@@ -1175,13 +1283,13 @@
     </header>
 
     <!-- Frosted Botanical Mobile Drawer -->
-    <div id="landing-mobile-drawer" class="cb-mobile-drawer" style="--drawer-top: 4.35rem;" aria-hidden="true">
+    <div id="landing-mobile-drawer" class="cb-mobile-drawer" style="--drawer-top: 4.1rem;" aria-hidden="true">
         <div class="cb-mobile-drawer-links">
             <a href="#features" class="cb-mobile-drawer-link">Features</a>
             <a href="#solutions" class="cb-mobile-drawer-link">Solutions</a>
             <a href="#how-it-works" class="cb-mobile-drawer-link">How It Works</a>
             <a href="#personas" class="cb-mobile-drawer-link">Dedicated Portals</a>
-            <a href="#testimonials" class="cb-mobile-drawer-link">Testimonials</a>
+            <a href="#faq" class="cb-mobile-drawer-link">Campus FAQ</a>
         </div>
         <div class="cb-mobile-drawer-actions">
             <a href="login.html?role=student" class="nb-btn nb-btn-sm nb-btn-primary">Student Login</a>
@@ -1201,7 +1309,7 @@
                 <!-- Pill Badge -->
                 <div class="hero-announcement-badge">
                     <span class="pulse-indicator"></span>
-                    <span>BVIMR New Delhi &bull; Perched cleanly on the branch</span>
+                    <span>BVIMR New Delhi &bull; Official Campus Suite</span>
                 </div>
 
                 <!-- Editorial Serif Headline -->
@@ -1360,6 +1468,30 @@
                 </div>
             </div>
 
+        </div>
+    </section>
+
+    <!-- =======================================================================
+         2B. INSTITUTIONAL HIGHLIGHTS BAR
+         ======================================================================= -->
+    <section class="landing-highlights-strip" aria-label="Platform Highlights">
+        <div class="highlights-grid">
+            <div class="highlight-metric-tile">
+                <div class="highlight-metric-value">75% Rule</div>
+                <div class="highlight-metric-label">Live Attendance &amp; Safe-Bunk Engine</div>
+            </div>
+            <div class="highlight-metric-tile">
+                <div class="highlight-metric-value">25 MB Vault</div>
+                <div class="highlight-metric-label">Private Lecture Notes &amp; Assignment PDFs</div>
+            </div>
+            <div class="highlight-metric-tile">
+                <div class="highlight-metric-value">Mon – Sat</div>
+                <div class="highlight-metric-label">Dynamic Timetable &amp; Live Class Indicator</div>
+            </div>
+            <div class="highlight-metric-tile">
+                <div class="highlight-metric-value">RLS Verified</div>
+                <div class="highlight-metric-label">Role-Isolated Student, Faculty &amp; Admin Sync</div>
+            </div>
         </div>
     </section>
 
@@ -1854,6 +1986,69 @@
                 </div>
             </div>
 
+        </div>
+    </section>
+
+    <!-- =======================================================================
+         8B. INTERACTIVE CAMPUS GUIDE & FAQ ACCORDION (#faq)
+         ======================================================================= -->
+    <section id="faq" class="faq-section cb-reveal">
+        <div class="section-header-centered" style="margin-bottom: 2.75rem;">
+            <span class="nb-pill nb-pill-sage" style="margin-bottom: 0.85rem;">Campus Guide</span>
+            <h2 class="nb-h2">Frequently Asked Questions</h2>
+            <p style="font-size: 1.02rem; color: var(--cb-muted);">
+                Quick clarity on attendance calculations, private study material uploads, and role security.
+            </p>
+        </div>
+
+        <div id="faq-accordion" class="nb-accordion" style="max-width: 880px; margin: 0 auto;">
+            <div class="nb-accordion-item is-open">
+                <button type="button" class="nb-accordion-header" style="width: 100%; border: none; text-align: left;" aria-expanded="true">
+                    <span>How does the 75% attendance &amp; bunk calculator stay accurate?</span>
+                    <span class="nb-accordion-chevron" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                </button>
+                <div class="nb-accordion-body">
+                    Student attendance totals sync directly from faculty-marked records in Supabase. The simulator shows exactly how many upcoming lectures you can skip while staying at or above 75%, or how many consecutive classes are needed to recover.
+                </div>
+            </div>
+
+            <div class="nb-accordion-item">
+                <button type="button" class="nb-accordion-header" style="width: 100%; border: none; text-align: left;" aria-expanded="false">
+                    <span>How do faculty upload lecture notes and assignment question sheets?</span>
+                    <span class="nb-accordion-chevron" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                </button>
+                <div class="nb-accordion-body" hidden>
+                    Faculty members select an assigned subject in their dashboard and upload PDFs, DOC/DOCX documents, or images (up to 25 MB) into the private Supabase storage vault. Enrolled students receive temporary signed download links automatically.
+                </div>
+            </div>
+
+            <div class="nb-accordion-item">
+                <button type="button" class="nb-accordion-header" style="width: 100%; border: none; text-align: left;" aria-expanded="false">
+                    <span>Are student marks and documents protected by role permissions?</span>
+                    <span class="nb-accordion-chevron" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                </button>
+                <div class="nb-accordion-body" hidden>
+                    Yes. Row-Level Security (RLS) ensures students can only read their own attendance, marks, and enrolled class notes; faculty can only update records for their assigned subjects; and administrative management requires verified Admin privileges.
+                </div>
+            </div>
+
+            <div class="nb-accordion-item">
+                <button type="button" class="nb-accordion-header" style="width: 100%; border: none; text-align: left;" aria-expanded="false">
+                    <span>Can students, faculty, and admins use College Buddy seamlessly on mobile?</span>
+                    <span class="nb-accordion-chevron" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                </button>
+                <div class="nb-accordion-body" hidden>
+                    Yes. Every portal adapts to phone, tablet, and desktop screens with collapsible mobile navigation drawers, scrollable attendance/marks spreadsheets, and instant search filters.
+                </div>
+            </div>
         </div>
     </section>
 

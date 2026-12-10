@@ -1593,16 +1593,41 @@ hr, .nb-divider {
   font-variant-numeric: tabular-nums;
 }
 
+.nb-card,
+.nb-card-lg,
+.nb-stat-card,
+.nb-bento-card,
+.nb-table-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cb-scroll-status-pill.is-compact-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+.nb-accordion-chevron {
+  display: inline-flex;
+  transition: transform 0.22s ease;
+  color: var(--cb-leaf);
+}
+
+.nb-accordion-item.is-open .nb-accordion-chevron {
+  transform: rotate(180deg);
+}
+
 @media (max-width: 768px) {
   .cb-top-branch-art {
-    width: 110px;
-    top: 72px;
-    opacity: 0.65;
+    width: 96px;
+    top: 66px;
+    opacity: 0.52;
   }
   .cb-scroll-bird {
-    width: 48px;
-    height: 48px;
-    right: 10px;
+    width: 44px;
+    height: 44px;
+    right: 8px;
   }
   .cb-scroll-status-pill {
     left: 0.75rem;
