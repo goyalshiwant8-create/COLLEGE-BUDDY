@@ -54,6 +54,7 @@ $publicFiles = @(
   'admin.html',
   'admin.js',
   'neo-brutalist.css',
+  'console-ui.js',
   'bird-theme.js',
   'splash-intro.js',
   'manifest.json',

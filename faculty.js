@@ -224,22 +224,17 @@
     setElText('hero-faculty-meta', `ERP ID: ${erp} • Role: Faculty (${profile.email || authCtx.user.email || ''})`);
     setElText('footer-faculty-name', name);
     setElText('footer-faculty-erp', erp);
+    setElText('acc-faculty-name', name);
+    setElText('acc-faculty-email', profile.email || authCtx.user.email || '—');
+    setElText('acc-faculty-erp', erp);
   }
 
   function setupEventListeners() {
-    // Scroll active nav highlight (desktop + mobile drawer)
-    const navLinks = document.querySelectorAll('.faculty-nav-links a, #faculty-mobile-drawer .cb-mobile-drawer-link');
-    navLinks.forEach((link) => {
-      link.addEventListener('click', function () {
-        const href = this.getAttribute('href');
-        navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === href));
-      });
-    });
-
-    // Live sync refresh buttons
+    // Live sync refresh buttons (Topbar, Sidebar, and My Account page)
     [
       document.getElementById('btn-faculty-refresh'),
-      document.getElementById('btn-faculty-mobile-refresh')
+      document.getElementById('btn-faculty-mobile-refresh'),
+      document.getElementById('btn-faculty-account-refresh')
     ].filter(Boolean).forEach((btn) => {
       btn.addEventListener('click', async () => {
         const orig = btn.textContent;
@@ -1704,7 +1699,11 @@
     if (sel && state.subjectById.has(subjectId)) {
       sel.value = subjectId;
       renderAttendanceTable();
-      document.getElementById('section-attendance')?.scrollIntoView({ behavior: 'smooth' });
+      if (window.CollegeBuddyConsole) {
+        window.CollegeBuddyConsole.switchView('section-attendance', true);
+      } else {
+        document.getElementById('section-attendance')?.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   }
 
@@ -1714,7 +1713,11 @@
       sel.value = subjectId;
       syncMarksMaxFromSelection();
       renderMarksTable();
-      document.getElementById('section-marks')?.scrollIntoView({ behavior: 'smooth' });
+      if (window.CollegeBuddyConsole) {
+        window.CollegeBuddyConsole.switchView('section-marks', true);
+      } else {
+        document.getElementById('section-marks')?.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   }
 
@@ -1737,14 +1740,17 @@
     const toast = document.createElement('div');
     toast.className = 'nb-toast';
     if (type === 'success') {
-      toast.style.backgroundColor = '#eaf2ec';
-      toast.style.color = '#1e3a2b';
+      toast.style.backgroundColor = '#ecfdf5';
+      toast.style.color = '#065f46';
+      toast.style.borderColor = '#a7f3d0';
     } else if (type === 'error') {
-      toast.style.backgroundColor = '#1e3a2b';
-      toast.style.color = '#dfa24b';
+      toast.style.backgroundColor = '#fff1f2';
+      toast.style.color = '#be123c';
+      toast.style.borderColor = '#fecdd3';
     } else {
-      toast.style.backgroundColor = '#f9efe1';
-      toast.style.color = '#6b4423';
+      toast.style.backgroundColor = '#eef4ff';
+      toast.style.color = '#1d4ed8';
+      toast.style.borderColor = '#bfdbfe';
     }
 
     const msgSpan = document.createElement('span');

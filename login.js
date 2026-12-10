@@ -58,7 +58,7 @@
     const modalForgotPassword   = document.getElementById('modal-forgot-password');
     const modalCloseButtons     = document.querySelectorAll('.js-close-modal');
 
-    // Role Metadata Configuration (Neo-Brutalist Palette)
+    // Role Metadata Configuration (BytePlus Cloud Console Palette)
     const ROLE_CONFIG = {
         student: {
             name: 'Student',
@@ -67,9 +67,9 @@
             placeholder: 'Enter your registered student email',
             hint: 'Enter your registered BVIMR student email address',
             buttonText: 'Sign In as Student',
-            bannerHtml: 'Signing in as <strong>Student</strong>. Access your attendance records, semester marks, timetable, and assignments.',
-            bannerBg: '#eaf2ec', // Botanical Mint
-            bannerColor: '#1e3a2b'
+            bannerHtml: 'Signing in as <strong>Student</strong>. Open your dedicated Attendance, Timetable, Notes, Marks & Account workspace.',
+            bannerBg: '#eef4ff',
+            bannerColor: '#0f172a'
         },
         faculty: {
             name: 'Faculty',
@@ -78,9 +78,9 @@
             placeholder: 'Enter your registered faculty email',
             hint: 'Enter your registered institutional faculty email address',
             buttonText: 'Sign In as Faculty',
-            bannerHtml: 'Signing in as <strong>Faculty</strong>. Access assigned subjects, log class attendance, enter marks, and grade submissions.',
-            bannerBg: '#f9efe1', // Soft Honey Wood
-            bannerColor: '#6b4423'
+            bannerHtml: 'Signing in as <strong>Faculty</strong>. Open your dedicated Classes, Attendance, Marks, Notes Upload & Account workspace.',
+            bannerBg: '#f0f9ff',
+            bannerColor: '#0c4a6e'
         },
         admin: {
             name: 'Admin',
@@ -89,9 +89,9 @@
             placeholder: 'Enter your administrator email',
             hint: 'Supabase-authenticated administrator account',
             buttonText: 'Sign In as Administrator',
-            bannerHtml: 'Signing in as <strong>Administrator</strong>. Manage student/faculty profiles, class assignments, and live feedback.',
-            bannerBg: '#1e3a2b', // Deep Forest Evergreen
-            bannerColor: '#ffffff'
+            bannerHtml: 'Signing in as <strong>Administrator</strong>. Open your dedicated Overview, Directory, Feedback, System Logs & Account console.',
+            bannerBg: '#0b1120',
+            bannerColor: '#f8fafc'
         }
     };
 
@@ -196,7 +196,7 @@
             roleContextText.innerHTML = config.bannerHtml;
             roleContextBanner.style.backgroundColor = config.bannerBg;
             roleContextBanner.style.color = config.bannerColor;
-            roleContextBanner.style.borderColor = 'rgba(30, 58, 43, 0.20)';
+            roleContextBanner.style.borderColor = 'rgba(22, 100, 255, 0.24)';
         }
 
         // Hide any previous toast message

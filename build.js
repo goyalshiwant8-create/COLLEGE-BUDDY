@@ -51,6 +51,7 @@ const publicFiles = [
   'admin.html',
   'admin.js',
   'neo-brutalist.css',
+  'console-ui.js',
   'bird-theme.js',
   'supabase-config.js',
   'auth-guard.js',

@@ -94,22 +94,40 @@
     if (!authCtx) return;
 
     const pillText = document.getElementById('supabase-pill-text');
+    const displayName = authCtx.profile.full_name || authCtx.user.email || 'Admin';
     if (pillText) {
-      const displayName = authCtx.profile.full_name || authCtx.user.email || 'Admin';
       pillText.textContent = `Admin: ${displayName}`;
+    }
+
+    const avatarEl = document.getElementById('admin-avatar-initials');
+    const topbarNameEl = document.getElementById('admin-topbar-name');
+    const accNameEl = document.getElementById('admin-acc-name');
+    const accEmailEl = document.getElementById('admin-acc-email');
+    const accErpEl = document.getElementById('admin-acc-erp');
+    const accHostEl = document.getElementById('admin-acc-db-host');
+
+    if (topbarNameEl) topbarNameEl.textContent = displayName;
+    if (accNameEl) accNameEl.textContent = displayName;
+    if (accEmailEl) accEmailEl.textContent = authCtx.profile.email || authCtx.user.email || '—';
+    if (accErpEl) accErpEl.textContent = authCtx.profile.erp_id || 'ADMIN';
+    if (avatarEl) {
+      const parts = String(displayName).trim().split(/\s+/);
+      avatarEl.textContent = parts.length >= 2
+        ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+        : String(displayName).slice(0, 2).toUpperCase();
     }
 
     const dbStatusEl = document.getElementById('stat-db-status');
     const dbHostEl = document.getElementById('stat-db-host');
     const resolvedCfg = getResolvedSupabaseConfig();
     if (dbStatusEl) dbStatusEl.textContent = 'Live / RLS Secured';
-    if (dbHostEl && resolvedCfg && resolvedCfg.url) {
+    if (resolvedCfg && resolvedCfg.url) {
+      let hostLabel = resolvedCfg.url;
       try {
-        const host = new URL(resolvedCfg.url).hostname;
-        dbHostEl.textContent = host;
-      } catch (_) {
-        dbHostEl.textContent = resolvedCfg.url;
-      }
+        hostLabel = new URL(resolvedCfg.url).hostname;
+      } catch (_) {}
+      if (dbHostEl) dbHostEl.textContent = hostLabel;
+      if (accHostEl) accHostEl.textContent = hostLabel;
     }
 
     addSystemLog('AUTH', `Verified Admin session for ${authCtx.profile.full_name || authCtx.user.email} (${authCtx.user.id.slice(0, 8)}...)`);
@@ -119,31 +137,10 @@
   }
 
   function setupEventListeners() {
-    // Mobile menu toggle
-    const mobileToggle = document.getElementById('admin-mobile-toggle');
-    const mobileMenu = document.getElementById('admin-nav-menu');
-    mobileToggle?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const open = mobileMenu?.classList.toggle('mobile-open');
-      mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-
-    document.addEventListener('click', (e) => {
-      if (mobileMenu?.classList.contains('mobile-open') && !mobileMenu.contains(e.target) && !mobileToggle?.contains(e.target)) {
-        mobileMenu.classList.remove('mobile-open');
-        mobileToggle?.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    // Smooth active nav links
-    document.querySelectorAll('.admin-nav-item a').forEach((link) => {
-      link.addEventListener('click', function () {
-        document.querySelectorAll('.admin-nav-item a').forEach((a) => a.classList.remove('active'));
-        this.classList.add('active');
-        mobileMenu?.classList.remove('mobile-open');
-        mobileToggle?.setAttribute('aria-expanded', 'false');
-      });
-    });
+    // Account page quick triggers & console view sync
+    document.getElementById('btn-account-add-student')?.addEventListener('click', () => openAddUserModal('student'));
+    document.getElementById('btn-account-add-faculty')?.addEventListener('click', () => openAddUserModal('faculty'));
+    document.getElementById('btn-admin-account-refresh')?.addEventListener('click', () => loadAllAdminData());
 
     // Directory search
     document.getElementById('directory-search-input')?.addEventListener('input', (e) => {
@@ -1080,14 +1077,17 @@
     const toast = document.createElement('div');
     toast.className = 'nb-toast';
     if (type === 'success') {
-      toast.style.backgroundColor = '#eaf2ec';
-      toast.style.color = '#1e3a2b';
+      toast.style.backgroundColor = '#ecfdf5';
+      toast.style.color = '#065f46';
+      toast.style.borderColor = '#a7f3d0';
     } else if (type === 'error') {
-      toast.style.backgroundColor = '#1e3a2b';
-      toast.style.color = '#dfa24b';
+      toast.style.backgroundColor = '#fff1f2';
+      toast.style.color = '#be123c';
+      toast.style.borderColor = '#fecdd3';
     } else {
-      toast.style.backgroundColor = '#f9efe1';
-      toast.style.color = '#6b4423';
+      toast.style.backgroundColor = '#eef4ff';
+      toast.style.color = '#1d4ed8';
+      toast.style.borderColor = '#bfdbfe';
     }
 
     const msgSpan = document.createElement('span');

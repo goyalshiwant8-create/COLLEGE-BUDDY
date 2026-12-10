@@ -1,1245 +1,693 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BVIMR — College Buddy | Faculty Management Suite</title>
-  <script src="splash-intro.js"></script>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#f6f4ee">
-  <!-- Typography: Fraunces, Plus Jakarta Sans & JetBrains Mono via Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600;1,9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BVIMR — College Buddy | Faculty Console</title>
+    <meta name="description" content="BytePlus-inspired multi-view faculty teaching console for attendance, marks entry, assignment publishing, notes PDF uploads, and account controls.">
+    <script src="splash-intro.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1664ff">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="neo-brutalist.css">
+    <style>
+        .bp-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
 
-  <!-- Production Botanical Design System -->
-  <link rel="stylesheet" href="neo-brutalist.css">
+        .faculty-classes-grid,
+        .faculty-two-col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.15rem;
+        }
 
-  <!-- Hide page until auth-guard verifies Faculty role -->
-  <script>document.documentElement.style.visibility = 'hidden';</script>
+        .status-btn-group {
+            display: inline-flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
 
-  <style>
-    /* =====================================================================
-       FACULTY SUITE — BIRD ON A BRANCH NATURAL BOTANICAL LAYOUT & RESPONSIVE
-       ===================================================================== */
-    :root {
-      --header-height: 76px;
-    }
+        .status-toggle-btn {
+            padding: 0.32rem 0.65rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid var(--bp-border);
+            background: #ffffff;
+            color: var(--bp-muted);
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
 
-    body {
-      background-color: var(--cb-canvas);
-      background-image:
-        radial-gradient(circle at 86% 12%, rgba(68, 117, 85, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 10% 50%, rgba(223, 162, 75, 0.05) 0%, transparent 40%);
-      color: var(--cb-ink);
-      font-family: var(--nb-font-body);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+        .status-toggle-btn.btn-present.active {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
 
-    /* Fixed Frosted Cream Header */
-    .faculty-header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--header-height);
-      background-color: rgba(248, 247, 242, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
-      box-shadow: 0 2px 14px rgba(27, 47, 36, 0.04);
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 1.25rem;
-      gap: 0.75rem;
-    }
+        .status-toggle-btn.btn-late.active {
+            background: #d97706;
+            border-color: #d97706;
+            color: #ffffff;
+        }
 
-    .faculty-logo-box {
-      width: 38px;
-      height: 38px;
-      background-color: var(--cb-forest);
-      border: 1px solid rgba(30, 58, 43, 0.20);
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(30, 58, 43, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+        .status-toggle-btn.btn-absent.active {
+            background: #e11d48;
+            border-color: #e11d48;
+            color: #ffffff;
+        }
 
-    .faculty-logo-box svg {
-      width: 20px;
-      height: 20px;
-      fill: var(--cb-amber);
-    }
+        .marks-input {
+            max-width: 96px;
+            padding: 0.35rem 0.55rem !important;
+            font-family: var(--nb-font-mono);
+            font-weight: 700;
+        }
 
-    .faculty-brand-title {
-      font-family: var(--nb-font-heading);
-      font-weight: 700;
-      font-size: 0.96rem;
-      letter-spacing: -0.02em;
-      color: var(--cb-forest);
-      line-height: 1.15;
-      white-space: nowrap;
-    }
+        .submission-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 1rem;
+            border: 1px solid var(--bp-border);
+            border-radius: 10px;
+            background: #ffffff;
+        }
 
-    .faculty-brand-sub {
-      font-family: var(--nb-font-body);
-      font-weight: 700;
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--cb-muted);
-      white-space: nowrap;
-    }
+        @media (max-width: 1180px) {
+            .bp-metrics-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
 
-    .faculty-nav-links {
-      display: flex;
-      align-items: center;
-      gap: 0.2rem;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .faculty-nav-links a {
-      font-family: var(--nb-font-body);
-      font-weight: 600;
-      font-size: 0.82rem;
-      color: var(--cb-muted);
-      text-decoration: none;
-      padding: 0.36rem 0.7rem;
-      border: 1px solid transparent;
-      border-radius: 9999px;
-      transition: var(--nb-transition-fast);
-      display: inline-block;
-      white-space: nowrap;
-    }
-
-    .faculty-nav-links a:hover {
-      background-color: var(--cb-mint-soft);
-      color: var(--cb-forest);
-      border-color: rgba(68, 117, 85, 0.18);
-    }
-
-    .faculty-nav-links a.active {
-      background-color: var(--cb-forest);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(30, 58, 43, 0.18);
-    }
-
-    .portal-switcher {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-shrink: 0;
-    }
-
-    .portal-switcher .nb-btn {
-      white-space: nowrap;
-    }
-
-    .profile-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.48rem;
-      background-color: var(--cb-surface);
-      border: 1px solid rgba(30, 58, 43, 0.16);
-      border-radius: 9999px;
-      padding: 0.28rem 0.72rem 0.28rem 0.32rem;
-      box-shadow: var(--nb-shadow-xs);
-      font-family: var(--nb-font-body);
-      font-weight: 700;
-      font-size: 0.8rem;
-      white-space: nowrap;
-      max-width: 185px;
-      overflow: hidden;
-    }
-
-    .profile-avatar-badge {
-      width: 26px;
-      height: 26px;
-      background-color: var(--cb-forest);
-      color: var(--cb-amber);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    /* Main Container offset for fixed header */
-    .faculty-main {
-      margin-top: var(--header-height);
-      flex: 1;
-    }
-
-    /* Hero Section */
-    .faculty-hero {
-      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
-      padding: 2.75rem 1.5rem;
-      position: relative;
-      background-color: var(--cb-canvas);
-      background-image:
-        radial-gradient(circle at 80% 20%, rgba(68, 117, 85, 0.09) 0%, transparent 45%),
-        radial-gradient(circle at 12% 75%, rgba(223, 162, 75, 0.07) 0%, transparent 40%);
-    }
-
-    .faculty-hero-grid {
-      max-width: 1360px;
-      margin: 0 auto;
-    }
-
-    /* Content Wrapper */
-    .content-container {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 2.25rem 1.5rem 4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 2.75rem;
-    }
-
-    /* Section Headers */
-    .section-header-block {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.35rem;
-      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
-      padding-bottom: 0.75rem;
-    }
-
-    .section-title-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .section-tag {
-      font-family: var(--nb-font-body);
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 0.76rem;
-      letter-spacing: 0.08em;
-      color: var(--cb-leaf);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    /* Stats Grid */
-    .stats-quad-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.25rem;
-    }
-
-    .assigned-classes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-      gap: 1.35rem;
-    }
-
-    .faculty-two-col-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-      gap: 1.65rem;
-    }
-
-    /* Attendance table toggle pill group */
-    .status-btn-group {
-      display: inline-flex;
-      gap: 0.35rem;
-      flex-wrap: wrap;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-    }
-
-    .status-toggle-btn {
-      border: 1px solid rgba(30, 58, 43, 0.18);
-      border-radius: 9999px;
-      background: var(--cb-canvas);
-      padding: 0.34rem 0.78rem;
-      font-family: var(--nb-font-body);
-      font-weight: 700;
-      font-size: 0.76rem;
-      cursor: pointer;
-      transition: var(--nb-transition-fast);
-      color: var(--cb-muted);
-    }
-
-    .status-toggle-btn:hover {
-      background-color: var(--cb-mint-soft);
-      color: var(--cb-forest);
-    }
-
-    .status-toggle-btn.btn-present.active {
-      background-color: var(--cb-leaf);
-      color: #ffffff;
-      border-color: var(--cb-leaf);
-    }
-
-    .status-toggle-btn.btn-absent.active {
-      background-color: var(--nb-danger);
-      color: #ffffff;
-      border-color: var(--nb-danger);
-    }
-
-    .status-toggle-btn.btn-late.active {
-      background-color: var(--cb-amber);
-      color: #182d22;
-      border-color: var(--cb-amber);
-    }
-
-    /* Marks Spreadsheet Inputs */
-    .marks-input {
-      width: 74px;
-      text-align: center;
-      padding: 0.42rem 0.3rem;
-      font-weight: 700;
-      font-family: var(--nb-font-mono);
-      border: 1.5px solid rgba(30, 58, 43, 0.18);
-      border-radius: 10px;
-      background-color: #ffffff;
-      color: var(--cb-forest);
-      margin: 0;
-    }
-
-    .marks-toolbar-controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-      gap: 1rem;
-      flex: 1 1 520px;
-      min-width: 0;
-    }
-
-    /* Submissions & Notes list card */
-    .submission-item {
-      border: 1px solid rgba(30, 58, 43, 0.12);
-      border-radius: 18px;
-      padding: 1.15rem;
-      background: var(--cb-surface);
-      box-shadow: var(--nb-shadow-sm);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.85rem;
-      transition: var(--nb-transition-push);
-    }
-
-    .submission-item:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--nb-shadow-md);
-    }
-
-    .faculty-kpi-chip {
-      background-color: var(--cb-sand);
-      border: 1px solid rgba(30, 58, 43, 0.14);
-      border-radius: 14px;
-      padding: 0.5rem 0.9rem;
-      text-align: center;
-      min-width: 96px;
-    }
-
-    .faculty-kpi-chip.chip-sage {
-      background-color: var(--cb-mint-soft);
-      border-color: rgba(68, 117, 85, 0.22);
-    }
-
-    .faculty-kpi-chip.chip-amber {
-      background-color: var(--cb-amber-soft);
-      border-color: rgba(107, 68, 35, 0.20);
-    }
-
-    /* Footer */
-    .faculty-footer {
-      background-color: #1c3a2b;
-      color: #eef4f0;
-      border-top: 1px solid rgba(255, 255, 255, 0.10);
-      margin-top: 3.5rem;
-      padding: 3.25rem 1.5rem 5rem;
-    }
-
-    /* Responsive Breakpoints */
-    @media (max-width: 1080px) {
-      .faculty-nav-links {
-        display: none;
-      }
-      .cb-hamburger-btn {
-        display: inline-flex;
-      }
-      .stats-quad-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 640px) {
-      :root {
-        --header-height: 70px;
-      }
-      .faculty-header {
-        padding: 0 0.85rem;
-        gap: 0.45rem;
-      }
-      .faculty-header > div:first-child {
-        min-width: 0;
-        flex: 1 1 auto;
-        overflow: hidden;
-      }
-      .faculty-brand-title {
-        font-size: 0.86rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        display: block;
-      }
-      .faculty-brand-sub {
-        display: none;
-      }
-      .profile-pill {
-        max-width: 132px;
-        padding: 0.24rem 0.55rem 0.24rem 0.28rem;
-      }
-      #faculty-name {
-        max-width: 78px !important;
-      }
-      .portal-switcher .hide-mobile,
-      .portal-switcher .hide-xs {
-        display: none !important;
-      }
-      .faculty-hero {
-        padding: 1.75rem 1rem;
-      }
-      .content-container {
-        padding: 1.5rem 1rem 3.5rem;
-        gap: 2rem;
-      }
-      .stats-quad-grid {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-      }
-      .faculty-footer {
-        padding: 2.5rem 1rem 4.75rem;
-      }
-    }
-  </style>
+        @media (max-width: 820px) {
+            .faculty-classes-grid,
+            .faculty-two-col,
+            .bp-metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
-<body>
-
-  <!-- =========================================================================
-       1. FIXED FROSTED HEADER + MOBILE DRAWER
-       ========================================================================= -->
-  <header class="faculty-header" id="faculty-header">
-    <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
-      <a href="faculty.html" style="text-decoration: none; display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
-        <div class="faculty-logo-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
-          </svg>
-        </div>
-        <div style="display: flex; flex-direction: column; min-width: 0;">
-          <span class="faculty-brand-title">BVIMR / College Buddy</span>
-          <span id="faculty-header-subtitle" class="faculty-brand-sub">Faculty Control Suite</span>
-        </div>
-      </a>
-    </div>
-
-    <!-- Center: Navigation links -->
-    <nav aria-label="Faculty Navigation">
-      <ul class="faculty-nav-links">
-        <li><a href="#section-classes" class="active">Classes</a></li>
-        <li><a href="#section-attendance">Attendance</a></li>
-        <li><a href="#section-marks">Marks Entry</a></li>
-        <li><a href="#section-assignments">Assignments</a></li>
-        <li><a href="#section-notes">Upload Notes</a></li>
-      </ul>
-    </nav>
-
-    <!-- Right: Home Link, Faculty Profile Pill Badge, Sign Out & Mobile Toggle -->
-    <div class="portal-switcher">
-      <a href="index.html" class="nb-btn nb-btn-outline nb-btn-sm hide-mobile" title="Back to Landing Home">
-        <span>Landing</span>
-      </a>
-
-      <!-- Faculty Profile Pill Badge -->
-      <div class="profile-pill" title="Verified Faculty Session">
-        <span class="profile-avatar-badge" id="faculty-avatar-initials">--</span>
-        <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.1; min-width: 0;">
-          <span id="faculty-name" style="font-size: 0.78rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 110px;">Loading...</span>
-          <span id="faculty-erp" style="font-size: 0.66rem; color: var(--cb-muted); font-weight: 700;">ERP: --</span>
-        </div>
-      </div>
-
-      <!-- Strict Auth Sign Out -->
-      <button type="button" id="faculty-signout-btn" data-auth-signout class="nb-btn nb-btn-dark nb-btn-sm hide-xs" title="Sign Out of Faculty Suite">
-        <span>Sign Out</span>
-      </button>
-
-      <button type="button" class="cb-hamburger-btn" data-cb-drawer-toggle="faculty-mobile-drawer" aria-label="Open Faculty Menu" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <line x1="4" y1="7" x2="20" y2="7"/>
-          <line x1="4" y1="12" x2="20" y2="12"/>
-          <line x1="4" y1="17" x2="20" y2="17"/>
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- Faculty Mobile Navigation Drawer -->
-  <div id="faculty-mobile-drawer" class="cb-mobile-drawer" style="--drawer-top: var(--header-height);" aria-hidden="true">
-    <div class="cb-mobile-drawer-links">
-      <a href="#section-classes" class="cb-mobile-drawer-link active">Assigned Classes</a>
-      <a href="#section-attendance" class="cb-mobile-drawer-link">Attendance Logger</a>
-      <a href="#section-marks" class="cb-mobile-drawer-link">Internal Marks Entry</a>
-      <a href="#section-assignments" class="cb-mobile-drawer-link">Assignments &amp; Submissions</a>
-      <a href="#section-notes" class="cb-mobile-drawer-link">Upload Lecture Notes</a>
-    </div>
-    <div class="cb-mobile-drawer-actions">
-      <button type="button" id="btn-faculty-mobile-refresh" class="nb-btn nb-btn-sm nb-btn-sage">Sync Live Data</button>
-      <a href="index.html" class="nb-btn nb-btn-sm nb-btn-outline">Campus Home</a>
-      <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger">Sign Out</button>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MAIN CONTENT CONTAINER
-       ========================================================================= -->
-  <main class="faculty-main">
-
-    <!-- =======================================================================
-         2. HERO BANNER
-         ======================================================================= -->
-    <section class="faculty-hero nb-dot-pattern">
-      <div class="faculty-hero-grid">
-        <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.9rem;">
-            <span class="nb-pill nb-pill-dark">BVIMR Academic Suite</span>
-            <span class="nb-pill nb-pill-sage"><span class="cb-live-dot"></span> Supabase RLS Verified</span>
-            <span class="nb-pill nb-pill-white">Faculty Desk</span>
-          </div>
-
-          <h1 class="nb-h1" style="line-height: 1.08; margin-bottom: 1rem;">
-            Faculty Management Suite
-          </h1>
-
-          <p style="font-size: 1.08rem; font-weight: 500; color: var(--cb-muted); max-width: 650px; margin-bottom: 1.5rem;">
-            Welcome back, <strong id="hero-faculty-name" style="color: var(--cb-forest);">Faculty Member</strong>. Record lecture attendance, manage assessment marks, publish coursework PDFs, upload lecture notes, and review student submissions cleanly in Supabase.
-          </p>
-
-          <!-- Faculty Info & Assigned Subjects Bento Box -->
-          <div class="nb-card" style="padding: 1.25rem; margin-bottom: 1.65rem;">
-            <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;">
-              <div>
-                <span class="nb-stat-label">Faculty Account &amp; Assignments</span>
-                <div id="hero-faculty-meta" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.05rem; color: var(--cb-forest);">
-                  Loading authenticated faculty profile...
-                </div>
-              </div>
-              <div id="hero-assigned-badges" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <span class="nb-pill nb-pill-white" style="font-size: 0.8rem;">Loading subjects...</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Action CTA Group -->
-          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
-            <a href="#section-attendance" class="nb-btn nb-btn-primary">
-              <span>Log Attendance</span>
+<body class="bp-console">
+    <!-- Top Enterprise Console Header -->
+    <header id="faculty-header" class="bp-topbar">
+        <div class="bp-topbar-left">
+            <button type="button" id="bp-mobile-menu-btn" class="bp-mobile-menu-btn" aria-label="Open Console Sidebar" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            <a href="index.html" class="bp-brand-link">
+                <span class="bp-brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </span>
+                <span class="bp-brand-name">College Buddy</span>
             </a>
-            <a href="#section-marks" class="nb-btn nb-btn-secondary">
-              <span>Enter Marks</span>
-            </a>
-            <a href="#section-assignments" class="nb-btn nb-btn-sage">
-              <span>Upload Assignment</span>
-            </a>
-            <a href="#section-notes" class="nb-btn nb-btn-wood">
-              <span>Upload Notes PDF</span>
-            </a>
-            <button type="button" id="btn-faculty-refresh" class="nb-btn nb-btn-outline">
-              <span>Sync Live Data</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =======================================================================
-         CONTENT WRAPPER
-         ======================================================================= -->
-    <div class="content-container">
-
-      <!-- =====================================================================
-           3. KEY STATS GRID
-           ===================================================================== -->
-      <section class="cb-reveal">
-        <div class="section-header-block">
-          <div class="section-title-wrapper">
-            <span class="section-tag">
-              <span class="cb-dot-leaf"></span>
-              Semester Academic Overview
-            </span>
-            <h2 class="nb-h2" style="margin: 0;">Faculty Metrics Dashboard</h2>
-          </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <span class="nb-badge nb-badge-sage">Real-Time Sync</span>
-            <span class="nb-badge nb-badge-primary">Updated Today</span>
-          </div>
+            <span class="bp-crumb-divider">/</span>
+            <span id="faculty-header-subtitle" class="bp-crumb-page bp-hide-xs">Faculty Console</span>
+            <span class="bp-crumb-divider bp-hide-xs">/</span>
+            <span id="bp-topbar-breadcrumb" class="bp-crumb-page">Overview</span>
         </div>
 
-        <div class="stats-quad-grid">
-          <!-- Stat 1: Total Students -->
-          <div class="nb-card nb-card-hover">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-              <span class="nb-stat-label">Total Students</span>
-              <span class="nb-badge nb-badge-sage" id="stat-sections-badge" style="font-size: 0.7rem;">--</span>
-            </div>
-            <div class="nb-stat-value" id="stat-total-students">0</div>
-            <p id="stat-total-students-sub" style="font-size: 0.85rem; color: var(--cb-muted); margin-top: 0.5rem; margin-bottom: 0;">
-              Loading enrolled roster across assigned classes...
-            </p>
-          </div>
+        <div class="bp-topbar-right">
+            <button type="button" id="btn-faculty-refresh" class="nb-btn nb-btn-dark nb-btn-sm bp-hide-xs" style="border-color: rgba(255,255,255,0.16);">Sync Workspace</button>
 
-          <!-- Stat 2: Sessions Logged -->
-          <div class="nb-card nb-card-hover nb-card-primary">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-              <span class="nb-stat-label">Lecture Days Logged</span>
-              <span class="nb-badge nb-badge-white" style="font-size: 0.7rem;">Attendance</span>
-            </div>
-            <div class="nb-stat-value" id="stat-classes-conducted">0</div>
-            <p id="stat-classes-conducted-sub" style="font-size: 0.85rem; color: var(--cb-wood); margin-top: 0.5rem; margin-bottom: 0; font-weight: 600;">
-              Distinct subject lecture dates recorded in Supabase.
-            </p>
-          </div>
-
-          <!-- Stat 3: Marks Records -->
-          <div class="nb-card nb-card-hover">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-              <span class="nb-stat-label">Evaluated Records</span>
-              <span class="nb-badge nb-badge-warning" style="font-size: 0.7rem;">Marks DB</span>
-            </div>
-            <div class="nb-stat-value" id="stat-pending-marks">0</div>
-            <p id="stat-pending-marks-sub" style="font-size: 0.85rem; color: var(--cb-muted); margin-top: 0.5rem; margin-bottom: 0;">
-              Total assessment entries saved across assigned subjects.
-            </p>
-          </div>
-
-          <!-- Stat 4: Avg Class Attendance -->
-          <div class="nb-card nb-card-hover nb-card-sage">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-              <span class="nb-stat-label">Avg Class Attendance</span>
-              <span class="nb-badge nb-badge-primary" style="font-size: 0.7rem;">Overall</span>
-            </div>
-            <div class="nb-stat-value" id="stat-avg-attendance">0%</div>
-            <p id="stat-avg-attendance-sub" style="font-size: 0.85rem; color: var(--cb-forest); margin-top: 0.5rem; margin-bottom: 0; font-weight: 600;">
-              Computed from verified attendance_records rows.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           4. ASSIGNED CLASSES OVERVIEW (#section-classes)
-           ===================================================================== -->
-      <section id="section-classes" class="cb-reveal">
-        <div class="section-header-block">
-          <div class="section-title-wrapper">
-            <span class="section-tag">
-              <span class="cb-dot-leaf"></span>
-              Semester Course Roster
-            </span>
-            <h2 class="nb-h2" style="margin: 0;">Assigned Academic Classes</h2>
-          </div>
-          <span class="nb-pill nb-pill-white" id="classes-count-pill">Loading...</span>
-        </div>
-
-        <div id="assigned-classes-grid" class="assigned-classes-grid">
-          <div class="nb-card" style="padding: 1.5rem;">
-            Loading assigned classes and student rosters from Supabase...
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           5. CLASS ATTENDANCE LOGGER SECTION (#section-attendance)
-           ===================================================================== -->
-      <section id="section-attendance" class="cb-reveal">
-        <div class="section-header-block">
-          <div class="section-title-wrapper">
-            <span class="section-tag">
-              <span class="cb-dot-leaf"></span>
-              Daily Attendance System
-            </span>
-            <h2 class="nb-h2" style="margin: 0;">Class Attendance Logger</h2>
-          </div>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            <button class="nb-btn nb-btn-sage nb-btn-sm" id="btn-mark-all-present">
-              Mark All Present
-            </button>
-            <button class="nb-btn nb-btn-dark nb-btn-sm" id="btn-mark-all-absent">
-              Mark All Absent
-            </button>
-            <button class="nb-btn nb-btn-outline nb-btn-sm" id="btn-reset-attendance">
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <!-- Attendance Controls Card -->
-        <div class="nb-card" style="margin-bottom: 1.5rem;">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1.15rem; align-items: flex-end;">
-            <!-- Subject Selector -->
-            <div>
-              <label for="attendance-subject-select" class="nb-label">Select Subject &amp; Section</label>
-              <select id="attendance-subject-select" class="nb-select">
-                <option value="">Loading assigned subjects...</option>
-              </select>
-            </div>
-
-            <!-- Date Picker -->
-            <div>
-              <label for="attendance-date-input" class="nb-label">Lecture Date</label>
-              <input type="date" id="attendance-date-input" class="nb-input">
-            </div>
-
-            <!-- Student Search -->
-            <div>
-              <label for="attendance-search-input" class="nb-label">Find Student</label>
-              <input type="text" id="attendance-search-input" class="nb-input" placeholder="Search name, roll no, or ERP...">
-            </div>
-
-            <!-- Real-time Stats Pill Summary -->
-            <div style="background-color: var(--cb-amber-soft); border: 1px solid rgba(107, 68, 35, 0.20); border-radius: 14px; padding: 0.7rem 1rem;">
-              <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cb-wood);">Session Tally</div>
-              <div id="attendance-summary-text" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1rem; color: var(--cb-forest);">
-                Present: 0 • Absent: 0 • Late: 0
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Student Roster Table Container -->
-        <div class="nb-table-container">
-          <table class="nb-table nb-table-striped" id="attendance-table">
-            <thead>
-              <tr>
-                <th style="min-width: 110px;">Roll No</th>
-                <th style="min-width: 170px;">Student Name</th>
-                <th style="min-width: 150px;">Term Attendance</th>
-                <th style="min-width: 230px;">Mark Status</th>
-              </tr>
-            </thead>
-            <tbody id="attendance-table-body">
-              <!-- Dynamically populated via faculty.js -->
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Attendance Bottom Actions Bar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <span class="nb-pill nb-pill-white">
-              Status:
-              <strong style="color: var(--cb-leaf); margin-left: 4px;">Present</strong> •
-              <strong style="color: var(--nb-danger); margin-left: 4px;">Absent</strong> •
-              <strong style="color: var(--cb-wood); margin-left: 4px;">Late</strong>
-            </span>
-          </div>
-
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <button class="nb-btn nb-btn-outline" id="btn-export-attendance">
-              Export CSV
-            </button>
-            <button class="nb-btn nb-btn-primary" id="btn-save-attendance">
-              Save Attendance Record
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           6. INTERNAL MARKS ENTRY SYSTEM (#section-marks)
-           ===================================================================== -->
-      <section id="section-marks" class="cb-reveal">
-        <div class="section-header-block">
-          <div class="section-title-wrapper">
-            <span class="section-tag">
-              <span class="cb-dot-leaf"></span>
-              Assessment &amp; Spreadsheet
-            </span>
-            <h2 class="nb-h2" style="margin: 0;">Internal Marks Entry System</h2>
-          </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <span class="nb-badge nb-badge-primary">Max: 100 Marks</span>
-            <span class="nb-badge nb-badge-sage">Auto Grade Award</span>
-          </div>
-        </div>
-
-        <!-- Marks Controls Toolbar -->
-        <div class="nb-card" style="margin-bottom: 1.5rem;">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.15rem;">
-            <div class="marks-toolbar-controls">
-              <div>
-                <label for="marks-subject-select" class="nb-label">Select Subject</label>
-                <select id="marks-subject-select" class="nb-select">
-                  <option value="">Loading assigned subjects...</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="marks-exam-type-select" class="nb-label">Exam / Assessment Type</label>
-                <select id="marks-exam-type-select" class="nb-select">
-                  <option value="Mid Term">Mid Term</option>
-                  <option value="Internal 1">Internal 1</option>
-                  <option value="Internal 2">Internal 2</option>
-                  <option value="Practical">Practical</option>
-                  <option value="Assignment">Assignment</option>
-                  <option value="End Term">End Term</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="marks-max-input" class="nb-label">Max Marks</label>
-                <input type="number" id="marks-max-input" class="nb-input" value="25" min="1" max="100" step="1">
-              </div>
-
-              <div>
-                <label for="marks-search-input" class="nb-label">Find Student</label>
-                <input type="text" id="marks-search-input" class="nb-input" placeholder="Name or roll no...">
-              </div>
-            </div>
-
-            <!-- Summary KPI Chips -->
-            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-              <div class="faculty-kpi-chip">
-                <div style="font-size: 0.7rem; font-weight: 700; color: var(--cb-muted);">CLASS AVG</div>
-                <div id="marks-class-avg" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.1rem; color: var(--cb-forest);">0 / 25</div>
-              </div>
-              <div class="faculty-kpi-chip chip-sage">
-                <div style="font-size: 0.7rem; font-weight: 700; color: var(--cb-leaf);">HIGHEST</div>
-                <div id="marks-highest-score" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.1rem; color: var(--cb-forest);">0 / 25</div>
-              </div>
-              <div class="faculty-kpi-chip chip-amber">
-                <div style="font-size: 0.7rem; font-weight: 700; color: var(--cb-wood);">PASS RATE</div>
-                <div id="marks-pass-rate" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.1rem; color: var(--cb-wood);">0%</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Marks Spreadsheet Table Container -->
-        <div class="nb-table-container">
-          <table class="nb-table nb-table-striped" id="marks-table">
-            <thead>
-              <tr>
-                <th style="min-width: 110px;">Roll No</th>
-                <th style="min-width: 165px;">Student Name</th>
-                <th style="min-width: 115px; text-align: center;">Marks Obtained</th>
-                <th style="min-width: 95px; text-align: center;">Max Marks</th>
-                <th style="min-width: 100px; text-align: center;">Percent %</th>
-                <th style="min-width: 165px;">Remarks</th>
-                <th style="min-width: 125px; text-align: center;">Grade Award</th>
-              </tr>
-            </thead>
-            <tbody id="marks-table-body">
-              <!-- Dynamically populated via faculty.js -->
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Marks Bottom Actions Bar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
-          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-            <span class="nb-badge nb-badge-sage">A+ ≥ 90%</span>
-            <span class="nb-badge nb-badge-primary">A ≥ 80%</span>
-            <span class="nb-badge nb-badge-white">B+ ≥ 70%</span>
-            <span class="nb-badge nb-badge-white">B ≥ 60%</span>
-            <span class="nb-badge nb-badge-white">C ≥ 50%</span>
-            <span class="nb-badge nb-badge-dark">F &lt; 50%</span>
-          </div>
-
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <button class="nb-btn nb-btn-outline" id="btn-export-marks">
-              Export CSV
-            </button>
-            <button class="nb-btn nb-btn-primary" id="btn-save-marks">
-              Save All Marks
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           7. ASSIGNMENT CREATOR & SUBMISSION REVIEWER (#section-assignments)
-           ===================================================================== -->
-      <section id="section-assignments" class="cb-reveal">
-        <div class="section-header-block">
-          <div class="section-title-wrapper">
-            <span class="section-tag">
-              <span class="cb-dot-leaf"></span>
-              Coursework Management
-            </span>
-            <h2 class="nb-h2" style="margin: 0;">Assignments &amp; Submissions</h2>
-          </div>
-          <span class="nb-pill nb-pill-sage">Evaluation Desk</span>
-        </div>
-
-        <div class="faculty-two-col-grid">
-          <!-- Left Column: Assignment Creator & File Upload Form -->
-          <div class="nb-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
-              <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Create &amp; Upload Assignment</h3>
-              <span class="nb-badge nb-badge-primary">Coursework</span>
-            </div>
-
-            <form id="create-assignment-form" onsubmit="event.preventDefault(); handleCreateAssignment();">
-              <!-- Course Selection -->
-              <div class="nb-form-group">
-                <label for="assign-subject" class="nb-label">Assigned Subject</label>
-                <select id="assign-subject" class="nb-select" required>
-                  <option value="">Loading assigned subjects...</option>
-                </select>
-              </div>
-
-              <!-- Title -->
-              <div class="nb-form-group">
-                <label for="assign-title" class="nb-label">Assignment Title</label>
-                <input type="text" id="assign-title" class="nb-input" placeholder="e.g. Normalization &amp; Relational Schema Lab" required>
-              </div>
-
-              <!-- Due Date & Max Marks Grid -->
-              <div class="cb-form-2col">
-                <div class="nb-form-group">
-                  <label for="assign-due" class="nb-label">Submission Due Date</label>
-                  <input type="date" id="assign-due" class="nb-input" required>
-                </div>
-                <div class="nb-form-group">
-                  <label for="assign-marks" class="nb-label">Maximum Marks</label>
-                  <input type="number" id="assign-marks" class="nb-input" value="25" min="1" max="100" required>
-                </div>
-              </div>
-
-              <!-- Upload Assignment File -->
-              <div class="nb-form-group">
-                <label for="assign-file-input" class="nb-label">Upload Assignment / Question Sheet (PDF, DOC, DOCX, Image — Max 25 MB)</label>
-                <input type="file" id="assign-file-input" class="nb-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
-                <div id="assign-file-meta" style="font-size: 0.78rem; color: var(--cb-muted); margin-top: 0.35rem; font-weight: 600;">
-                  Optional: Upload a file directly to Supabase Storage or paste a reference URL below.
-                </div>
-              </div>
-
-              <!-- Reference URL (Optional) -->
-              <div class="nb-form-group">
-                <label for="assign-ref-url" class="nb-label">Or Reference Link URL (Optional)</label>
-                <input type="url" id="assign-ref-url" class="nb-input" placeholder="https://...">
-              </div>
-
-              <!-- Questions / Prompts (Optional) -->
-              <div class="nb-form-group">
-                <label for="assign-questions" class="nb-label">Questions / Prompts (Optional)</label>
-                <textarea id="assign-questions" class="nb-textarea" style="min-height: 76px;" rows="2" placeholder="List assignment problems, lab exercises, or prompt questions..."></textarea>
-              </div>
-
-              <!-- Description / Rubric Guidelines -->
-              <div class="nb-form-group">
-                <label for="assign-desc" class="nb-label">Description &amp; Submission Instructions</label>
-                <textarea id="assign-desc" class="nb-textarea" rows="3" placeholder="Specify technical requirements, expected deliverables, or schema..." required></textarea>
-              </div>
-
-              <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1.15rem; display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap;">
-                <button type="submit" id="btn-publish-assignment" class="nb-btn nb-btn-primary">
-                  Upload &amp; Publish Assignment
+            <div style="position: relative;">
+                <button type="button" id="bp-account-trigger" class="bp-account-btn" aria-expanded="false" aria-haspopup="true">
+                    <span id="faculty-avatar-initials" class="bp-avatar">FC</span>
+                    <span id="faculty-name" class="bp-account-name-text">Faculty</span>
+                    <span id="faculty-erp" style="display: none;">ERP: —</span>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
                 </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- Right Column: Student Submission Reviewer List -->
-          <div class="nb-card" style="display: flex; flex-direction: column;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
-              <div>
-                <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Student Submissions</h3>
-                <span style="font-size: 0.8rem; color: var(--cb-muted); font-weight: 600;">Click to evaluate, grade, and leave feedback</span>
-              </div>
-              <span class="nb-badge nb-badge-sage" id="pending-reviews-count">0 Pending</span>
-            </div>
-
-            <div id="submissions-list-container" style="display: flex; flex-direction: column; gap: 0.85rem; max-height: 480px; overflow-y: auto; padding-right: 0.25rem;">
-              <!-- Dynamically populated via faculty.js -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Published Assignments List -->
-        <div class="nb-card" style="margin-top: 1.65rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.15rem; flex-wrap: wrap; gap: 0.75rem;">
-            <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Published Coursework List</h3>
-            <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
-              <input type="text" id="assignments-search-input" class="nb-input" style="width: 220px; max-width: 100%; padding: 0.45rem 0.85rem; font-size: 0.84rem;" placeholder="Filter assignments...">
-              <span class="nb-badge nb-badge-primary" id="published-assignments-count">0 Active</span>
-            </div>
-          </div>
-          <div id="published-assignments-container" style="display: flex; flex-direction: column; gap: 0.85rem;">
-            <!-- Dynamically populated via faculty.js -->
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           8. LECTURE NOTES & STUDY MATERIAL UPLOAD (#section-notes)
-           ===================================================================== -->
-      <section id="section-notes" class="cb-reveal">
-        <div class="section-header-block">
-          <div class="section-title-wrapper">
-            <span class="section-tag">
-              <span class="cb-dot-leaf"></span>
-              Study Materials &amp; Lecture Notes
-            </span>
-            <h2 class="nb-h2" style="margin: 0;">Upload Lecture Notes &amp; PDFs</h2>
-          </div>
-          <span class="nb-pill nb-pill-primary">Notes Repository</span>
-        </div>
-
-        <div class="faculty-two-col-grid">
-          <!-- Left Column: Upload Notes Form -->
-          <div class="nb-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
-              <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Publish Study Notes</h3>
-              <span class="nb-badge nb-badge-sage">Max 25 MB</span>
-            </div>
-
-            <form id="upload-notes-form" onsubmit="event.preventDefault(); handleUploadNotes();">
-              <div class="nb-form-group">
-                <label for="notes-subject-select" class="nb-label">Assigned Subject</label>
-                <select id="notes-subject-select" class="nb-select" required>
-                  <option value="">Loading assigned subjects...</option>
-                </select>
-              </div>
-
-              <div class="nb-form-group">
-                <label for="notes-title-input" class="nb-label">Lecture Note / Unit Title</label>
-                <input type="text" id="notes-title-input" class="nb-input" placeholder="e.g. Unit 3 — AVL Trees &amp; Balancing Lecture Notes" required>
-              </div>
-
-              <div class="nb-form-group">
-                <label for="notes-storage-mode" class="nb-label">Upload Destination</label>
-                <select id="notes-storage-mode" class="nb-select">
-                  <option value="supabase">Supabase Private Vault (PDF, DOC, DOCX, Image)</option>
-                  <option value="gdrive">Google Drive Integration (PDF Only — Requires Admin Link)</option>
-                </select>
-              </div>
-
-              <div class="nb-form-group">
-                <label for="notes-file-input" class="nb-label">Choose Notes File (PDF, DOC, DOCX, PNG, JPG)</label>
-                <input type="file" id="notes-file-input" class="nb-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
-                <div id="notes-file-meta" style="font-size: 0.78rem; color: var(--cb-muted); margin-top: 0.35rem; font-weight: 600;">
-                  Select a study material file to upload, or enter an external link below.
+                <div id="bp-account-menu" class="bp-account-dropdown" aria-hidden="true">
+                    <button type="button" class="bp-dropdown-item" data-bp-nav="account">
+                        <span>My Account & Profile</span>
+                    </button>
+                    <button type="button" class="bp-dropdown-item" data-bp-nav="section-notes">
+                        <span>Upload Notes PDF</span>
+                    </button>
+                    <a href="index.html" class="bp-dropdown-item">
+                        <span>Campus Home</span>
+                    </a>
+                    <div class="bp-dropdown-sep"></div>
+                    <button type="button" id="faculty-signout-btn" class="bp-dropdown-item is-danger js-logout-btn">
+                        <span>Sign Out</span>
+                    </button>
                 </div>
-              </div>
+            </div>
+        </div>
+    </header>
 
-              <div class="nb-form-group">
-                <label for="notes-external-url" class="nb-label">Or External Resource URL (Optional)</label>
-                <input type="url" id="notes-external-url" class="nb-input" placeholder="https://drive.google.com/...">
-              </div>
+    <!-- Mobile Sidebar Drawer Backdrop -->
+    <div id="bp-sidebar-backdrop" class="bp-sidebar-backdrop"></div>
 
-              <div class="nb-form-group">
-                <label for="notes-desc-input" class="nb-label">Topic Summary / Instructions (Optional)</label>
-                <textarea id="notes-desc-input" class="nb-textarea" style="min-height: 84px;" rows="2" placeholder="Briefly describe the syllabus unit or key exam topics covered..."></textarea>
-              </div>
+    <!-- Left Console Sidebar -->
+    <aside id="bp-sidebar" class="bp-sidebar" aria-label="Faculty Workspace Sidebar">
+        <div class="bp-sidebar-header-mobile">
+            <span class="nb-text-bold nb-text-white nb-text-sm">Faculty Navigation</span>
+            <button type="button" id="bp-sidebar-close" class="nb-btn nb-btn-dark nb-btn-sm">×</button>
+        </div>
 
-              <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1.15rem; display: flex; justify-content: flex-end;">
-                <button type="submit" id="btn-upload-notes" class="nb-btn nb-btn-wood">
-                  Upload Notes to Students
-                </button>
-              </div>
+        <div class="bp-sidebar-group-title">Workspace</div>
+        <nav class="bp-sidebar-nav">
+            <button type="button" class="bp-nav-btn is-active" data-bp-nav="overview">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Overview</span>
+            </button>
+            <button type="button" class="bp-nav-btn" data-bp-nav="section-classes">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <span>Assigned Classes</span>
+            </button>
+            <button type="button" class="bp-nav-btn" data-bp-nav="section-attendance">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Mark Attendance</span>
+            </button>
+        </nav>
+
+        <div class="bp-sidebar-group-title">Publishing & Grades</div>
+        <nav class="bp-sidebar-nav">
+            <button type="button" class="bp-nav-btn" data-bp-nav="section-marks">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Marks Entry</span>
+            </button>
+            <button type="button" class="bp-nav-btn" data-bp-nav="section-assignments">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Assignments</span>
+            </button>
+            <button type="button" class="bp-nav-btn" data-bp-nav="section-notes">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Notes & PDFs</span>
+            </button>
+        </nav>
+
+        <div class="bp-sidebar-group-title">Account</div>
+        <nav class="bp-sidebar-nav">
+            <button type="button" class="bp-nav-btn" data-bp-nav="account">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <span>My Account</span>
+            </button>
+            <a href="index.html" class="bp-nav-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <span>Campus Home</span>
+            </a>
+        </nav>
+
+        <div class="bp-sidebar-footer">
+            <div class="nb-text-xs nb-mb-2" style="color: #94a3b8;">
+                <span id="footer-faculty-name">Faculty</span> (<span id="footer-faculty-erp">—</span>)
+            </div>
+            <button type="button" id="btn-faculty-mobile-refresh" class="nb-btn nb-btn-primary nb-btn-sm nb-btn-block nb-mb-2">Sync Workspace</button>
+            <button type="button" class="nb-btn nb-btn-dark nb-btn-sm nb-btn-block js-logout-btn">Sign Out</button>
+        </div>
+    </aside>
+
+    <!-- Main Multi-View Content Surface -->
+    <main class="bp-main">
+        <div class="bp-workspace-inner">
+
+            <!-- VIEW 1: OVERVIEW -->
+            <section id="faculty-overview" class="bp-view is-active" data-bp-view="overview" data-bp-title="Overview">
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Faculty Teaching Suite</div>
+                        <h1 class="bp-page-title">Welcome, <span id="hero-faculty-name">Faculty Member</span></h1>
+                        <p id="hero-faculty-meta" class="bp-page-subtitle">Syncing institutional assignment roster...</p>
+                        <div id="hero-assigned-badges" class="nb-flex nb-flex-wrap nb-gap-2 nb-mt-2"></div>
+                    </div>
+                    <div class="nb-flex nb-flex-wrap nb-items-center nb-gap-2">
+                        <span id="stat-sections-badge" class="nb-badge nb-badge-primary">0 Sections</span>
+                        <button type="button" class="nb-btn nb-btn-primary nb-btn-sm" data-bp-jump="account">My Account →</button>
+                    </div>
+                </div>
+
+                <!-- KPI Grid -->
+                <div class="bp-metrics-grid">
+                    <div class="nb-stat-card">
+                        <span class="nb-stat-label">Enrolled Students</span>
+                        <div id="stat-total-students" class="nb-stat-value nb-mt-2">0</div>
+                        <div id="stat-total-students-sub" class="nb-text-xs nb-text-muted nb-mt-2">Across assigned cohorts</div>
+                    </div>
+                    <div class="nb-stat-card">
+                        <span class="nb-stat-label">Class Attendance Avg</span>
+                        <div id="stat-avg-attendance" class="nb-stat-value nb-mt-2">0%</div>
+                        <div id="stat-avg-attendance-sub" class="nb-text-xs nb-text-muted nb-mt-2">Recorded sessions average</div>
+                    </div>
+                    <div class="nb-stat-card">
+                        <span class="nb-stat-label">Evaluated Marks</span>
+                        <div id="stat-pending-marks" class="nb-stat-value nb-mt-2">0</div>
+                        <div id="stat-pending-marks-sub" class="nb-text-xs nb-text-muted nb-mt-2">Saved assessment rows</div>
+                    </div>
+                    <div class="nb-stat-card">
+                        <span class="nb-stat-label">Lectures Logged</span>
+                        <div id="stat-classes-conducted" class="nb-stat-value nb-mt-2">0</div>
+                        <div id="stat-classes-conducted-sub" class="nb-text-xs nb-text-muted nb-mt-2">Unique class dates logged</div>
+                    </div>
+                </div>
+
+                <!-- Module Launchpad -->
+                <div class="nb-card">
+                    <div class="nb-card-header">
+                        <h2 class="nb-h4">Launch Teaching Modules</h2>
+                        <span class="nb-text-xs nb-text-muted">Each module opens as its own focused console page</span>
+                    </div>
+                    <div class="bp-quick-grid">
+                        <button type="button" class="bp-quick-card" data-bp-jump="section-classes">
+                            <div class="bp-quick-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+                            <strong class="nb-text-sm">Assigned Classes</strong>
+                            <span class="nb-text-xs nb-text-muted">View allocated subjects and jump to rosters.</span>
+                        </button>
+                        <button type="button" class="bp-quick-card" data-bp-jump="section-attendance">
+                            <div class="bp-quick-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/></svg></div>
+                            <strong class="nb-text-sm">Mark Attendance</strong>
+                            <span class="nb-text-xs nb-text-muted">Record daily Present / Late / Absent states & CSV.</span>
+                        </button>
+                        <button type="button" class="bp-quick-card" data-bp-jump="section-marks">
+                            <div class="bp-quick-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/></svg></div>
+                            <strong class="nb-text-sm">Marks Entry</strong>
+                            <span class="nb-text-xs nb-text-muted">Enter MST, quiz, and practical marks cleanly.</span>
+                        </button>
+                        <button type="button" class="bp-quick-card" data-bp-jump="section-assignments">
+                            <div class="bp-quick-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+                            <strong class="nb-text-sm">Assignments & Grading</strong>
+                            <span class="nb-text-xs nb-text-muted">Publish assignments with files and review submissions.</span>
+                        </button>
+                        <button type="button" class="bp-quick-card" data-bp-jump="section-notes">
+                            <div class="bp-quick-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+                            <strong class="nb-text-sm">Notes & PDF Vault</strong>
+                            <span class="nb-text-xs nb-text-muted">Upload PDFs to Supabase Vault or link Google Drive.</span>
+                        </button>
+                        <button type="button" class="bp-quick-card" data-bp-jump="account">
+                            <div class="bp-quick-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                            <strong class="nb-text-sm">My Account</strong>
+                            <span class="nb-text-xs nb-text-muted">Inspect ERP credentials and session controls.</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: ASSIGNED CLASSES -->
+            <section id="section-classes" class="bp-view" data-bp-view="section-classes" data-bp-title="Assigned Classes" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Teaching Allocation</div>
+                        <h2 class="bp-page-title">Assigned Subjects & Cohorts</h2>
+                        <p class="bp-page-subtitle">Click a subject action to switch straight into its Attendance or Marks page.</p>
+                    </div>
+                    <span id="classes-count-pill" class="nb-badge nb-badge-primary">0 Assigned</span>
+                </div>
+
+                <div id="assigned-classes-grid" class="faculty-classes-grid"></div>
+            </section>
+
+            <!-- VIEW 3: MARK ATTENDANCE -->
+            <section id="section-attendance" class="bp-view" data-bp-view="section-attendance" data-bp-title="Mark Attendance" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Daily Roster</div>
+                        <h2 class="bp-page-title">Mark Lecture Attendance</h2>
+                        <p id="attendance-summary-text" class="bp-page-subtitle">Select subject and date to load enrolled roster.</p>
+                    </div>
+                    <div class="nb-flex nb-flex-wrap nb-gap-2">
+                        <button type="button" id="btn-export-attendance" class="nb-btn nb-btn-outline nb-btn-sm">Export CSV</button>
+                        <button type="button" id="btn-save-attendance" class="nb-btn nb-btn-primary nb-btn-sm">Save Attendance</button>
+                    </div>
+                </div>
+
+                <div class="nb-card nb-mb-4">
+                    <div class="cb-form-2col nb-mb-4">
+                        <div class="nb-form-group" style="margin-bottom: 0;">
+                            <label for="attendance-subject-select" class="nb-label">Subject / Class</label>
+                            <select id="attendance-subject-select" class="nb-select"></select>
+                        </div>
+                        <div class="nb-form-group" style="margin-bottom: 0;">
+                            <label for="attendance-date-input" class="nb-label">Lecture Date</label>
+                            <input type="date" id="attendance-date-input" class="nb-input">
+                        </div>
+                    </div>
+
+                    <div class="cb-toolbar-filter-row">
+                        <div class="cb-search-input-wrap">
+                            <svg class="cb-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="search" id="attendance-search-input" class="nb-input" placeholder="Search student name or roll...">
+                        </div>
+                        <div class="nb-flex nb-flex-wrap nb-gap-2">
+                            <button type="button" id="btn-mark-all-present" class="nb-btn nb-btn-success nb-btn-sm">Mark All Present</button>
+                            <button type="button" id="btn-mark-all-absent" class="nb-btn nb-btn-danger nb-btn-sm">Mark All Absent</button>
+                            <button type="button" id="btn-reset-attendance" class="nb-btn nb-btn-outline nb-btn-sm">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nb-table-container">
+                    <table id="attendance-table" class="nb-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>ERP / Roll</th>
+                                <th>Overall %</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table-body">
+                            <tr><td colspan="4" class="nb-text-center nb-text-muted">Loading attendance roster...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VIEW 4: MARKS ENTRY -->
+            <section id="section-marks" class="bp-view" data-bp-view="section-marks" data-bp-title="Marks Entry" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Assessments</div>
+                        <h2 class="bp-page-title">Internal Marks & Evaluation</h2>
+                        <div class="nb-flex nb-flex-wrap nb-gap-2 nb-mt-2">
+                            <span class="nb-badge nb-badge-white">Class Avg: <strong id="marks-class-avg" style="margin-left: 4px;">0%</strong></span>
+                            <span class="nb-badge nb-badge-success">Highest: <strong id="marks-highest-score" style="margin-left: 4px;">0</strong></span>
+                            <span class="nb-badge nb-badge-primary">Pass Rate: <strong id="marks-pass-rate" style="margin-left: 4px;">0%</strong></span>
+                        </div>
+                    </div>
+                    <div class="nb-flex nb-flex-wrap nb-gap-2">
+                        <button type="button" id="btn-export-marks" class="nb-btn nb-btn-outline nb-btn-sm">Export CSV</button>
+                        <button type="button" id="btn-save-marks" class="nb-btn nb-btn-primary nb-btn-sm">Save All Marks</button>
+                    </div>
+                </div>
+
+                <div class="nb-card nb-mb-4">
+                    <div class="cb-form-2col nb-mb-3">
+                        <div class="nb-form-group" style="margin-bottom: 0;">
+                            <label for="marks-subject-select" class="nb-label">Subject</label>
+                            <select id="marks-subject-select" class="nb-select"></select>
+                        </div>
+                        <div class="nb-form-group" style="margin-bottom: 0;">
+                            <label for="marks-exam-type-select" class="nb-label">Exam / Assessment Type</label>
+                            <select id="marks-exam-type-select" class="nb-select">
+                                <option value="MST-1">MST-1</option>
+                                <option value="MST-2">MST-2</option>
+                                <option value="Assignment">Assignment</option>
+                                <option value="Quiz">Quiz</option>
+                                <option value="Practical">Practical</option>
+                            </select>
+                        </div>
+                        <div class="nb-form-group" style="margin-bottom: 0;">
+                            <label for="marks-max-input" class="nb-label">Maximum Marks</label>
+                            <input type="number" id="marks-max-input" class="nb-input" value="30" min="1" max="500">
+                        </div>
+                        <div class="nb-form-group" style="margin-bottom: 0;">
+                            <label for="marks-search-input" class="nb-label">Search Student</label>
+                            <input type="search" id="marks-search-input" class="nb-input" placeholder="Filter by student name or roll...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nb-table-container">
+                    <table id="marks-table" class="nb-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>ERP / Roll</th>
+                                <th>Marks Obtained</th>
+                                <th>Max Marks</th>
+                                <th>Grade / %</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marks-table-body">
+                            <tr><td colspan="6" class="nb-text-center nb-text-muted">Loading marks ledger...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VIEW 5: ASSIGNMENTS & SUBMISSIONS -->
+            <section id="section-assignments" class="bp-view" data-bp-view="section-assignments" data-bp-title="Assignments" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Coursework Publishing</div>
+                        <h2 class="bp-page-title">Assignments & Submission Grading</h2>
+                        <p class="bp-page-subtitle">Publish assignments with uploaded files or Drive links and review student submissions.</p>
+                    </div>
+                    <span id="pending-reviews-count" class="nb-badge nb-badge-warning">0 Pending Review</span>
+                </div>
+
+                <div class="faculty-two-col nb-mb-6">
+                    <!-- Publish Assignment Form -->
+                    <div class="nb-card">
+                        <div class="nb-card-header">
+                            <h3 class="nb-h4">Publish New Assignment</h3>
+                            <span class="nb-badge nb-badge-primary">Supabase Vault</span>
+                        </div>
+                        <form id="create-assignment-form" onsubmit="event.preventDefault(); handleCreateAssignment();">
+                            <div class="cb-form-2col">
+                                <div class="nb-form-group">
+                                    <label for="assign-subject" class="nb-label">Target Subject *</label>
+                                    <select id="assign-subject" class="nb-select" required></select>
+                                </div>
+                                <div class="nb-form-group">
+                                    <label for="assign-title" class="nb-label">Assignment Title *</label>
+                                    <input type="text" id="assign-title" class="nb-input" placeholder="e.g., Normalization Case Study" required>
+                                </div>
+                                <div class="nb-form-group">
+                                    <label for="assign-due" class="nb-label">Due Date *</label>
+                                    <input type="date" id="assign-due" class="nb-input" required>
+                                </div>
+                                <div class="nb-form-group">
+                                    <label for="assign-marks" class="nb-label">Max Marks</label>
+                                    <input type="number" id="assign-marks" class="nb-input" value="20" min="1" max="500">
+                                </div>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="assign-desc" class="nb-label">Instructions / Description *</label>
+                                <textarea id="assign-desc" class="nb-textarea" rows="3" placeholder="Explain submission requirements..." required></textarea>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="assign-questions" class="nb-label">Questions / Prompt List (Optional)</label>
+                                <textarea id="assign-questions" class="nb-textarea" rows="2" placeholder="One question per line..."></textarea>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="assign-file-input" class="nb-label">Attach Reference File (PDF, DOC, Image)</label>
+                                <input type="file" id="assign-file-input" class="nb-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.ppt,.pptx,.txt">
+                                <p id="assign-file-meta" class="nb-text-xs nb-text-muted nb-mt-1">Optional: Upload a file directly to Supabase Storage or paste a reference URL below.</p>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="assign-ref-url" class="nb-label">Or Reference URL (Optional)</label>
+                                <input type="url" id="assign-ref-url" class="nb-input" placeholder="https://drive.google.com/...">
+                            </div>
+
+                            <button type="submit" id="btn-publish-assignment" class="nb-btn nb-btn-primary nb-btn-block">Publish Assignment to Students</button>
+                        </form>
+                    </div>
+
+                    <!-- Student Submissions Queue -->
+                    <div class="nb-card">
+                        <div class="nb-card-header">
+                            <h3 class="nb-h4">Student Submissions Queue</h3>
+                        </div>
+                        <div id="submissions-list-container" class="nb-flex nb-flex-col nb-gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Published Assignments List -->
+                <div class="nb-card">
+                    <div class="nb-card-header">
+                        <div>
+                            <h3 class="nb-h4">Published Assignments</h3>
+                            <span id="published-assignments-count" class="nb-text-xs nb-text-muted">0 Published</span>
+                        </div>
+                        <input type="search" id="assignments-search-input" class="nb-input" placeholder="Search published assignments..." style="max-width: 280px;">
+                    </div>
+                    <div id="published-assignments-container" class="nb-flex nb-flex-col nb-gap-3"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 6: NOTES & PDF UPLOAD -->
+            <section id="section-notes" class="bp-view" data-bp-view="section-notes" data-bp-title="Notes & PDFs" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Study Materials</div>
+                        <h2 class="bp-page-title">Upload Notes, PDFs & Resources</h2>
+                        <p class="bp-page-subtitle">Upload files directly to Supabase Private Vault or share external Drive links.</p>
+                    </div>
+                    <span id="published-notes-count" class="nb-badge nb-badge-primary">0 Notes Published</span>
+                </div>
+
+                <div class="faculty-two-col">
+                    <!-- Upload Notes Form -->
+                    <div class="nb-card">
+                        <div class="nb-card-header">
+                            <h3 class="nb-h4">Upload Lecture Notes / Study Material</h3>
+                        </div>
+                        <form id="upload-notes-form" onsubmit="event.preventDefault(); handleUploadNotes();">
+                            <div class="nb-form-group">
+                                <label for="notes-subject-select" class="nb-label">Subject *</label>
+                                <select id="notes-subject-select" class="nb-select" required></select>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="notes-title-input" class="nb-label">Lecture Note / Unit Title *</label>
+                                <input type="text" id="notes-title-input" class="nb-input" placeholder="e.g., Unit 3 — Relational Algebra PDF" required>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="notes-storage-mode" class="nb-label">Upload Destination</label>
+                                <select id="notes-storage-mode" class="nb-select">
+                                    <option value="supabase">Supabase Private Vault (PDF, DOC, DOCX, Image)</option>
+                                    <option value="google_drive">External Resource / Google Drive URL</option>
+                                </select>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="notes-file-input" class="nb-label">Choose Notes File (PDF, DOC, DOCX, PNG, JPG)</label>
+                                <input type="file" id="notes-file-input" class="nb-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.ppt,.pptx,.txt">
+                                <p id="notes-file-meta" class="nb-text-xs nb-text-muted nb-mt-1">Select a study material file to upload, or enter an external link below.</p>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="notes-external-url" class="nb-label">Or External Resource URL (Optional)</label>
+                                <input type="url" id="notes-external-url" class="nb-input" placeholder="https://drive.google.com/...">
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label for="notes-desc-input" class="nb-label">Topic Summary / Instructions (Optional)</label>
+                                <textarea id="notes-desc-input" class="nb-textarea" rows="3" placeholder="Topics covered in this unit..."></textarea>
+                            </div>
+
+                            <button type="submit" id="btn-upload-notes" class="nb-btn nb-btn-primary nb-btn-block">Upload Notes to Students</button>
+                        </form>
+                    </div>
+
+                    <!-- Published Notes List -->
+                    <div class="nb-card">
+                        <div class="nb-card-header">
+                            <h3 class="nb-h4">Published Study Materials</h3>
+                            <input type="search" id="notes-search-input" class="nb-input" placeholder="Search notes..." style="max-width: 220px;">
+                        </div>
+                        <div id="published-notes-container" class="nb-flex nb-flex-col nb-gap-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 7: MY ACCOUNT -->
+            <section id="account" class="bp-view" data-bp-view="account" data-bp-title="My Account" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Identity & Session</div>
+                        <h2 class="bp-page-title">Faculty Account Profile</h2>
+                        <p class="bp-page-subtitle">Manage your institutional faculty credentials, sync status, and sign out.</p>
+                    </div>
+                    <button type="button" class="nb-btn nb-btn-danger nb-btn-sm js-logout-btn">Sign Out</button>
+                </div>
+
+                <div class="cb-form-2col">
+                    <div class="nb-card">
+                        <h3 class="nb-h4 nb-mb-3">Faculty Identity</h3>
+                        <div class="nb-flex nb-flex-col nb-gap-3">
+                            <div>
+                                <div class="nb-text-xs nb-text-muted">Full Name</div>
+                                <div id="acc-faculty-name" class="nb-text-bold">—</div>
+                            </div>
+                            <div>
+                                <div class="nb-text-xs nb-text-muted">Email Address</div>
+                                <div id="acc-faculty-email" class="nb-text-mono nb-text-sm">—</div>
+                            </div>
+                            <div>
+                                <div class="nb-text-xs nb-text-muted">ERP Employee ID</div>
+                                <div id="acc-faculty-erp" class="nb-text-mono nb-text-sm">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nb-card">
+                        <h3 class="nb-h4 nb-mb-3">Console Account Actions</h3>
+                        <p class="nb-text-xs nb-text-muted nb-mb-4">Refresh faculty allocations or return to portal gateway.</p>
+                        <div class="nb-flex nb-flex-col nb-gap-2">
+                            <button type="button" id="btn-faculty-account-refresh" class="nb-btn nb-btn-primary nb-btn-block">Refresh Live Faculty Data</button>
+                            <a href="login.html" class="nb-btn nb-btn-outline nb-btn-block">Open Portal Gateway</a>
+                            <a href="index.html" class="nb-btn nb-btn-ghost nb-btn-block">Return to Campus Home</a>
+                            <button type="button" class="nb-btn nb-btn-danger nb-btn-block js-logout-btn">Sign Out of Account</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Submission Grading Modal (at top body level outside views) -->
+    <div id="score-feedback-modal" class="nb-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-eval-title">
+        <div class="nb-modal" style="max-width: 520px;">
+            <div class="nb-modal-header">
+                <h3 id="modal-eval-title" class="nb-modal-title">Evaluate Submission</h3>
+                <button type="button" class="nb-modal-close" onclick="closeFeedbackModal()" aria-label="Close">×</button>
+            </div>
+            <form id="feedback-form" onsubmit="event.preventDefault(); submitGradeAndFeedback();">
+                <div class="nb-modal-body">
+                    <input type="hidden" id="modal-submission-id">
+                    <div class="nb-card nb-mb-4" style="background: #f8fafc; padding: 0.9rem;">
+                        <div class="nb-flex nb-justify-between nb-items-center nb-mb-1">
+                            <strong id="modal-student-name">Student</strong>
+                            <span id="modal-roll-no" class="nb-badge nb-badge-white">--</span>
+                        </div>
+                        <div id="modal-assignment-info" class="nb-text-xs nb-text-muted nb-mb-1">—</div>
+                        <div id="modal-filename" class="nb-text-xs"></div>
+                    </div>
+
+                    <div class="cb-form-2col">
+                        <div class="nb-form-group">
+                            <label for="modal-score-input" class="nb-label">Grade / Score *</label>
+                            <input type="text" id="modal-score-input" class="nb-input" placeholder="e.g., 18/20 or A+" required>
+                        </div>
+                        <div class="nb-form-group">
+                            <label for="modal-status-select" class="nb-label">Evaluation Status</label>
+                            <select id="modal-status-select" class="nb-select">
+                                <option value="graded">Graded</option>
+                                <option value="returned">Returned for Revision</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="nb-form-group" style="margin-bottom: 0;">
+                        <label for="modal-feedback-input" class="nb-label">Feedback Note *</label>
+                        <textarea id="modal-feedback-input" class="nb-textarea" rows="3" placeholder="Constructive review for student..." required></textarea>
+                    </div>
+                </div>
+                <div class="nb-modal-footer">
+                    <button type="button" class="nb-btn nb-btn-outline nb-btn-sm" onclick="closeFeedbackModal()">Cancel</button>
+                    <button type="submit" class="nb-btn nb-btn-primary nb-btn-sm">Save Grade & Feedback</button>
+                </div>
             </form>
-          </div>
-
-          <!-- Right Column: Uploaded Notes Library -->
-          <div class="nb-card" style="display: flex; flex-direction: column;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.65rem;">
-              <div>
-                <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Uploaded Lecture Notes</h3>
-                <span style="font-size: 0.8rem; color: var(--cb-muted); font-weight: 600;">Synced with <code>public.notes</code> for enrolled students</span>
-              </div>
-              <span class="nb-badge nb-badge-primary" id="published-notes-count">0 Notes</span>
-            </div>
-
-            <div style="margin-bottom: 0.9rem;">
-              <input type="text" id="notes-search-input" class="nb-input" style="padding: 0.5rem 0.85rem; font-size: 0.85rem;" placeholder="Search uploaded lecture notes...">
-            </div>
-
-            <div id="published-notes-container" style="display: flex; flex-direction: column; gap: 0.85rem; max-height: 540px; overflow-y: auto; padding-right: 0.25rem;">
-              <!-- Dynamically populated via faculty.js -->
-            </div>
-          </div>
         </div>
-      </section>
-
-    </div>
-  </main>
-
-  <!-- =========================================================================
-       FOOTER COMPONENT
-       ========================================================================= -->
-  <footer class="faculty-footer">
-    <div style="max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 2.25rem; margin-bottom: 2.25rem;">
-      <div>
-        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-          <div style="width: 38px; height: 38px; background: var(--cb-amber); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="#182d22">
-              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
-            </svg>
-          </div>
-          <div>
-            <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.15rem; color: #ffffff;">
-              BVIMR / College Buddy
-            </div>
-            <div style="font-size: 0.75rem; color: #c3d6ca; font-weight: 600;">
-              Faculty Management Suite
-            </div>
-          </div>
-        </div>
-        <p style="font-size: 0.88rem; color: #c3d6ca; line-height: 1.6; margin-bottom: 1rem;">
-          Bharati Vidyapeeth Institute of Management &amp; Research (BVIMR), New Delhi. Faculty academic portal for daily attendance, marks grading, and coursework delivery.
-        </p>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <span class="nb-pill nb-pill-primary" style="font-size: 0.72rem;">ERP Live</span>
-          <span class="nb-pill nb-pill-sage" style="font-size: 0.72rem;">RLS Secured</span>
-        </div>
-      </div>
-
-      <div>
-        <h4 style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.84rem; color: var(--cb-amber); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.08em;">
-          Portal Navigation
-        </h4>
-        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; font-weight: 600; font-size: 0.9rem;">
-          <li><a href="index.html" style="color: #eef4f0; text-decoration: none;">Campus Home</a></li>
-          <li><a href="faculty.html" style="color: var(--cb-amber); text-decoration: none;">Faculty Desk (Active)</a></li>
-          <li><a href="login.html" data-auth-signout style="color: #f4a49c; text-decoration: none;">Sign Out / Switch Account</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h4 style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.84rem; color: var(--cb-amber); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.08em;">
-          Faculty Tools
-        </h4>
-        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; font-weight: 500; font-size: 0.9rem;">
-          <li><a href="#section-classes" style="color: #c3d6ca; text-decoration: none;">Assigned Classes Overview</a></li>
-          <li><a href="#section-attendance" style="color: #c3d6ca; text-decoration: none;">Class Attendance Logger</a></li>
-          <li><a href="#section-marks" style="color: #c3d6ca; text-decoration: none;">Internal &amp; Exam Marks Entry</a></li>
-          <li><a href="#section-assignments" style="color: #c3d6ca; text-decoration: none;">Assignment Creator &amp; Reviewer</a></li>
-          <li><a href="#section-notes" style="color: #c3d6ca; text-decoration: none;">Lecture Notes &amp; PDF Upload</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h4 style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.84rem; color: var(--cb-amber); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.08em;">
-          Faculty Desk
-        </h4>
-        <div style="font-size: 0.88rem; color: #c3d6ca; line-height: 1.6;">
-          <div style="margin-bottom: 0.5rem;"><strong style="color: #ffffff;">Faculty:</strong> <span id="footer-faculty-name">Authenticated Session</span></div>
-          <div style="margin-bottom: 0.5rem;"><strong style="color: #ffffff;">ERP ID:</strong> <span id="footer-faculty-erp">--</span></div>
-          <div style="margin-bottom: 0.5rem;"><strong style="color: #ffffff;">Campus:</strong> A-4, Paschim Vihar, New Delhi</div>
-        </div>
-      </div>
     </div>
 
-    <!-- Bottom Copyright Bar -->
-    <div style="max-width: 1360px; margin: 0 auto; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.82rem; color: #9ab3a3;">
-      <div>
-        &copy; 2026 BVIMR New Delhi. All Rights Reserved. Bird on a Branch Edition.
-      </div>
-      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <button type="button" onclick="window.flyBackToCanopy && window.flyBackToCanopy()" class="nb-btn nb-btn-sm nb-btn-amber">
-          &uarr; Fly Back to Canopy
-        </button>
-      </div>
-    </div>
-  </footer>
+    <!-- Toast Stack -->
+    <div id="toast-container" class="nb-toast-container" aria-live="polite"></div>
 
-  <!-- =========================================================================
-       9. SCORE & FEEDBACK MODAL COMPONENT (.nb-modal)
-       ========================================================================= -->
-  <div class="nb-modal-backdrop" id="score-feedback-modal" style="display: none;">
-    <div class="nb-modal" style="max-width: 580px;">
-      <div class="nb-modal-header">
-        <h4 class="nb-modal-title" id="modal-eval-title">Score &amp; Submission Review</h4>
-        <button type="button" class="nb-modal-close" onclick="closeFeedbackModal()">&times;</button>
-      </div>
-
-      <div class="nb-modal-body">
-        <div style="background: var(--cb-sand); border: 1px solid rgba(30, 58, 43, 0.14); border-radius: 14px; padding: 1rem; margin-bottom: 1.25rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.35rem;">
-            <strong id="modal-student-name" style="font-size: 1.1rem; font-family: var(--nb-font-heading); color: var(--cb-forest);">Student</strong>
-            <span class="nb-pill nb-pill-primary" id="modal-roll-no">--</span>
-          </div>
-          <div style="font-size: 0.85rem; color: var(--cb-muted);" id="modal-assignment-info">
-            Coursework details
-          </div>
-          <div style="margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-            <span class="nb-badge nb-badge-white" id="modal-filename">Submission attached</span>
-          </div>
-        </div>
-
-        <form id="feedback-form" onsubmit="event.preventDefault(); submitGradeAndFeedback();">
-          <input type="hidden" id="modal-submission-id" value="">
-
-          <div class="cb-form-2col">
-            <div class="nb-form-group">
-              <label for="modal-score-input" class="nb-label">Award Grade / Score</label>
-              <input type="text" id="modal-score-input" class="nb-input" placeholder="e.g. 23/25 or A+" required>
-            </div>
-            <div class="nb-form-group">
-              <label for="modal-status-select" class="nb-label">Review Status</label>
-              <select id="modal-status-select" class="nb-select" required>
-                <option value="graded">Graded</option>
-                <option value="returned">Returned for Revision</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="nb-form-group">
-            <label for="modal-feedback-input" class="nb-label">Faculty Qualitative Feedback</label>
-            <textarea id="modal-feedback-input" class="nb-textarea" rows="3" placeholder="Provide actionable constructive feedback for student development..." required></textarea>
-          </div>
-
-          <div class="nb-modal-footer" style="padding: 1rem 0 0 0; margin-top: 1rem; background: transparent;">
-            <button type="button" class="nb-btn nb-btn-outline nb-btn-sm" onclick="closeFeedbackModal()">
-              Cancel
-            </button>
-            <button type="submit" class="nb-btn nb-btn-sage nb-btn-sm">
-              Save Grade &amp; Return
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       10. NEO-BRUTALIST TOAST NOTIFICATION CONTAINER
-       ========================================================================= -->
-  <div class="nb-toast-container" id="toast-container"></div>
-
-  <!-- =========================================================================
-       11. SUPABASE, AUTH GUARD & JAVASCRIPT LOGIC (faculty.js)
-       ========================================================================= -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="env.js"></script>
-  <script src="supabase-config.js"></script>
-  <script src="auth-guard.js"></script>
-  <script src="faculty.js"></script>
-  <script src="bird-theme.js"></script>
-
+    <script src="env.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth-guard.js"></script>
+    <script src="console-ui.js"></script>
+    <script src="faculty.js"></script>
 </body>
 </html>

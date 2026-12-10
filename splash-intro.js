@@ -7,26 +7,24 @@
     path.includes('faculty.html') ||
     path.includes('admin.html');
 
+  // Never block portal scroll with fullscreen splash overlay; keep crisp intro only on landing/login
+  if (isDashboard) return;
+
   const style = document.createElement('style');
   style.id = 'cb-splash-style';
   style.textContent = `
-    html.cb-splashing, html.cb-splashing body {
-      overflow: hidden !important;
-      background: #f4f8f3 !important;
-    }
-
     #cb-splash {
       position: fixed;
       inset: 0;
       z-index: 2147483647;
-      background: radial-gradient(circle at 20% 20%, #f8faf6 0%, #edf4ec 52%, #e4efe3 100%);
+      background: radial-gradient(circle at 20% 20%, #0b1120 0%, #111827 55%, #0f172a 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1.15rem;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-      font-family: 'Fraunces', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      gap: 1rem;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     }
 
     #cb-splash.cb-hide {
@@ -38,7 +36,7 @@
     .cb-logo-wrap {
       display: inline-flex;
       align-items: flex-start;
-      gap: clamp(10px, 2.2vw, 22px);
+      gap: clamp(8px, 2vw, 18px);
       user-select: none;
       padding: 0 1rem;
     }
@@ -46,7 +44,7 @@
     .cb-word {
       position: relative;
       display: inline-flex;
-      padding-top: clamp(7px, 1vw, 11px);
+      padding-top: clamp(6px, 0.9vw, 10px);
     }
 
     .cb-bar {
@@ -54,108 +52,76 @@
       top: 0;
       left: 0;
       width: 100%;
-      height: clamp(5px, 0.85vw, 8px);
+      height: clamp(4px, 0.7vw, 7px);
       border-radius: 999px;
-      background: #1e3a2b;
+      background: #1664ff;
       transform-origin: left center;
       transform: scaleX(0);
-      animation: cbBarIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: cbBarIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .cb-word-2 .cb-bar {
-      animation-delay: 0.2s;
+      animation-delay: 0.14s;
     }
 
     .cb-char {
       display: inline-block;
-      color: #1e3a2b;
-      font-size: clamp(2.1rem, 7vw, 4.7rem);
+      color: #ffffff;
+      font-size: clamp(2rem, 6.5vw, 4.2rem);
       font-weight: 800;
-      line-height: 0.94;
+      line-height: 0.96;
       letter-spacing: -0.04em;
       opacity: 0;
-      transform: translateY(22px) rotate(-7deg);
-      animation: cbCharIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform: translateY(16px);
+      animation: cbCharIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .cb-dot {
-      width: clamp(11px, 1.8vw, 18px);
-      height: clamp(11px, 1.8vw, 18px);
+      width: clamp(10px, 1.6vw, 16px);
+      height: clamp(10px, 1.6vw, 16px);
       border-radius: 50%;
-      background: #dfa24b;
-      box-shadow: 0 4px 14px rgba(223, 162, 75, 0.42);
-      margin-left: clamp(3px, 0.7vw, 7px);
-      margin-top: clamp(3px, 0.4vw, 6px);
+      background: #1664ff;
+      box-shadow: 0 4px 16px rgba(22, 100, 255, 0.55);
+      margin-left: clamp(3px, 0.6vw, 6px);
+      margin-top: clamp(4px, 0.4vw, 6px);
       opacity: 0;
-      transform: translateY(-72px) scale(0.7);
-      animation: cbDotDrop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) 1.15s forwards;
+      transform: translateY(-48px) scale(0.7);
+      animation: cbDotDrop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s forwards;
     }
 
     .cb-tagline {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+      font-size: clamp(0.68rem, 1.3vw, 0.8rem);
       font-weight: 700;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #3f624d;
-      background: rgba(30, 58, 43, 0.06);
-      border: 1px solid rgba(30, 58, 43, 0.14);
-      padding: 0.38rem 0.95rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.34rem 0.88rem;
       border-radius: 999px;
       opacity: 0;
-      transform: translateY(10px);
-      animation: cbTagIn 0.45s ease 1.25s forwards;
+      animation: cbTagIn 0.35s ease 0.85s forwards;
     }
 
-    #cb-splash.cb-exit .cb-char {
-      animation: cbCharOut 0.32s ease-in forwards;
-    }
-    #cb-splash.cb-exit .cb-bar {
-      transform-origin: right center;
-      animation: cbBarOut 0.42s cubic-bezier(0.55, 0, 1, 0.45) 0.12s forwards;
-    }
-    #cb-splash.cb-exit .cb-dot {
-      animation: cbDotOut 0.28s ease-in forwards;
-    }
-    #cb-splash.cb-exit .cb-tagline {
-      animation: cbTagOut 0.28s ease-in forwards;
-    }
-
-    @keyframes cbBarIn  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    @keyframes cbBarOut { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    @keyframes cbBarIn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes cbCharIn {
-      from { opacity: 0; transform: translateY(22px) rotate(-7deg); }
-      to   { opacity: 1; transform: translateY(0) rotate(0deg); }
-    }
-    @keyframes cbCharOut {
-      from { opacity: 1; transform: translateY(0) rotate(0deg); }
-      to   { opacity: 0; transform: translateY(16px) rotate(5deg); }
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes cbDotDrop {
-      0%   { opacity: 0; transform: translateY(-72px) scale(0.7); }
-      45%  { opacity: 1; transform: translateY(4px) scale(1.1); }
-      70%  { opacity: 1; transform: translateY(-9px) scale(0.95); }
+      0% { opacity: 0; transform: translateY(-48px) scale(0.7); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes cbDotOut {
-      from { opacity: 1; transform: scale(1); }
-      to   { opacity: 0; transform: translateY(-14px) scale(0.5); }
-    }
     @keyframes cbTagIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes cbTagOut {
-      from { opacity: 1; transform: translateY(0); }
-      to   { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   `;
-  document.documentElement.classList.add('cb-splashing');
   document.head.appendChild(style);
 
   function buildWord(text, startDelay, extraClass) {
     const wordEl = document.createElement('span');
-    wordEl.className = `cb-word ${extraClass || ''}`;
+    wordEl.className = 'cb-word ' + (extraClass || '');
     const bar = document.createElement('span');
     bar.className = 'cb-bar';
     wordEl.appendChild(bar);
@@ -164,7 +130,7 @@
       const span = document.createElement('span');
       span.className = 'cb-char';
       span.textContent = ch;
-      span.style.animationDelay = `${(startDelay + idx * 0.075).toFixed(2)}s`;
+      span.style.animationDelay = (startDelay + idx * 0.055).toFixed(2) + 's';
       wordEl.appendChild(span);
     });
     return wordEl;
@@ -172,14 +138,13 @@
 
   function mountSplash() {
     if (document.getElementById('cb-splash')) return;
-
     const overlay = document.createElement('div');
     overlay.id = 'cb-splash';
 
     const wrap = document.createElement('div');
     wrap.className = 'cb-logo-wrap';
-    wrap.appendChild(buildWord('college', 0.3, 'cb-word-1'));
-    wrap.appendChild(buildWord('buddy', 0.85, 'cb-word-2'));
+    wrap.appendChild(buildWord('college', 0.15, 'cb-word-1'));
+    wrap.appendChild(buildWord('buddy', 0.55, 'cb-word-2'));
 
     const dot = document.createElement('span');
     dot.className = 'cb-dot';
@@ -187,30 +152,19 @@
 
     const tagline = document.createElement('div');
     tagline.className = 'cb-tagline';
-    tagline.textContent = isDashboard ? 'LOADING YOUR WORKSPACE' : 'BVIMR CAMPUS PORTAL';
+    tagline.textContent = 'BVIMR CLOUD CONSOLE';
 
     overlay.appendChild(wrap);
     overlay.appendChild(tagline);
     document.documentElement.appendChild(overlay);
 
-    const exitDelay = isDashboard ? 1850 : 2150;
-    const hideDelay = isDashboard ? 2450 : 2750;
-
-    setTimeout(() => {
-      overlay.querySelectorAll('.cb-char').forEach((c, i) => {
-        c.style.animationDelay = `${(i * 0.03).toFixed(2)}s`;
-      });
-      overlay.classList.add('cb-exit');
-    }, exitDelay);
-
     setTimeout(() => {
       overlay.classList.add('cb-hide');
-      document.documentElement.classList.remove('cb-splashing');
       setTimeout(() => {
         overlay.remove();
         style.remove();
-      }, 480);
-    }, hideDelay);
+      }, 360);
+    }, 1550);
   }
 
   mountSplash();

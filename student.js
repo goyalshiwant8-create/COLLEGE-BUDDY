@@ -147,38 +147,13 @@
   }
 
   function initNavigation() {
-    const navLinks = document.querySelectorAll('.header-nav-link, #student-mobile-drawer .cb-mobile-drawer-link');
-    const sections = ['dashboard', 'attendance', 'timetable', 'assignments', 'notes', 'marks'];
-
-    navLinks.forEach((link) => {
-      link.addEventListener('click', function (e) {
-        const targetId = this.getAttribute('href');
-        if (targetId && targetId.startsWith('#')) {
-          e.preventDefault();
-          const targetEl = document.querySelector(targetId);
-          if (targetEl) {
-            navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === targetId));
-            const offsetPosition = targetEl.getBoundingClientRect().top + window.pageYOffset - 90;
-            window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-          }
+    // Sync view changes cleanly via BytePlus Console shell (console-ui.js)
+    document.querySelectorAll('.load-calc-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (window.CollegeBuddyConsole) {
+          window.CollegeBuddyConsole.switchView('attendance', true);
         }
       });
-    });
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.getAttribute('id');
-          navLinks.forEach((link) => {
-            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-          });
-        }
-      });
-    }, { root: null, rootMargin: '-30% 0px -60% 0px', threshold: 0 });
-
-    sections.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
     });
   }
 
@@ -945,12 +920,25 @@
     const heroErp = document.getElementById('hero-student-erp');
     const heroRoll = document.getElementById('hero-student-roll');
     const footerMeta = document.getElementById('footer-student-meta');
+    const avatarEl = document.getElementById('student-avatar-initials');
+    const accName = document.getElementById('acc-student-name');
+    const accEmail = document.getElementById('acc-student-email');
+    const accErp = document.getElementById('acc-student-erp');
 
     if (headerName) headerName.textContent = displayName;
     if (heroName) heroName.textContent = displayName;
     if (heroErp) heroErp.textContent = erpId;
     if (heroRoll) heroRoll.textContent = profile.email || user.email || '—';
     if (footerMeta) footerMeta.textContent = `Student: ${displayName} (${erpId})`;
+    if (accName) accName.textContent = displayName;
+    if (accEmail) accEmail.textContent = profile.email || user.email || '—';
+    if (accErp) accErp.textContent = erpId;
+    if (avatarEl) {
+      const parts = String(displayName).trim().split(/\s+/);
+      avatarEl.textContent = parts.length >= 2
+        ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+        : String(displayName).slice(0, 2).toUpperCase();
+    }
 
     // Fetch enrollment & class info
     const { data: enrollments } = await client
@@ -968,12 +956,18 @@
     const headerProgram = document.getElementById('header-student-program');
     const heroProgram = document.getElementById('hero-student-program');
     const ttClassBadge = document.getElementById('timetable-class-badge');
+    const accProgram = document.getElementById('acc-student-program');
+    const accRoll = document.getElementById('acc-student-roll');
 
-    if (headerProgram && firstClass) headerProgram.textContent = `(${firstClass.name})`;
+    if (headerProgram && firstClass) headerProgram.textContent = `• ${firstClass.name}`;
     if (heroProgram) heroProgram.textContent = classLabel;
     if (ttClassBadge) ttClassBadge.textContent = classLabel;
+    if (accProgram) accProgram.textContent = classLabel;
     if (heroRoll && enrollmentList[0]?.roll_number) {
       heroRoll.textContent = enrollmentList[0].roll_number;
+    }
+    if (accRoll) {
+      accRoll.textContent = enrollmentList[0]?.roll_number || 'Unassigned';
     }
 
     // Load subjects, attendance, timetable, assignments, submissions, marks in parallel
@@ -1083,7 +1077,8 @@
 
     const refreshBtns = [
       document.getElementById('btn-student-refresh'),
-      document.getElementById('btn-student-mobile-refresh')
+      document.getElementById('btn-student-mobile-refresh'),
+      document.getElementById('btn-student-account-refresh')
     ].filter(Boolean);
 
     refreshBtns.forEach((btn) => {

@@ -3,6 +3,6 @@
   "short_name": "College Buddy",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#f6f4ee",
-  "theme_color": "#1e3a2b"
+  "background_color": "#f4f6f9",
+  "theme_color": "#1664ff"
 }
