@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BVIMR College Buddy — Student Academic Dashboard</title>
+  <script src="splash-intro.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f6f4ee">
 
   <!-- Typography: Fraunces, Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,24 +219,33 @@
     }
 
     .hero-student-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+      gap: 1rem 1.25rem;
       font-family: var(--nb-font-body);
       font-weight: 600;
       font-size: 0.96rem;
       background-color: var(--cb-sand);
       border: 1px solid rgba(30, 58, 43, 0.10);
-      border-radius: 16px;
-      padding: 0.9rem 1.25rem;
+      border-radius: 18px;
+      padding: 1.05rem 1.25rem;
       margin-bottom: 1.5rem;
-      align-items: center;
+      align-items: start;
+    }
+
+    .hero-meta-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    .hero-meta-tile > span:last-child {
+      overflow-wrap: anywhere;
     }
 
     .meta-divider {
-      width: 1px;
-      height: 20px;
-      background-color: rgba(30, 58, 43, 0.16);
+      display: none;
     }
 
     .hero-actions {
@@ -270,7 +282,7 @@
     /* Key Metrics Grid */
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
       gap: 1.25rem;
       margin-bottom: 2.5rem;
     }
@@ -432,7 +444,7 @@
 
     .timetable-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
       gap: 1.25rem;
     }
 
@@ -478,7 +490,7 @@
 
     .assignments-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
       gap: 1.25rem;
     }
 
@@ -504,23 +516,64 @@
         display: none;
       }
     }
+
+    @media (max-width: 640px) {
+      :root {
+        --header-height: 70px;
+      }
+      .student-header {
+        padding: 0 0.85rem;
+        gap: 0.5rem;
+      }
+      .student-header .header-logo-container {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+      }
+      .student-header .header-brand-text {
+        font-size: 0.82rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .student-header .header-right-group > .nb-pill {
+        max-width: 118px !important;
+      }
+      .student-header .hide-xs {
+        display: none !important;
+      }
+      .student-container {
+        padding: 1.35rem 1rem 4rem 1rem;
+      }
+      .hero-banner {
+        padding: 1.5rem 1.2rem;
+        border-radius: 20px;
+      }
+      .section-heading {
+        font-size: 1.32rem;
+      }
+      .calc-body {
+        padding: 1.1rem;
+      }
+      .assignment-card {
+        padding: 1.15rem;
+      }
+    }
   </style>
 </head>
 <body>
 
   <!-- ========================================================================
-       1. FIXED NEO-BRUTALIST HEADER (top-0, h-20, #ffe17c, border-b-2 #000)
+       1. FIXED FROSTED HEADER + MOBILE DRAWER
        ======================================================================== -->
   <header class="student-header" role="banner">
-    <!-- Left: Logo with 10x10 square bolt icon & Title -->
     <a href="index.html" class="header-logo-container" title="Back to College Buddy Home">
       <div class="header-bolt-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffe17c" xmlns="http://www.w3.org/2000/svg">
-          <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
         </svg>
       </div>
       <div>
-        <div class="header-brand-text">BVIMR / COLLEGE BUDDY - STUDENT</div>
+        <div class="header-brand-text">BVIMR / College Buddy</div>
       </div>
     </a>
 
@@ -534,23 +587,48 @@
       <a href="#marks" class="header-nav-link" data-nav="marks">Marks</a>
     </nav>
 
-    <!-- Right: Home, Sign Out & Student Profile Pill -->
+    <!-- Right: Home, Sign Out, Profile Pill & Mobile Toggle -->
     <div class="header-right-group">
-      <a href="index.html" class="portal-switcher-btn" title="College Buddy Home">
-        <span style="font-size: 0.85rem;">🏠</span> Home
+      <a href="index.html" class="portal-switcher-btn hide-xs" title="College Buddy Home">
+        <span>Home</span>
       </a>
-      <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger" title="Sign Out">
-        <span>🚪</span> Sign Out
+      <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger hide-xs" title="Sign Out">
+        <span>Sign Out</span>
       </button>
 
       <!-- Student Profile Pill Badge -->
-      <div class="nb-pill nb-pill-white" style="padding: 0.34rem 0.72rem; max-width: 165px; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center;">
+      <div class="nb-pill nb-pill-white" style="padding: 0.34rem 0.72rem; max-width: 155px; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center;">
         <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--cb-leaf); margin-right: 5px; flex-shrink: 0;"></span>
         <span id="header-student-name" style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Student</span>
         <span id="header-student-program" style="font-size: 0.7rem; color: var(--cb-muted); font-weight: 600; display: none;"></span>
       </div>
+
+      <button type="button" class="cb-hamburger-btn" data-cb-drawer-toggle="student-mobile-drawer" aria-label="Open Student Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+      </button>
     </div>
   </header>
+
+  <!-- Student Mobile Navigation Drawer -->
+  <div id="student-mobile-drawer" class="cb-mobile-drawer" style="--drawer-top: var(--header-height);" aria-hidden="true">
+    <div class="cb-mobile-drawer-links">
+      <a href="#dashboard" class="cb-mobile-drawer-link active" data-nav="dashboard">Dashboard</a>
+      <a href="#attendance" class="cb-mobile-drawer-link" data-nav="attendance">Attendance Tracker</a>
+      <a href="#timetable" class="cb-mobile-drawer-link" data-nav="timetable">Weekly Timetable</a>
+      <a href="#assignments" class="cb-mobile-drawer-link" data-nav="assignments">Assignments</a>
+      <a href="#notes" class="cb-mobile-drawer-link" data-nav="notes">Study Notes &amp; PDFs</a>
+      <a href="#marks" class="cb-mobile-drawer-link" data-nav="marks">Marks &amp; Ledger</a>
+    </div>
+    <div class="cb-mobile-drawer-actions">
+      <button type="button" id="btn-student-mobile-refresh" class="nb-btn nb-btn-sm nb-btn-sage">Sync Live Data</button>
+      <a href="index.html" class="nb-btn nb-btn-sm nb-btn-outline">Campus Home</a>
+      <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger">Sign Out</button>
+    </div>
+  </div>
 
   <!-- ========================================================================
        2. MAIN STUDENT ACADEMIC WORKSPACE
@@ -561,32 +639,31 @@
     <section id="dashboard" class="hero-banner nb-dot-pattern">
       <div class="hero-banner-content">
         <div class="hero-badge-row">
-          <span class="nb-pill nb-pill-dark">BVIMR NEW DELHI • CAMPUS PORTAL</span>
-          <span class="nb-pill nb-pill-white">READ-ONLY ACADEMIC VIEW</span>
-          <span class="nb-pill nb-pill-sage" id="hero-status-pill">VERIFIED STUDENT</span>
+          <span class="nb-pill nb-pill-dark">BVIMR New Delhi &bull; Campus Portal</span>
+          <span class="nb-pill nb-pill-white">Read-Only Academic View</span>
+          <span class="nb-pill nb-pill-sage" id="hero-status-pill">
+            <span class="cb-live-dot"></span> Verified Student
+          </span>
         </div>
 
-        <h1 class="hero-title">STUDENT ACADEMIC DASHBOARD</h1>
+        <h1 class="hero-title">Student Academic Dashboard</h1>
 
-        <!-- Student metadata pill container -->
+        <!-- Student metadata responsive grid -->
         <div class="hero-student-meta">
-          <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; color: #52525b; display: block;">Student Name</span>
-            <span id="hero-student-name" style="font-size: 1.15rem; font-weight: 800; font-family: var(--nb-font-heading);">Loading...</span>
+          <div class="hero-meta-tile">
+            <span style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cb-muted);">Student Name</span>
+            <span id="hero-student-name" style="font-size: 1.1rem; font-weight: 700; font-family: var(--nb-font-heading); color: var(--cb-forest);">Loading...</span>
           </div>
-          <div class="meta-divider"></div>
-          <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; color: #52525b; display: block;">Program &amp; Section</span>
+          <div class="hero-meta-tile">
+            <span style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cb-muted);">Program &amp; Section</span>
             <span id="hero-student-program">—</span>
           </div>
-          <div class="meta-divider"></div>
-          <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--cb-muted); display: block;">ERP Student ID</span>
+          <div class="hero-meta-tile">
+            <span style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cb-muted);">ERP Student ID</span>
             <span id="hero-student-erp" style="font-family: var(--nb-font-mono); font-weight: 700; color: var(--cb-forest);">—</span>
           </div>
-          <div class="meta-divider"></div>
-          <div>
-            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--cb-muted); display: block;">Roll No / Email</span>
+          <div class="hero-meta-tile">
+            <span style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cb-muted);">Roll No / Email</span>
             <span id="hero-student-roll" style="font-family: var(--nb-font-mono); font-weight: 700; color: var(--cb-ink);">—</span>
           </div>
         </div>
@@ -594,17 +671,20 @@
         <!-- Quick Action Buttons -->
         <div class="hero-actions">
           <a href="#attendance" class="nb-btn nb-btn-primary">
-            <span>⚡</span> Quick Bunk Calc
+            <span>Quick Bunk Calc</span>
           </a>
           <a href="#assignments" class="nb-btn nb-btn-secondary">
-            <span>📝</span> View Assignments
+            <span>View Assignments</span>
           </a>
           <a href="#notes" class="nb-btn nb-btn-wood">
-            <span>📚</span> Study Notes
+            <span>Study Notes</span>
           </a>
           <a href="#timetable" class="nb-btn nb-btn-sage">
-            <span>📅</span> View Timetable
+            <span>View Timetable</span>
           </a>
+          <button type="button" id="btn-student-refresh" class="nb-btn nb-btn-outline">
+            <span>Refresh Live Data</span>
+          </button>
         </div>
       </div>
     </section>
@@ -689,13 +769,13 @@
     <!-- ========================================================================
          4. ATTENDANCE TRACKER SECTION & INTERACTIVE BUNK CALCULATOR
          ======================================================================== -->
-    <section id="attendance">
+    <section id="attendance" class="cb-reveal">
       <div class="section-header-row">
         <h2 class="section-heading">
-          <span>📊</span> ATTENDANCE TRACKER &amp; BUNK CALCULATOR
+          Attendance Tracker &amp; Bunk Calculator
         </h2>
         <div style="display: flex; gap: 0.5rem; align-items: center;">
-          <span class="nb-badge nb-badge-primary">GGSIPU / BVIMR 75% MANDATORY POLICY</span>
+          <span class="nb-badge nb-badge-primary">GGSIPU / BVIMR 75% Policy</span>
         </div>
       </div>
 
@@ -703,7 +783,7 @@
         
         <!-- Left: Dynamic Subject-wise breakdown from Supabase -->
         <div>
-          <div style="margin-bottom: 1rem; font-weight: 700; text-transform: uppercase; font-family: var(--nb-font-heading); font-size: 1.1rem;">
+          <div style="margin-bottom: 1rem; font-weight: 700; font-family: var(--nb-font-heading); font-size: 1.15rem; color: var(--cb-forest);">
             Subject-Wise Attendance Breakdown
           </div>
 
@@ -718,12 +798,12 @@
         <div class="bunk-calculator-box">
           <div class="calc-header">
             <div>
-              <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.15rem; text-transform: uppercase;">
-                🎯 Interactive Bunk Calculator
+              <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.15rem; color: var(--cb-forest);">
+                Interactive Bunk Calculator
               </div>
-              <div style="font-size: 0.75rem; color: #171e19; font-weight: 700;">Instant 75% Rule Simulator</div>
+              <div style="font-size: 0.78rem; color: var(--cb-muted); font-weight: 600;">Instant 75% Rule Simulator</div>
             </div>
-            <span class="nb-badge nb-badge-dark">LIVE MATH</span>
+            <span class="nb-badge nb-badge-sage">Live Math</span>
           </div>
 
           <div class="calc-body">
@@ -734,7 +814,7 @@
               </select>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="cb-form-2col">
               <div class="nb-form-group">
                 <label class="nb-label" for="calc-held-input">Total Held</label>
                 <input type="number" id="calc-held-input" class="nb-input" value="30" min="1" max="500">
@@ -753,12 +833,11 @@
               </div>
             </div>
 
-            <!-- Quick adjustment simulation buttons -->
-            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-              <button id="sim-attend-plus-btn" type="button" class="nb-btn nb-btn-sm nb-btn-sage" style="flex: 1;" title="Simulate attending next class">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+              <button id="sim-attend-plus-btn" type="button" class="nb-btn nb-btn-sm nb-btn-sage" style="flex: 1 1 110px;" title="Simulate attending next class">
                 +1 Attend Class
               </button>
-              <button id="sim-bunk-plus-btn" type="button" class="nb-btn nb-btn-sm nb-btn-secondary" style="flex: 1;" title="Simulate bunking next class">
+              <button id="sim-bunk-plus-btn" type="button" class="nb-btn nb-btn-sm nb-btn-secondary" style="flex: 1 1 110px;" title="Simulate bunking next class">
                 +1 Miss Class
               </button>
               <button id="sim-reset-btn" type="button" class="nb-btn nb-btn-sm nb-btn-outline" title="Reset to selected subject">
@@ -791,13 +870,13 @@
     <!-- ========================================================================
          5. TIMETABLE SECTION (Mon-Sat Interactive Schedule)
          ======================================================================== -->
-    <section id="timetable">
+    <section id="timetable" class="cb-reveal">
       <div class="section-header-row">
         <h2 class="section-heading">
-          <span>📅</span> WEEKLY TIMETABLE &amp; LECTURE SCHEDULE
+          Weekly Timetable &amp; Lecture Schedule
         </h2>
-        <div style="display: flex; gap: 0.5rem; align-items: center;">
-          <span class="nb-badge nb-badge-sage" id="timetable-class-badge">ENROLLED CLASS</span>
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <span class="nb-badge nb-badge-sage" id="timetable-class-badge">Enrolled Class</span>
           <button id="highlight-today-btn" type="button" class="nb-btn nb-btn-sm nb-btn-primary">
             Jump to Today
           </button>
@@ -825,20 +904,27 @@
     <!-- ========================================================================
          6. ASSIGNMENTS & SUBMISSIONS SECTION (Read-Only from Supabase)
          ======================================================================== -->
-    <section id="assignments">
+    <section id="assignments" class="cb-reveal">
       <div class="section-header-row">
         <h2 class="section-heading">
-          <span>📝</span> ASSIGNMENTS &amp; EVALUATION STATUS
+          Assignments &amp; Evaluation Status
         </h2>
-        <span class="nb-pill nb-pill-sage">FACULTY PUBLISHED</span>
+        <span class="nb-pill nb-pill-sage">Faculty Published</span>
       </div>
 
-      <!-- Filter pills -->
-      <div class="assignment-filter-row">
-        <button type="button" class="nb-pill nb-pill-dark assignment-filter-btn active" data-filter="all">All (<span id="count-all">0</span>)</button>
-        <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="published">Published (<span id="count-published">0</span>)</button>
-        <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="closed">Closed (<span id="count-closed">0</span>)</button>
-        <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="submissions">My Graded/Submitted (<span id="count-submissions">0</span>)</button>
+      <div class="cb-toolbar-filter-row">
+        <div class="cb-search-input-wrap">
+          <span class="cb-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="text" id="assignments-search-input" class="nb-input" placeholder="Search assignments by title, subject, or keyword...">
+        </div>
+        <div class="assignment-filter-row" style="margin-bottom: 0;">
+          <button type="button" class="nb-pill nb-pill-dark assignment-filter-btn active" data-filter="all">All (<span id="count-all">0</span>)</button>
+          <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="published">Published (<span id="count-published">0</span>)</button>
+          <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="closed">Closed (<span id="count-closed">0</span>)</button>
+          <button type="button" class="nb-pill nb-pill-white assignment-filter-btn" data-filter="submissions">My Graded/Submitted (<span id="count-submissions">0</span>)</button>
+        </div>
       </div>
 
       <!-- Assignments Cards Grid -->
@@ -852,12 +938,24 @@
     <!-- ========================================================================
          7. LECTURE NOTES & STUDY MATERIALS (Live from public.notes)
          ======================================================================== -->
-    <section id="notes">
+    <section id="notes" class="cb-reveal">
       <div class="section-header-row">
         <h2 class="section-heading">
-          <span>📚</span> LECTURE NOTES &amp; STUDY MATERIALS
+          Lecture Notes &amp; Study Materials
         </h2>
-        <span class="nb-pill nb-pill-primary" id="student-notes-count">0 MATERIALS</span>
+        <span class="nb-pill nb-pill-primary" id="student-notes-count">0 Materials</span>
+      </div>
+
+      <div class="cb-toolbar-filter-row">
+        <div class="cb-search-input-wrap">
+          <span class="cb-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="text" id="notes-search-input" class="nb-input" placeholder="Search lecture notes, PDFs, or topics...">
+        </div>
+        <select id="notes-subject-filter" class="nb-select" style="flex: 0 1 230px; min-width: min(100%, 190px);">
+          <option value="all">All Subjects</option>
+        </select>
       </div>
 
       <div id="student-notes-grid" class="assignments-grid">
@@ -868,14 +966,19 @@
     </section>
 
     <!-- ========================================================================
-         7. MARKS & GRADES SECTION (Live from public.marks)
+         8. MARKS & GRADES SECTION (Live from public.marks)
          ======================================================================== -->
-    <section id="marks">
+    <section id="marks" class="cb-reveal">
       <div class="section-header-row">
         <h2 class="section-heading">
-          <span>🏆</span> MARKS &amp; EVALUATION LEDGER
+          Marks &amp; Evaluation Ledger
         </h2>
-        <span class="nb-pill nb-pill-primary">OFFICIAL RECORD</span>
+        <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+          <select id="marks-subject-filter" class="nb-select" style="width: auto; min-width: min(100%, 190px); padding: 0.45rem 2.2rem 0.45rem 0.85rem; font-size: 0.84rem;">
+            <option value="all">All Subjects</option>
+          </select>
+          <span class="nb-pill nb-pill-primary">Official Record</span>
+        </div>
       </div>
 
       <div class="nb-table-container" style="margin-bottom: 2rem;">

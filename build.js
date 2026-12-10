@@ -41,6 +41,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 const publicFiles = [
   'index.html',
+  'landing.js',
   'login.html',
   'login.js',
   'student.html',

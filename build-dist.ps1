@@ -44,6 +44,7 @@ if (typeof window !== 'undefined' && !window.__COLLEGE_BUDDY_ENV__) {
 
 $publicFiles = @(
   'index.html',
+  'landing.js',
   'login.html',
   'login.js',
   'student.html',
@@ -54,6 +55,8 @@ $publicFiles = @(
   'admin.js',
   'neo-brutalist.css',
   'bird-theme.js',
+  'splash-intro.js',
+  'manifest.json',
   'env.js',
   'supabase-config.js',
   'auth-guard.js'

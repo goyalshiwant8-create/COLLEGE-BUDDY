@@ -6,7 +6,7 @@
   <title>BVIMR — College Buddy | Faculty Management Suite</title>
   <script src="splash-intro.js"></script>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#141414">
+  <meta name="theme-color" content="#f6f4ee">
   <!-- Typography: Fraunces, Plus Jakarta Sans & JetBrains Mono via Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,42 +19,52 @@
   <script>document.documentElement.style.visibility = 'hidden';</script>
 
   <style>
-    /* Faculty Page Specific Neo-Brutalist Layout Styles */
+    /* =====================================================================
+       FACULTY SUITE — BIRD ON A BRANCH NATURAL BOTANICAL LAYOUT & RESPONSIVE
+       ===================================================================== */
     :root {
-      --header-height: 80px;
+      --header-height: 76px;
     }
 
     body {
-      background-color: #f4f4f5;
-      color: #000000;
+      background-color: var(--cb-canvas);
+      background-image:
+        radial-gradient(circle at 86% 12%, rgba(68, 117, 85, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 10% 50%, rgba(223, 162, 75, 0.05) 0%, transparent 40%);
+      color: var(--cb-ink);
+      font-family: var(--nb-font-body);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Fixed Header at top-0, h-20, background #ffe17c, border-b-2 border-black */
+    /* Fixed Frosted Cream Header */
     .faculty-header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       height: var(--header-height);
-      background-color: #ffe17c;
-      border-bottom: 2px solid #000000;
+      background-color: rgba(248, 247, 242, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
+      box-shadow: 0 2px 14px rgba(27, 47, 36, 0.04);
       z-index: 1000;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 1.5rem;
-      box-shadow: 0 4px 0px 0px rgba(0, 0, 0, 1);
+      padding: 0 1.25rem;
+      gap: 0.75rem;
     }
 
     .faculty-logo-box {
-      width: 40px;
-      height: 40px;
-      background-color: #000000;
-      border: 2px solid #000000;
-      box-shadow: 2px 2px 0px #000000;
+      width: 38px;
+      height: 38px;
+      background-color: var(--cb-forest);
+      border: 1px solid rgba(30, 58, 43, 0.20);
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(30, 58, 43, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -62,46 +72,70 @@
     }
 
     .faculty-logo-box svg {
-      width: 22px;
-      height: 22px;
-      fill: #ffe17c;
+      width: 20px;
+      height: 20px;
+      fill: var(--cb-amber);
+    }
+
+    .faculty-brand-title {
+      font-family: var(--nb-font-heading);
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.02em;
+      color: var(--cb-forest);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .faculty-brand-sub {
+      font-family: var(--nb-font-body);
+      font-weight: 700;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cb-muted);
+      white-space: nowrap;
     }
 
     .faculty-nav-links {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.2rem;
       list-style: none;
       margin: 0;
       padding: 0;
     }
 
     .faculty-nav-links a {
-      font-family: 'Satoshi', sans-serif;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: #000000;
+      font-family: var(--nb-font-body);
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--cb-muted);
       text-decoration: none;
-      padding: 0.35rem 0.65rem;
-      border: 2px solid transparent;
-      border-radius: 8px;
-      transition: all 0.15s ease;
+      padding: 0.36rem 0.7rem;
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      transition: var(--nb-transition-fast);
       display: inline-block;
       white-space: nowrap;
     }
 
-    .faculty-nav-links a:hover,
+    .faculty-nav-links a:hover {
+      background-color: var(--cb-mint-soft);
+      color: var(--cb-forest);
+      border-color: rgba(68, 117, 85, 0.18);
+    }
+
     .faculty-nav-links a.active {
-      background-color: #ffffff;
-      border-color: #000000;
-      box-shadow: 3px 3px 0px #000000;
-      transform: translate(-1px, -1px);
+      background-color: var(--cb-forest);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(30, 58, 43, 0.18);
     }
 
     .portal-switcher {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex-shrink: 0;
     }
 
@@ -112,30 +146,32 @@
     .profile-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      background-color: #ffffff;
-      border: 2px solid #000000;
+      gap: 0.48rem;
+      background-color: var(--cb-surface);
+      border: 1px solid rgba(30, 58, 43, 0.16);
       border-radius: 9999px;
-      padding: 0.35rem 0.85rem;
-      box-shadow: 3px 3px 0px #000000;
-      font-family: 'Satoshi', sans-serif;
+      padding: 0.28rem 0.72rem 0.28rem 0.32rem;
+      box-shadow: var(--nb-shadow-xs);
+      font-family: var(--nb-font-body);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       white-space: nowrap;
+      max-width: 185px;
+      overflow: hidden;
     }
 
     .profile-avatar-badge {
-      width: 24px;
-      height: 24px;
-      background-color: #171e19;
-      color: #ffe17c;
+      width: 26px;
+      height: 26px;
+      background-color: var(--cb-forest);
+      color: var(--cb-amber);
       border-radius: 50%;
-      border: 1.5px solid #000000;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
+      flex-shrink: 0;
     }
 
     /* Main Container offset for fixed header */
@@ -146,9 +182,13 @@
 
     /* Hero Section */
     .faculty-hero {
-      border-bottom: 2px solid #000000;
-      padding: 3rem 1.5rem;
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
+      padding: 2.75rem 1.5rem;
       position: relative;
+      background-color: var(--cb-canvas);
+      background-image:
+        radial-gradient(circle at 80% 20%, rgba(68, 117, 85, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 12% 75%, rgba(223, 162, 75, 0.07) 0%, transparent 40%);
     }
 
     .faculty-hero-grid {
@@ -160,20 +200,22 @@
     .content-container {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 2.5rem 1.5rem;
+      padding: 2.25rem 1.5rem 4rem;
       display: flex;
       flex-direction: column;
-      gap: 3rem;
+      gap: 2.75rem;
     }
 
     /* Section Headers */
     .section-header-block {
       display: flex;
-      align-items: flex-start;
+      align-items: flex-end;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
+      border-bottom: 1px solid rgba(30, 58, 43, 0.10);
+      padding-bottom: 0.75rem;
     }
 
     .section-title-wrapper {
@@ -183,15 +225,15 @@
     }
 
     .section-tag {
-      font-family: 'Cabinet Grotesk', sans-serif;
-      font-weight: 800;
+      font-family: var(--nb-font-body);
+      font-weight: 700;
       text-transform: uppercase;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       letter-spacing: 0.08em;
-      color: #171e19;
+      color: var(--cb-leaf);
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
 
     /* Stats Grid */
@@ -201,391 +243,219 @@
       gap: 1.25rem;
     }
 
-    /* Attendance table toggle button group */
+    .assigned-classes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+      gap: 1.35rem;
+    }
+
+    .faculty-two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 1.65rem;
+    }
+
+    /* Attendance table toggle pill group */
     .status-btn-group {
       display: inline-flex;
-      border: 2px solid #000000;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #ffffff;
-      box-shadow: 2px 2px 0px #000000;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      background: transparent;
+      border: none;
+      box-shadow: none;
     }
 
     .status-toggle-btn {
-      border: none;
-      border-right: 2px solid #000000;
-      background: #ffffff;
-      padding: 0.35rem 0.75rem;
-      font-family: 'Cabinet Grotesk', sans-serif;
-      font-weight: 800;
-      font-size: 0.78rem;
+      border: 1px solid rgba(30, 58, 43, 0.18);
+      border-radius: 9999px;
+      background: var(--cb-canvas);
+      padding: 0.34rem 0.78rem;
+      font-family: var(--nb-font-body);
+      font-weight: 700;
+      font-size: 0.76rem;
       cursor: pointer;
-      transition: all 0.15s ease;
-      color: #000000;
+      transition: var(--nb-transition-fast);
+      color: var(--cb-muted);
     }
 
-    .status-toggle-btn:last-child {
-      border-right: none;
+    .status-toggle-btn:hover {
+      background-color: var(--cb-mint-soft);
+      color: var(--cb-forest);
     }
 
     .status-toggle-btn.btn-present.active {
-      background-color: #b7c6c2 !important; /* Sage */
-      color: #000000;
-      box-shadow: inset 0 0 0 1px #000000;
+      background-color: var(--cb-leaf);
+      color: #ffffff;
+      border-color: var(--cb-leaf);
     }
 
     .status-toggle-btn.btn-absent.active {
-      background-color: #171e19 !important; /* Charcoal */
-      color: #ffe17c !important;           /* Yellow text */
-      box-shadow: inset 0 0 0 1px #000000;
+      background-color: var(--nb-danger);
+      color: #ffffff;
+      border-color: var(--nb-danger);
     }
 
     .status-toggle-btn.btn-late.active {
-      background-color: #ffe17c !important; /* Yellow */
-      color: #000000;
-      box-shadow: inset 0 0 0 1px #000000;
+      background-color: var(--cb-amber);
+      color: #182d22;
+      border-color: var(--cb-amber);
     }
 
     /* Marks Spreadsheet Inputs */
     .marks-input {
-      width: 70px;
+      width: 74px;
       text-align: center;
-      padding: 0.4rem 0.25rem;
+      padding: 0.42rem 0.3rem;
       font-weight: 700;
-      font-family: 'Satoshi', sans-serif;
-      border-radius: 6px;
+      font-family: var(--nb-font-mono);
+      border: 1.5px solid rgba(30, 58, 43, 0.18);
+      border-radius: 10px;
+      background-color: #ffffff;
+      color: var(--cb-forest);
       margin: 0;
     }
 
-    /* Priority Pill Selectors */
-    .priority-pill-option {
-      cursor: pointer;
-      border: 2px solid #000000;
-      border-radius: 9999px;
-      padding: 0.4rem 0.9rem;
-      font-family: 'Cabinet Grotesk', sans-serif;
-      font-weight: 800;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      box-shadow: 3px 3px 0px #000000;
-      transition: all 0.15s ease;
-      user-select: none;
+    .marks-toolbar-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: 1rem;
+      flex: 1 1 520px;
+      min-width: 0;
     }
 
-    .priority-pill-option:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0px #000000;
-    }
-
-    .priority-pill-option.active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #000000;
-    }
-
-    .priority-urgent.active {
-      background-color: #171e19;
-      color: #ffe17c;
-    }
-
-    .priority-normal.active {
-      background-color: #b7c6c2;
-      color: #000000;
-    }
-
-    .priority-exam.active {
-      background-color: #ffe17c;
-      color: #000000;
-    }
-
-    /* Submissions review list card */
+    /* Submissions & Notes list card */
     .submission-item {
-      border: 2px solid #000000;
-      border-radius: 8px;
-      padding: 1rem;
-      background: #ffffff;
-      box-shadow: 3px 3px 0px #000000;
+      border: 1px solid rgba(30, 58, 43, 0.12);
+      border-radius: 18px;
+      padding: 1.15rem;
+      background: var(--cb-surface);
+      box-shadow: var(--nb-shadow-sm);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      transition: all 0.15s ease;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      transition: var(--nb-transition-push);
     }
 
     .submission-item:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 5px 5px 0px #000000;
+      transform: translateY(-2px);
+      box-shadow: var(--nb-shadow-md);
     }
 
-    /* Announcement card */
-    .announcement-card {
-      border: 2px solid #000000;
-      border-radius: 8px;
-      padding: 1.25rem;
-      background: #ffffff;
-      box-shadow: 4px 4px 0px #000000;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      transition: all 0.15s ease;
+    .faculty-kpi-chip {
+      background-color: var(--cb-sand);
+      border: 1px solid rgba(30, 58, 43, 0.14);
+      border-radius: 14px;
+      padding: 0.5rem 0.9rem;
+      text-align: center;
+      min-width: 96px;
     }
 
-    .announcement-card:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px #000000;
+    .faculty-kpi-chip.chip-sage {
+      background-color: var(--cb-mint-soft);
+      border-color: rgba(68, 117, 85, 0.22);
     }
 
-    /* Mobile Responsive */
-    @media (max-width: 1024px) {
-      .faculty-hero-grid {
-        grid-template-columns: 1fr;
+    .faculty-kpi-chip.chip-amber {
+      background-color: var(--cb-amber-soft);
+      border-color: rgba(107, 68, 35, 0.20);
+    }
+
+    /* Footer */
+    .faculty-footer {
+      background-color: #1c3a2b;
+      color: #eef4f0;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      margin-top: 3.5rem;
+      padding: 3.25rem 1.5rem 5rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .faculty-nav-links {
+        display: none;
+      }
+      .cb-hamburger-btn {
+        display: inline-flex;
       }
       .stats-quad-grid {
         grid-template-columns: repeat(2, 1fr);
       }
-      .faculty-nav-links {
-        display: none; /* Can be opened on mobile if needed */
-      }
     }
 
     @media (max-width: 640px) {
-      .stats-quad-grid {
-        grid-template-columns: 1fr;
+      :root {
+        --header-height: 70px;
       }
       .faculty-header {
-        padding: 0 1rem;
+        padding: 0 0.85rem;
+        gap: 0.45rem;
       }
-      .portal-switcher .hide-mobile {
+      .faculty-header > div:first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+      }
+      .faculty-brand-title {
+        font-size: 0.86rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+      }
+      .faculty-brand-sub {
         display: none;
       }
-    }
-    /* =====================================================================
-       BIRD ON A BRANCH — ORGANIC BOTANICAL THEME OVERRIDES
-       ===================================================================== */
-    body {
-      background-color: var(--cb-canvas) !important;
-      background-image:
-        radial-gradient(circle at 86% 12%, rgba(68, 117, 85, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 10% 50%, rgba(223, 162, 75, 0.05) 0%, transparent 40%) !important;
-      color: var(--cb-ink) !important;
-      font-family: var(--nb-font-body) !important;
-    }
-
-    .faculty-header {
-      background-color: rgba(248, 247, 242, 0.94) !important;
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(30, 58, 43, 0.10) !important;
-      box-shadow: 0 2px 14px rgba(27, 47, 36, 0.04) !important;
-      padding: 0 1.25rem !important;
-    }
-
-    .faculty-header [style*="border: 2px solid"],
-    .faculty-header .nb-pill {
-      border: 1px solid rgba(30, 58, 43, 0.16) !important;
-      box-shadow: none !important;
-      border-radius: 9999px !important;
-    }
-
-    .faculty-header [style*="border-radius: 50%"] {
-      border-radius: 50% !important;
-    }
-
-    .faculty-header [style*="background: #000"],
-    .faculty-header [style*="background:#000"],
-    .faculty-header [style*="background-color: #000"] {
-      background-color: var(--cb-forest) !important;
-      border-color: rgba(30, 58, 43, 0.20) !important;
-      border-radius: 12px !important;
-      box-shadow: 0 4px 10px rgba(30, 58, 43, 0.16) !important;
-    }
-
-    .faculty-header svg {
-      fill: var(--cb-amber) !important;
-    }
-
-    .faculty-nav-links {
-      gap: 0.25rem !important;
-    }
-
-    .faculty-nav-links a {
-      font-family: var(--nb-font-body) !important;
-      font-weight: 600 !important;
-      font-size: 0.82rem !important;
-      padding: 0.36rem 0.68rem !important;
-      color: var(--cb-muted) !important;
-      border-radius: 9999px !important;
-      border: 1px solid transparent !important;
-      white-space: nowrap !important;
-    }
-
-    .faculty-nav-links a:hover {
-      background-color: var(--cb-mint-soft) !important;
-      color: var(--cb-forest) !important;
-      border-color: rgba(68, 117, 85, 0.18) !important;
-      box-shadow: none !important;
-    }
-
-    .faculty-nav-links a.active {
-      background-color: var(--cb-forest) !important;
-      color: #ffffff !important;
-      box-shadow: 0 4px 12px rgba(30, 58, 43, 0.18) !important;
-    }
-
-    .faculty-hero {
-      background-color: var(--cb-canvas) !important;
-      background-image:
-        radial-gradient(circle at 80% 20%, rgba(68, 117, 85, 0.09) 0%, transparent 45%),
-        radial-gradient(circle at 12% 75%, rgba(223, 162, 75, 0.07) 0%, transparent 40%) !important;
-      border-bottom: 1px solid rgba(30, 58, 43, 0.10) !important;
-    }
-
-    .faculty-hero .nb-h1,
-    .faculty-hero #hero-faculty-meta,
-    .section-tag {
-      font-family: var(--nb-font-heading) !important;
-      color: var(--cb-forest) !important;
-    }
-
-    .faculty-hero .nb-card {
-      background-color: var(--cb-surface) !important;
-      border: 1px solid rgba(30, 58, 43, 0.12) !important;
-      border-radius: 20px !important;
-      box-shadow: var(--nb-shadow-md) !important;
-    }
-
-    .section-tag span[style*="background:#000"] {
-      background: var(--cb-leaf) !important;
-      border-radius: 9999px !important;
-    }
-
-    /* Soft Organic Overrides on Inline Brittle Borders/Shadows */
-    main .nb-card,
-    main .nb-card-lg,
-    main .nb-table-container,
-    main .submission-item {
-      background-color: var(--cb-surface) !important;
-      border: 1px solid rgba(30, 58, 43, 0.12) !important;
-      border-radius: 20px !important;
-      box-shadow: var(--nb-shadow-md) !important;
-    }
-
-    main .nb-btn[style*="box-shadow"],
-    .nb-modal-footer .nb-btn[style*="box-shadow"] {
-      box-shadow: var(--nb-shadow-sm) !important;
-    }
-
-    /* Attendance Toggle Pills */
-    .status-btn-group {
-      gap: 0.45rem !important;
-    }
-
-    .status-toggle-btn {
-      font-family: var(--nb-font-body) !important;
-      font-weight: 700 !important;
-      border-radius: 9999px !important;
-      border: 1px solid rgba(30, 58, 43, 0.18) !important;
-      background-color: var(--cb-canvas) !important;
-      color: var(--cb-muted) !important;
-      box-shadow: none !important;
-    }
-
-    .status-toggle-btn.btn-present.active {
-      background-color: var(--cb-leaf) !important;
-      color: #ffffff !important;
-      border-color: var(--cb-leaf) !important;
-    }
-
-    .status-toggle-btn.btn-absent.active {
-      background-color: var(--nb-danger) !important;
-      color: #ffffff !important;
-      border-color: var(--nb-danger) !important;
-    }
-
-    .status-toggle-btn.btn-late.active {
-      background-color: var(--cb-amber) !important;
-      color: #182d22 !important;
-      border-color: var(--cb-amber) !important;
-    }
-
-    .marks-input {
-      font-family: var(--nb-font-mono) !important;
-      border: 1.5px solid rgba(30, 58, 43, 0.18) !important;
-      border-radius: 10px !important;
-      background-color: #ffffff !important;
-      color: var(--cb-forest) !important;
-      box-shadow: none !important;
-    }
-
-    /* Summary Cards & Inline Tints */
-    [style*="background-color: #ffe17c"],
-    [style*="background: #ffe17c"] {
-      background-color: var(--cb-amber-soft) !important;
-      border: 1px solid rgba(107, 68, 35, 0.18) !important;
-      border-radius: 14px !important;
-      color: var(--cb-wood) !important;
-      box-shadow: none !important;
-    }
-
-    [style*="background: #b7c6c2"],
-    [style*="background-color: #b7c6c2"] {
-      background-color: var(--cb-mint-soft) !important;
-      border: 1px solid rgba(68, 117, 85, 0.18) !important;
-      border-radius: 14px !important;
-      color: var(--cb-forest) !important;
-      box-shadow: none !important;
-    }
-
-    [style*="background: #f4f4f5"],
-    [style*="background-color: #f4f4f5"] {
-      background-color: var(--cb-sand) !important;
-      border: 1px solid rgba(30, 58, 43, 0.12) !important;
-      border-radius: 14px !important;
-      color: var(--cb-ink) !important;
-      box-shadow: none !important;
-    }
-
-    footer[style*="#171e19"] {
-      background-color: #1c3a2b !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
-      padding-bottom: 5rem !important;
-    }
-
-    footer [style*="color: #ffe17c"] {
-      color: var(--cb-amber) !important;
-    }
-
-    footer [style*="color: #b7c6c2"] {
-      color: #c3d6ca !important;
+      .profile-pill {
+        max-width: 132px;
+        padding: 0.24rem 0.55rem 0.24rem 0.28rem;
+      }
+      #faculty-name {
+        max-width: 78px !important;
+      }
+      .portal-switcher .hide-mobile,
+      .portal-switcher .hide-xs {
+        display: none !important;
+      }
+      .faculty-hero {
+        padding: 1.75rem 1rem;
+      }
+      .content-container {
+        padding: 1.5rem 1rem 3.5rem;
+        gap: 2rem;
+      }
+      .stats-quad-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .faculty-footer {
+        padding: 2.5rem 1rem 4.75rem;
+      }
     }
   </style>
 </head>
 <body>
 
   <!-- =========================================================================
-       1. FIXED HEADER (Fixed at top-0, h-20, background #ffe17c, border-b-2)
+       1. FIXED FROSTED HEADER + MOBILE DRAWER
        ========================================================================= -->
   <header class="faculty-header" id="faculty-header">
-    <!-- Left: Logo with 10x10 black square icon containing #ffe17c bolt -->
-    <div style="display: flex; align-items: center; gap: 0.85rem;">
-      <a href="faculty.html" style="text-decoration: none; display: flex; align-items: center; gap: 0.85rem;">
+    <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
+      <a href="faculty.html" style="text-decoration: none; display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
         <div class="faculty-logo-box">
-          <!-- Lightning Bolt SVG in #ffe17c -->
-          <svg viewBox="0 0 24 24">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
           </svg>
         </div>
-        <div style="display: flex; flex-direction: column;">
-          <span style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; color: #000000; line-height: 1.1;">
-            BVIMR / COLLEGE BUDDY - FACULTY
-          </span>
-          <span id="faculty-header-subtitle" style="font-family: 'Satoshi', sans-serif; font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #171e19;">
-            Faculty Control Suite
-          </span>
+        <div style="display: flex; flex-direction: column; min-width: 0;">
+          <span class="faculty-brand-title">BVIMR / College Buddy</span>
+          <span id="faculty-header-subtitle" class="faculty-brand-sub">Faculty Control Suite</span>
         </div>
       </a>
     </div>
 
-    <!-- Center: Navigation links in bold Satoshi -->
-    <nav>
+    <!-- Center: Navigation links -->
+    <nav aria-label="Faculty Navigation">
       <ul class="faculty-nav-links">
         <li><a href="#section-classes" class="active">Classes</a></li>
         <li><a href="#section-attendance">Attendance</a></li>
@@ -595,29 +465,51 @@
       </ul>
     </nav>
 
-    <!-- Right: Home Link, Faculty Profile Pill Badge & Sign Out -->
+    <!-- Right: Home Link, Faculty Profile Pill Badge, Sign Out & Mobile Toggle -->
     <div class="portal-switcher">
       <a href="index.html" class="nb-btn nb-btn-outline nb-btn-sm hide-mobile" title="Back to Landing Home">
         <span>Landing</span>
-        <span style="font-size: 0.85rem;">🏠</span>
       </a>
 
       <!-- Faculty Profile Pill Badge -->
       <div class="profile-pill" title="Verified Faculty Session">
         <span class="profile-avatar-badge" id="faculty-avatar-initials">--</span>
-        <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.1;">
-          <span id="faculty-name" style="font-size: 0.82rem; font-weight: 800;">Loading...</span>
-          <span id="faculty-erp" style="font-size: 0.68rem; color: #52525b; font-weight: 700;">ERP: --</span>
+        <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.1; min-width: 0;">
+          <span id="faculty-name" style="font-size: 0.78rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 110px;">Loading...</span>
+          <span id="faculty-erp" style="font-size: 0.66rem; color: var(--cb-muted); font-weight: 700;">ERP: --</span>
         </div>
       </div>
 
       <!-- Strict Auth Sign Out -->
-      <button type="button" id="faculty-signout-btn" data-auth-signout class="nb-btn nb-btn-dark nb-btn-sm" title="Sign Out of Faculty Suite">
+      <button type="button" id="faculty-signout-btn" data-auth-signout class="nb-btn nb-btn-dark nb-btn-sm hide-xs" title="Sign Out of Faculty Suite">
         <span>Sign Out</span>
-        <span style="font-size: 0.85rem;">🚪</span>
+      </button>
+
+      <button type="button" class="cb-hamburger-btn" data-cb-drawer-toggle="faculty-mobile-drawer" aria-label="Open Faculty Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
       </button>
     </div>
   </header>
+
+  <!-- Faculty Mobile Navigation Drawer -->
+  <div id="faculty-mobile-drawer" class="cb-mobile-drawer" style="--drawer-top: var(--header-height);" aria-hidden="true">
+    <div class="cb-mobile-drawer-links">
+      <a href="#section-classes" class="cb-mobile-drawer-link active">Assigned Classes</a>
+      <a href="#section-attendance" class="cb-mobile-drawer-link">Attendance Logger</a>
+      <a href="#section-marks" class="cb-mobile-drawer-link">Internal Marks Entry</a>
+      <a href="#section-assignments" class="cb-mobile-drawer-link">Assignments &amp; Submissions</a>
+      <a href="#section-notes" class="cb-mobile-drawer-link">Upload Lecture Notes</a>
+    </div>
+    <div class="cb-mobile-drawer-actions">
+      <button type="button" id="btn-faculty-mobile-refresh" class="nb-btn nb-btn-sm nb-btn-sage">Sync Live Data</button>
+      <a href="index.html" class="nb-btn nb-btn-sm nb-btn-outline">Campus Home</a>
+      <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger">Sign Out</button>
+    </div>
+  </div>
 
   <!-- =========================================================================
        MAIN CONTENT CONTAINER
@@ -625,32 +517,31 @@
   <main class="faculty-main">
 
     <!-- =======================================================================
-         2. HERO BANNER (32px radial dot pattern on #ffe17c, Cabinet Grotesk heading)
+         2. HERO BANNER
          ======================================================================= -->
     <section class="faculty-hero nb-dot-pattern">
       <div class="faculty-hero-grid">
-        <!-- Hero Left Column -->
         <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-            <span class="nb-pill nb-pill-dark">BVIMR ERP v3.4</span>
-            <span class="nb-pill nb-pill-sage">SUPABASE RLS VERIFIED</span>
-            <span class="nb-pill nb-pill-white">FACULTY DESK</span>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.9rem;">
+            <span class="nb-pill nb-pill-dark">BVIMR Academic Suite</span>
+            <span class="nb-pill nb-pill-sage"><span class="cb-live-dot"></span> Supabase RLS Verified</span>
+            <span class="nb-pill nb-pill-white">Faculty Desk</span>
           </div>
 
-          <h1 class="nb-h1" style="font-size: clamp(2.4rem, 4.5vw, 3.8rem); line-height: 1.05; margin-bottom: 1rem;">
-            FACULTY MANAGEMENT SUITE
+          <h1 class="nb-h1" style="line-height: 1.08; margin-bottom: 1rem;">
+            Faculty Management Suite
           </h1>
 
-          <p style="font-size: 1.15rem; font-weight: 500; color: #171e19; max-width: 620px; margin-bottom: 1.5rem;">
-            Welcome back, <strong id="hero-faculty-name">Faculty Member</strong>. Record lecture attendance, manage internal and term assessment marks, publish coursework, and grade student submissions directly in Supabase.
+          <p style="font-size: 1.08rem; font-weight: 500; color: var(--cb-muted); max-width: 650px; margin-bottom: 1.5rem;">
+            Welcome back, <strong id="hero-faculty-name" style="color: var(--cb-forest);">Faculty Member</strong>. Record lecture attendance, manage assessment marks, publish coursework PDFs, upload lecture notes, and review student submissions cleanly in Supabase.
           </p>
 
           <!-- Faculty Info & Assigned Subjects Bento Box -->
-          <div class="nb-card" style="background-color: #ffffff; padding: 1.25rem; margin-bottom: 1.75rem; border: 2px solid #000; box-shadow: 6px 6px 0px #000;">
+          <div class="nb-card" style="padding: 1.25rem; margin-bottom: 1.65rem;">
             <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;">
               <div>
-                <span class="nb-stat-label">FACULTY ACCOUNT &amp; ASSIGNMENTS</span>
-                <div id="hero-faculty-meta" style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.05rem;">
+                <span class="nb-stat-label">Faculty Account &amp; Assignments</span>
+                <div id="hero-faculty-meta" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.05rem; color: var(--cb-forest);">
                   Loading authenticated faculty profile...
                 </div>
               </div>
@@ -661,19 +552,22 @@
           </div>
 
           <!-- Quick Action CTA Group -->
-          <div style="display: flex; flex-wrap: wrap; gap: 0.85rem;">
-            <a href="#section-attendance" class="nb-btn nb-btn-dark">
-              <span>⚡ Log Attendance</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+            <a href="#section-attendance" class="nb-btn nb-btn-primary">
+              <span>Log Attendance</span>
             </a>
-            <a href="#section-marks" class="nb-btn nb-btn-primary">
-              <span>📝 Enter Marks</span>
+            <a href="#section-marks" class="nb-btn nb-btn-secondary">
+              <span>Enter Marks</span>
             </a>
             <a href="#section-assignments" class="nb-btn nb-btn-sage">
-              <span>➕ Upload Assignment</span>
+              <span>Upload Assignment</span>
             </a>
             <a href="#section-notes" class="nb-btn nb-btn-wood">
-              <span>📄 Upload Notes</span>
+              <span>Upload Notes PDF</span>
             </a>
+            <button type="button" id="btn-faculty-refresh" class="nb-btn nb-btn-outline">
+              <span>Sync Live Data</span>
+            </button>
           </div>
         </div>
       </div>
@@ -685,32 +579,32 @@
     <div class="content-container">
 
       <!-- =====================================================================
-           3. KEY STATS GRID (4 Neo-Brutalist stat cards, 2px border, hard shadows)
+           3. KEY STATS GRID
            ===================================================================== -->
-      <section>
+      <section class="cb-reveal">
         <div class="section-header-block">
           <div class="section-title-wrapper">
             <span class="section-tag">
-              <span style="display:inline-block; width:8px; height:8px; background:#000;"></span>
-              SEMESTER ACADEMIC OVERVIEW
+              <span class="cb-dot-leaf"></span>
+              Semester Academic Overview
             </span>
             <h2 class="nb-h2" style="margin: 0;">Faculty Metrics Dashboard</h2>
           </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <span class="nb-badge nb-badge-sage">REAL-TIME SYNC</span>
-            <span class="nb-badge nb-badge-primary">UPDATED TODAY</span>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <span class="nb-badge nb-badge-sage">Real-Time Sync</span>
+            <span class="nb-badge nb-badge-primary">Updated Today</span>
           </div>
         </div>
 
         <div class="stats-quad-grid">
           <!-- Stat 1: Total Students -->
-          <div class="nb-card nb-card-hover" style="background-color: #ffffff;">
+          <div class="nb-card nb-card-hover">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-              <span class="nb-stat-label">TOTAL STUDENTS</span>
+              <span class="nb-stat-label">Total Students</span>
               <span class="nb-badge nb-badge-sage" id="stat-sections-badge" style="font-size: 0.7rem;">--</span>
             </div>
             <div class="nb-stat-value" id="stat-total-students">0</div>
-            <p id="stat-total-students-sub" style="font-size: 0.85rem; color: #52525b; margin-top: 0.5rem; margin-bottom: 0;">
+            <p id="stat-total-students-sub" style="font-size: 0.85rem; color: var(--cb-muted); margin-top: 0.5rem; margin-bottom: 0;">
               Loading enrolled roster across assigned classes...
             </p>
           </div>
@@ -718,23 +612,23 @@
           <!-- Stat 2: Sessions Logged -->
           <div class="nb-card nb-card-hover nb-card-primary">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-              <span class="nb-stat-label" style="color: #000000;">LECTURE DAYS LOGGED</span>
-              <span class="nb-badge nb-badge-white" style="font-size: 0.7rem;">ATTENDANCE</span>
+              <span class="nb-stat-label">Lecture Days Logged</span>
+              <span class="nb-badge nb-badge-white" style="font-size: 0.7rem;">Attendance</span>
             </div>
             <div class="nb-stat-value" id="stat-classes-conducted">0</div>
-            <p id="stat-classes-conducted-sub" style="font-size: 0.85rem; color: #171e19; margin-top: 0.5rem; margin-bottom: 0; font-weight: 600;">
+            <p id="stat-classes-conducted-sub" style="font-size: 0.85rem; color: var(--cb-wood); margin-top: 0.5rem; margin-bottom: 0; font-weight: 600;">
               Distinct subject lecture dates recorded in Supabase.
             </p>
           </div>
 
           <!-- Stat 3: Marks Records -->
-          <div class="nb-card nb-card-hover" style="background-color: #ffffff;">
+          <div class="nb-card nb-card-hover">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-              <span class="nb-stat-label">EVALUATED RECORDS</span>
-              <span class="nb-badge nb-badge-warning" style="font-size: 0.7rem;">MARKS DB</span>
+              <span class="nb-stat-label">Evaluated Records</span>
+              <span class="nb-badge nb-badge-warning" style="font-size: 0.7rem;">Marks DB</span>
             </div>
-            <div class="nb-stat-value" id="stat-pending-marks" style="color: #000000;">0</div>
-            <p id="stat-pending-marks-sub" style="font-size: 0.85rem; color: #52525b; margin-top: 0.5rem; margin-bottom: 0;">
+            <div class="nb-stat-value" id="stat-pending-marks">0</div>
+            <p id="stat-pending-marks-sub" style="font-size: 0.85rem; color: var(--cb-muted); margin-top: 0.5rem; margin-bottom: 0;">
               Total assessment entries saved across assigned subjects.
             </p>
           </div>
@@ -742,11 +636,11 @@
           <!-- Stat 4: Avg Class Attendance -->
           <div class="nb-card nb-card-hover nb-card-sage">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-              <span class="nb-stat-label" style="color: #000000;">AVG CLASS ATTENDANCE</span>
-              <span class="nb-badge nb-badge-primary" style="font-size: 0.7rem;">OVERALL</span>
+              <span class="nb-stat-label">Avg Class Attendance</span>
+              <span class="nb-badge nb-badge-primary" style="font-size: 0.7rem;">Overall</span>
             </div>
             <div class="nb-stat-value" id="stat-avg-attendance">0%</div>
-            <p id="stat-avg-attendance-sub" style="font-size: 0.85rem; color: #171e19; margin-top: 0.5rem; margin-bottom: 0; font-weight: 600;">
+            <p id="stat-avg-attendance-sub" style="font-size: 0.85rem; color: var(--cb-forest); margin-top: 0.5rem; margin-bottom: 0; font-weight: 600;">
               Computed from verified attendance_records rows.
             </p>
           </div>
@@ -756,20 +650,20 @@
       <!-- =====================================================================
            4. ASSIGNED CLASSES OVERVIEW (#section-classes)
            ===================================================================== -->
-      <section id="section-classes">
+      <section id="section-classes" class="cb-reveal">
         <div class="section-header-block">
           <div class="section-title-wrapper">
             <span class="section-tag">
-              <span style="display:inline-block; width:8px; height:8px; background:#000;"></span>
-              SEMESTER COURSE ROSTER
+              <span class="cb-dot-leaf"></span>
+              Semester Course Roster
             </span>
             <h2 class="nb-h2" style="margin: 0;">Assigned Academic Classes</h2>
           </div>
-          <span class="nb-pill nb-pill-white" id="classes-count-pill">LOADING...</span>
+          <span class="nb-pill nb-pill-white" id="classes-count-pill">Loading...</span>
         </div>
 
-        <div id="assigned-classes-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.5rem;">
-          <div class="nb-card" style="background: #ffffff; border: 2px solid #000; box-shadow: 6px 6px 0px #000; padding: 1.5rem;">
+        <div id="assigned-classes-grid" class="assigned-classes-grid">
+          <div class="nb-card" style="padding: 1.5rem;">
             Loading assigned classes and student rosters from Supabase...
           </div>
         </div>
@@ -778,31 +672,31 @@
       <!-- =====================================================================
            5. CLASS ATTENDANCE LOGGER SECTION (#section-attendance)
            ===================================================================== -->
-      <section id="section-attendance">
+      <section id="section-attendance" class="cb-reveal">
         <div class="section-header-block">
           <div class="section-title-wrapper">
             <span class="section-tag">
-              <span style="display:inline-block; width:8px; height:8px; background:#000;"></span>
-              DAILY ATTENDANCE SYSTEM
+              <span class="cb-dot-leaf"></span>
+              Daily Attendance System
             </span>
             <h2 class="nb-h2" style="margin: 0;">Class Attendance Logger</h2>
           </div>
-          <div style="display: flex; gap: 0.5rem;">
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <button class="nb-btn nb-btn-sage nb-btn-sm" id="btn-mark-all-present">
-              ✔ Mark All Present
+              Mark All Present
             </button>
             <button class="nb-btn nb-btn-dark nb-btn-sm" id="btn-mark-all-absent">
-              ✖ Mark All Absent
+              Mark All Absent
             </button>
             <button class="nb-btn nb-btn-outline nb-btn-sm" id="btn-reset-attendance">
-              ↺ Reset
+              Reset
             </button>
           </div>
         </div>
 
         <!-- Attendance Controls Card -->
-        <div class="nb-card" style="background: #ffffff; margin-bottom: 1.5rem; border: 2px solid #000; box-shadow: 6px 6px 0px #000;">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; align-items: flex-end;">
+        <div class="nb-card" style="margin-bottom: 1.5rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1.15rem; align-items: flex-end;">
             <!-- Subject Selector -->
             <div>
               <label for="attendance-subject-select" class="nb-label">Select Subject &amp; Section</label>
@@ -817,10 +711,16 @@
               <input type="date" id="attendance-date-input" class="nb-input">
             </div>
 
+            <!-- Student Search -->
+            <div>
+              <label for="attendance-search-input" class="nb-label">Find Student</label>
+              <input type="text" id="attendance-search-input" class="nb-input" placeholder="Search name, roll no, or ERP...">
+            </div>
+
             <!-- Real-time Stats Pill Summary -->
-            <div style="background-color: #ffe17c; border: 2px solid #000; border-radius: 8px; padding: 0.65rem 1rem; box-shadow: 3px 3px 0px #000;">
-              <div style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">SESSION TALLY</div>
-              <div id="attendance-summary-text" style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.05rem;">
+            <div style="background-color: var(--cb-amber-soft); border: 1px solid rgba(107, 68, 35, 0.20); border-radius: 14px; padding: 0.7rem 1rem;">
+              <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cb-wood);">Session Tally</div>
+              <div id="attendance-summary-text" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1rem; color: var(--cb-forest);">
                 Present: 0 • Absent: 0 • Late: 0
               </div>
             </div>
@@ -828,14 +728,14 @@
         </div>
 
         <!-- Student Roster Table Container -->
-        <div class="nb-table-container" style="box-shadow: 8px 8px 0px #000;">
+        <div class="nb-table-container">
           <table class="nb-table nb-table-striped" id="attendance-table">
             <thead>
               <tr>
-                <th style="width: 140px;">ROLL NO</th>
-                <th>STUDENT NAME</th>
-                <th style="width: 190px;">TERM ATTENDANCE</th>
-                <th style="width: 270px;">MARK STATUS</th>
+                <th style="min-width: 110px;">Roll No</th>
+                <th style="min-width: 170px;">Student Name</th>
+                <th style="min-width: 150px;">Term Attendance</th>
+                <th style="min-width: 230px;">Mark Status</th>
               </tr>
             </thead>
             <tbody id="attendance-table-body">
@@ -848,19 +748,19 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             <span class="nb-pill nb-pill-white">
-              Status legend:
-              <strong style="color: #28c840; margin-left: 4px;">Present [Sage]</strong> •
-              <strong style="color: #ff5f57; margin-left: 4px;">Absent [Charcoal]</strong> •
-              <strong style="color: #febc2e; margin-left: 4px;">Late [Yellow]</strong>
+              Status:
+              <strong style="color: var(--cb-leaf); margin-left: 4px;">Present</strong> •
+              <strong style="color: var(--nb-danger); margin-left: 4px;">Absent</strong> •
+              <strong style="color: var(--cb-wood); margin-left: 4px;">Late</strong>
             </span>
           </div>
 
-          <div style="display: flex; gap: 0.75rem;">
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
             <button class="nb-btn nb-btn-outline" id="btn-export-attendance">
-              📥 Export CSV
+              Export CSV
             </button>
-            <button class="nb-btn nb-btn-primary" id="btn-save-attendance" style="box-shadow: 6px 6px 0px #000;">
-              💾 Save Attendance Record
+            <button class="nb-btn nb-btn-primary" id="btn-save-attendance">
+              Save Attendance Record
             </button>
           </div>
         </div>
@@ -869,35 +769,35 @@
       <!-- =====================================================================
            6. INTERNAL MARKS ENTRY SYSTEM (#section-marks)
            ===================================================================== -->
-      <section id="section-marks">
+      <section id="section-marks" class="cb-reveal">
         <div class="section-header-block">
           <div class="section-title-wrapper">
             <span class="section-tag">
-              <span style="display:inline-block; width:8px; height:8px; background:#000;"></span>
-              ASSESSMENT & SPREADSHEET
+              <span class="cb-dot-leaf"></span>
+              Assessment &amp; Spreadsheet
             </span>
             <h2 class="nb-h2" style="margin: 0;">Internal Marks Entry System</h2>
           </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <span class="nb-badge nb-badge-primary">MAX: 100 MARKS</span>
-            <span class="nb-badge nb-badge-sage">AUTO GRADE AWARD</span>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <span class="nb-badge nb-badge-primary">Max: 100 Marks</span>
+            <span class="nb-badge nb-badge-sage">Auto Grade Award</span>
           </div>
         </div>
 
         <!-- Marks Controls Toolbar -->
-        <div class="nb-card" style="background: #ffffff; margin-bottom: 1.5rem; border: 2px solid #000; box-shadow: 6px 6px 0px #000;">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem;">
-            <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+        <div class="nb-card" style="margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.15rem;">
+            <div class="marks-toolbar-controls">
               <div>
                 <label for="marks-subject-select" class="nb-label">Select Subject</label>
-                <select id="marks-subject-select" class="nb-select" style="min-width: 240px;">
+                <select id="marks-subject-select" class="nb-select">
                   <option value="">Loading assigned subjects...</option>
                 </select>
               </div>
 
               <div>
                 <label for="marks-exam-type-select" class="nb-label">Exam / Assessment Type</label>
-                <select id="marks-exam-type-select" class="nb-select" style="min-width: 170px;">
+                <select id="marks-exam-type-select" class="nb-select">
                   <option value="Mid Term">Mid Term</option>
                   <option value="Internal 1">Internal 1</option>
                   <option value="Internal 2">Internal 2</option>
@@ -909,44 +809,49 @@
 
               <div>
                 <label for="marks-max-input" class="nb-label">Max Marks</label>
-                <input type="number" id="marks-max-input" class="nb-input" value="25" min="1" max="100" step="1" style="width: 100px;">
+                <input type="number" id="marks-max-input" class="nb-input" value="25" min="1" max="100" step="1">
+              </div>
+
+              <div>
+                <label for="marks-search-input" class="nb-label">Find Student</label>
+                <input type="text" id="marks-search-input" class="nb-input" placeholder="Name or roll no...">
               </div>
             </div>
 
             <!-- Summary KPI Chips -->
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-              <div style="background: #f4f4f5; border: 2px solid #000; border-radius: 8px; padding: 0.4rem 0.85rem; box-shadow: 2px 2px 0px #000; text-align: center;">
-                <div style="font-size: 0.7rem; font-weight: 800;">CLASS AVG</div>
-                <div id="marks-class-avg" style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.15rem;">0 / 25</div>
+            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+              <div class="faculty-kpi-chip">
+                <div style="font-size: 0.7rem; font-weight: 700; color: var(--cb-muted);">CLASS AVG</div>
+                <div id="marks-class-avg" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.1rem; color: var(--cb-forest);">0 / 25</div>
               </div>
-              <div style="background: #b7c6c2; border: 2px solid #000; border-radius: 8px; padding: 0.4rem 0.85rem; box-shadow: 2px 2px 0px #000; text-align: center;">
-                <div style="font-size: 0.7rem; font-weight: 800;">HIGHEST</div>
-                <div id="marks-highest-score" style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.15rem;">0 / 25</div>
+              <div class="faculty-kpi-chip chip-sage">
+                <div style="font-size: 0.7rem; font-weight: 700; color: var(--cb-leaf);">HIGHEST</div>
+                <div id="marks-highest-score" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.1rem; color: var(--cb-forest);">0 / 25</div>
               </div>
-              <div style="background: #ffe17c; border: 2px solid #000; border-radius: 8px; padding: 0.4rem 0.85rem; box-shadow: 2px 2px 0px #000; text-align: center;">
-                <div style="font-size: 0.7rem; font-weight: 800;">PASS RATE</div>
-                <div id="marks-pass-rate" style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.15rem;">0%</div>
+              <div class="faculty-kpi-chip chip-amber">
+                <div style="font-size: 0.7rem; font-weight: 700; color: var(--cb-wood);">PASS RATE</div>
+                <div id="marks-pass-rate" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.1rem; color: var(--cb-wood);">0%</div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Marks Spreadsheet Table Container -->
-        <div class="nb-table-container" style="box-shadow: 8px 8px 0px #000;">
+        <div class="nb-table-container">
           <table class="nb-table nb-table-striped" id="marks-table">
             <thead>
               <tr>
-                <th style="width: 130px;">ROLL NO</th>
-                <th>STUDENT NAME</th>
-                <th style="width: 130px; text-align: center;">MARKS OBTAINED</th>
-                <th style="width: 100px; text-align: center;">MAX MARKS</th>
-                <th style="width: 110px; text-align: center;">PERCENT %</th>
-                <th>REMARKS</th>
-                <th style="width: 140px; text-align: center;">GRADE AWARD</th>
+                <th style="min-width: 110px;">Roll No</th>
+                <th style="min-width: 165px;">Student Name</th>
+                <th style="min-width: 115px; text-align: center;">Marks Obtained</th>
+                <th style="min-width: 95px; text-align: center;">Max Marks</th>
+                <th style="min-width: 100px; text-align: center;">Percent %</th>
+                <th style="min-width: 165px;">Remarks</th>
+                <th style="min-width: 125px; text-align: center;">Grade Award</th>
               </tr>
             </thead>
             <tbody id="marks-table-body">
-              <!-- Dynamically populated via faculty.js with editable input cells and auto grade calculation -->
+              <!-- Dynamically populated via faculty.js -->
             </tbody>
           </table>
         </div>
@@ -962,12 +867,12 @@
             <span class="nb-badge nb-badge-dark">F &lt; 50%</span>
           </div>
 
-          <div style="display: flex; gap: 0.75rem;">
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
             <button class="nb-btn nb-btn-outline" id="btn-export-marks">
-              📥 Export CSV
+              Export CSV
             </button>
-            <button class="nb-btn nb-btn-primary" id="btn-save-marks" style="box-shadow: 6px 6px 0px #000;">
-              💾 Save All Marks
+            <button class="nb-btn nb-btn-primary" id="btn-save-marks">
+              Save All Marks
             </button>
           </div>
         </div>
@@ -976,24 +881,24 @@
       <!-- =====================================================================
            7. ASSIGNMENT CREATOR & SUBMISSION REVIEWER (#section-assignments)
            ===================================================================== -->
-      <section id="section-assignments">
+      <section id="section-assignments" class="cb-reveal">
         <div class="section-header-block">
           <div class="section-title-wrapper">
             <span class="section-tag">
-              <span style="display:inline-block; width:8px; height:8px; background:#000;"></span>
-              COURSEWORK MANAGEMENT
+              <span class="cb-dot-leaf"></span>
+              Coursework Management
             </span>
-            <h2 class="nb-h2" style="margin: 0;">Assignments & Submissions</h2>
+            <h2 class="nb-h2" style="margin: 0;">Assignments &amp; Submissions</h2>
           </div>
-          <span class="nb-pill nb-pill-sage">EVALUATION DESK</span>
+          <span class="nb-pill nb-pill-sage">Evaluation Desk</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 2rem;">
+        <div class="faculty-two-col-grid">
           <!-- Left Column: Assignment Creator & File Upload Form -->
-          <div class="nb-card" style="background: #ffffff; border: 2px solid #000; box-shadow: 8px 8px 0px #000;">
+          <div class="nb-card">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
               <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Create &amp; Upload Assignment</h3>
-              <span class="nb-badge nb-badge-primary">COURSEWORK</span>
+              <span class="nb-badge nb-badge-primary">Coursework</span>
             </div>
 
             <form id="create-assignment-form" onsubmit="event.preventDefault(); handleCreateAssignment();">
@@ -1012,7 +917,7 @@
               </div>
 
               <!-- Due Date & Max Marks Grid -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="cb-form-2col">
                 <div class="nb-form-group">
                   <label for="assign-due" class="nb-label">Submission Due Date</label>
                   <input type="date" id="assign-due" class="nb-input" required>
@@ -1023,7 +928,7 @@
                 </div>
               </div>
 
-              <!-- Upload Assignment File (Question Paper PDF/DOC/Image) -->
+              <!-- Upload Assignment File -->
               <div class="nb-form-group">
                 <label for="assign-file-input" class="nb-label">Upload Assignment / Question Sheet (PDF, DOC, DOCX, Image — Max 25 MB)</label>
                 <input type="file" id="assign-file-input" class="nb-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
@@ -1052,23 +957,22 @@
 
               <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1.15rem; display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap;">
                 <button type="submit" id="btn-publish-assignment" class="nb-btn nb-btn-primary">
-                  🚀 Upload &amp; Publish Assignment
+                  Upload &amp; Publish Assignment
                 </button>
               </div>
             </form>
           </div>
 
           <!-- Right Column: Student Submission Reviewer List -->
-          <div class="nb-card" style="background: #ffffff; border: 2px solid #000; box-shadow: 8px 8px 0px #000; display: flex; flex-direction: column;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+          <div class="nb-card" style="display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
               <div>
                 <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Student Submissions</h3>
-                <span style="font-size: 0.8rem; color: var(--cb-muted); font-weight: 700;">Click to evaluate, grade, and leave feedback</span>
+                <span style="font-size: 0.8rem; color: var(--cb-muted); font-weight: 600;">Click to evaluate, grade, and leave feedback</span>
               </div>
               <span class="nb-badge nb-badge-sage" id="pending-reviews-count">0 Pending</span>
             </div>
 
-            <!-- Submissions items list container -->
             <div id="submissions-list-container" style="display: flex; flex-direction: column; gap: 0.85rem; max-height: 480px; overflow-y: auto; padding-right: 0.25rem;">
               <!-- Dynamically populated via faculty.js -->
             </div>
@@ -1076,10 +980,13 @@
         </div>
 
         <!-- Published Assignments List -->
-        <div class="nb-card" style="background: #ffffff; border: 2px solid #000; box-shadow: 8px 8px 0px #000; margin-top: 2rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+        <div class="nb-card" style="margin-top: 1.65rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.15rem; flex-wrap: wrap; gap: 0.75rem;">
             <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Published Coursework List</h3>
-            <span class="nb-badge nb-badge-primary" id="published-assignments-count">0 Active</span>
+            <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="assignments-search-input" class="nb-input" style="width: 220px; max-width: 100%; padding: 0.45rem 0.85rem; font-size: 0.84rem;" placeholder="Filter assignments...">
+              <span class="nb-badge nb-badge-primary" id="published-assignments-count">0 Active</span>
+            </div>
           </div>
           <div id="published-assignments-container" style="display: flex; flex-direction: column; gap: 0.85rem;">
             <!-- Dynamically populated via faculty.js -->
@@ -1090,24 +997,24 @@
       <!-- =====================================================================
            8. LECTURE NOTES & STUDY MATERIAL UPLOAD (#section-notes)
            ===================================================================== -->
-      <section id="section-notes">
+      <section id="section-notes" class="cb-reveal">
         <div class="section-header-block">
           <div class="section-title-wrapper">
             <span class="section-tag">
-              <span style="display:inline-block; width:8px; height:8px; background:#000;"></span>
-              STUDY MATERIALS &amp; LECTURE NOTES
+              <span class="cb-dot-leaf"></span>
+              Study Materials &amp; Lecture Notes
             </span>
             <h2 class="nb-h2" style="margin: 0;">Upload Lecture Notes &amp; PDFs</h2>
           </div>
-          <span class="nb-pill nb-pill-primary">NOTES REPOSITORY</span>
+          <span class="nb-pill nb-pill-primary">Notes Repository</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 2rem;">
+        <div class="faculty-two-col-grid">
           <!-- Left Column: Upload Notes Form -->
           <div class="nb-card">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
               <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Publish Study Notes</h3>
-              <span class="nb-badge nb-badge-sage">MAX 25 MB</span>
+              <span class="nb-badge nb-badge-sage">Max 25 MB</span>
             </div>
 
             <form id="upload-notes-form" onsubmit="event.preventDefault(); handleUploadNotes();">
@@ -1151,7 +1058,7 @@
 
               <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1.15rem; display: flex; justify-content: flex-end;">
                 <button type="submit" id="btn-upload-notes" class="nb-btn nb-btn-wood">
-                  📤 Upload Notes to Students
+                  Upload Notes to Students
                 </button>
               </div>
             </form>
@@ -1159,12 +1066,16 @@
 
           <!-- Right Column: Uploaded Notes Library -->
           <div class="nb-card" style="display: flex; flex-direction: column;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 58, 43, 0.12); padding-bottom: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.65rem;">
               <div>
                 <h3 class="nb-h3" style="margin: 0; font-size: 1.35rem;">Uploaded Lecture Notes</h3>
-                <span style="font-size: 0.8rem; color: var(--cb-muted); font-weight: 700;">Synced with <code>public.notes</code> for enrolled students</span>
+                <span style="font-size: 0.8rem; color: var(--cb-muted); font-weight: 600;">Synced with <code>public.notes</code> for enrolled students</span>
               </div>
               <span class="nb-badge nb-badge-primary" id="published-notes-count">0 Notes</span>
+            </div>
+
+            <div style="margin-bottom: 0.9rem;">
+              <input type="text" id="notes-search-input" class="nb-input" style="padding: 0.5rem 0.85rem; font-size: 0.85rem;" placeholder="Search uploaded lecture notes...">
             </div>
 
             <div id="published-notes-container" style="display: flex; flex-direction: column; gap: 0.85rem; max-height: 540px; overflow-y: auto; padding-right: 0.25rem;">
@@ -1178,68 +1089,64 @@
   </main>
 
   <!-- =========================================================================
-       FOOTER COMPONENT (Neo-Brutalist layout)
+       FOOTER COMPONENT
        ========================================================================= -->
-  <footer style="background-color: #171e19; color: #ffffff; border-top: 2px solid #000000; margin-top: 4rem; padding: 3rem 1.5rem 1.5rem 1.5rem;">
-    <div style="max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2.5rem; margin-bottom: 2.5rem;">
-      <!-- Col 1: Brand & Status -->
+  <footer class="faculty-footer">
+    <div style="max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 2.25rem; margin-bottom: 2.25rem;">
       <div>
         <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-          <div style="width: 36px; height: 36px; background: #000000; border: 2px solid #ffe17c; box-shadow: 2px 2px 0px #ffe17c; display: flex; align-items: center; justify-content: center;">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffe17c">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          <div style="width: 38px; height: 38px; background: var(--cb-amber); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#182d22">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
             </svg>
           </div>
           <div>
-            <div style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.15rem; color: #ffe17c; letter-spacing: -0.02em;">
-              BVIMR / COLLEGE BUDDY
+            <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.15rem; color: #ffffff;">
+              BVIMR / College Buddy
             </div>
-            <div style="font-family: 'Satoshi', sans-serif; font-size: 0.75rem; color: #b7c6c2; font-weight: 700;">
+            <div style="font-size: 0.75rem; color: #c3d6ca; font-weight: 600;">
               Faculty Management Suite
             </div>
           </div>
         </div>
-        <p style="font-size: 0.88rem; color: #b7c6c2; line-height: 1.6; margin-bottom: 1rem;">
-          Bharati Vidyapeeth Institute of Management & Research (BVIMR), New Delhi. Standalone faculty academic portal for daily attendance, internal assessment grading, and coursework delivery.
+        <p style="font-size: 0.88rem; color: #c3d6ca; line-height: 1.6; margin-bottom: 1rem;">
+          Bharati Vidyapeeth Institute of Management &amp; Research (BVIMR), New Delhi. Faculty academic portal for daily attendance, marks grading, and coursework delivery.
         </p>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <span class="nb-pill nb-pill-primary" style="font-size: 0.72rem;">ERP v3.4 LIVE</span>
-          <span class="nb-pill nb-pill-sage" style="font-size: 0.72rem;">RLS SECURED</span>
+          <span class="nb-pill nb-pill-primary" style="font-size: 0.72rem;">ERP Live</span>
+          <span class="nb-pill nb-pill-sage" style="font-size: 0.72rem;">RLS Secured</span>
         </div>
       </div>
 
-      <!-- Col 2: Portal Navigation -->
       <div>
-        <h4 style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.05rem; color: #ffe17c; margin-bottom: 1rem; text-transform: uppercase;">
-          PORTAL NAVIGATION
+        <h4 style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.84rem; color: var(--cb-amber); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.08em;">
+          Portal Navigation
         </h4>
-        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; font-family: 'Satoshi', sans-serif; font-weight: 700; font-size: 0.9rem;">
-          <li><a href="index.html" style="color: #ffffff; text-decoration: none;">🏠 Landing Homepage</a></li>
-          <li><a href="faculty.html" style="color: #ffe17c; text-decoration: none;">👨‍🏫 Faculty Desk (Active)</a></li>
-          <li><a href="login.html" data-auth-signout style="color: #ff5f57; text-decoration: none;">🚪 Sign Out / Switch Account</a></li>
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; font-weight: 600; font-size: 0.9rem;">
+          <li><a href="index.html" style="color: #eef4f0; text-decoration: none;">Campus Home</a></li>
+          <li><a href="faculty.html" style="color: var(--cb-amber); text-decoration: none;">Faculty Desk (Active)</a></li>
+          <li><a href="login.html" data-auth-signout style="color: #f4a49c; text-decoration: none;">Sign Out / Switch Account</a></li>
         </ul>
       </div>
 
-      <!-- Col 3: Faculty Suite Modules -->
       <div>
-        <h4 style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.05rem; color: #ffe17c; margin-bottom: 1rem; text-transform: uppercase;">
-          FACULTY TOOLS
+        <h4 style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.84rem; color: var(--cb-amber); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.08em;">
+          Faculty Tools
         </h4>
-        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; font-family: 'Satoshi', sans-serif; font-weight: 600; font-size: 0.9rem;">
-          <li><a href="#section-classes" style="color: #ffffff; text-decoration: none;">• Assigned Classes Overview</a></li>
-          <li><a href="#section-attendance" style="color: #ffffff; text-decoration: none;">• Class Attendance Logger</a></li>
-          <li><a href="#section-marks" style="color: #ffffff; text-decoration: none;">• Internal &amp; Exam Marks Entry</a></li>
-          <li><a href="#section-assignments" style="color: #ffffff; text-decoration: none;">• Assignment Creator &amp; Reviewer</a></li>
-          <li><a href="#section-notes" style="color: #ffffff; text-decoration: none;">• Lecture Notes &amp; PDF Upload</a></li>
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; font-weight: 500; font-size: 0.9rem;">
+          <li><a href="#section-classes" style="color: #c3d6ca; text-decoration: none;">Assigned Classes Overview</a></li>
+          <li><a href="#section-attendance" style="color: #c3d6ca; text-decoration: none;">Class Attendance Logger</a></li>
+          <li><a href="#section-marks" style="color: #c3d6ca; text-decoration: none;">Internal &amp; Exam Marks Entry</a></li>
+          <li><a href="#section-assignments" style="color: #c3d6ca; text-decoration: none;">Assignment Creator &amp; Reviewer</a></li>
+          <li><a href="#section-notes" style="color: #c3d6ca; text-decoration: none;">Lecture Notes &amp; PDF Upload</a></li>
         </ul>
       </div>
 
-      <!-- Col 4: Academic Information -->
       <div>
-        <h4 style="font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 1.05rem; color: #ffe17c; margin-bottom: 1rem; text-transform: uppercase;">
-          FACULTY DESK
+        <h4 style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.84rem; color: var(--cb-amber); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.08em;">
+          Faculty Desk
         </h4>
-        <div style="font-size: 0.88rem; color: #b7c6c2; line-height: 1.6;">
+        <div style="font-size: 0.88rem; color: #c3d6ca; line-height: 1.6;">
           <div style="margin-bottom: 0.5rem;"><strong style="color: #ffffff;">Faculty:</strong> <span id="footer-faculty-name">Authenticated Session</span></div>
           <div style="margin-bottom: 0.5rem;"><strong style="color: #ffffff;">ERP ID:</strong> <span id="footer-faculty-erp">--</span></div>
           <div style="margin-bottom: 0.5rem;"><strong style="color: #ffffff;">Campus:</strong> A-4, Paschim Vihar, New Delhi</div>
@@ -1248,7 +1155,7 @@
     </div>
 
     <!-- Bottom Copyright Bar -->
-    <div style="max-width: 1360px; margin: 0 auto; border-top: 1.5px solid #272727; padding-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.82rem; color: #71717a;">
+    <div style="max-width: 1360px; margin: 0 auto; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.82rem; color: #9ab3a3;">
       <div>
         &copy; 2026 BVIMR New Delhi. All Rights Reserved. Bird on a Branch Edition.
       </div>
@@ -1256,8 +1163,6 @@
         <button type="button" onclick="window.flyBackToCanopy && window.flyBackToCanopy()" class="nb-btn nb-btn-sm nb-btn-amber">
           &uarr; Fly Back to Canopy
         </button>
-        <span class="nb-pill nb-pill-white" style="font-size: 0.72rem;">Fraunces &amp; Plus Jakarta Sans</span>
-        <span class="nb-pill nb-pill-primary" style="font-size: 0.72rem;">Botanical Organic Theme</span>
       </div>
     </div>
   </footer>
@@ -1267,20 +1172,18 @@
        ========================================================================= -->
   <div class="nb-modal-backdrop" id="score-feedback-modal" style="display: none;">
     <div class="nb-modal" style="max-width: 580px;">
-      <!-- Modal Header -->
       <div class="nb-modal-header">
         <h4 class="nb-modal-title" id="modal-eval-title">Score &amp; Submission Review</h4>
-        <button class="nb-modal-close" onclick="closeFeedbackModal()">&times;</button>
+        <button type="button" class="nb-modal-close" onclick="closeFeedbackModal()">&times;</button>
       </div>
 
-      <!-- Modal Body -->
       <div class="nb-modal-body">
-        <div style="background: #f4f4f5; border: 2px solid #000; border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-            <strong id="modal-student-name" style="font-size: 1.1rem; font-family: 'Cabinet Grotesk', sans-serif;">Student</strong>
+        <div style="background: var(--cb-sand); border: 1px solid rgba(30, 58, 43, 0.14); border-radius: 14px; padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.35rem;">
+            <strong id="modal-student-name" style="font-size: 1.1rem; font-family: var(--nb-font-heading); color: var(--cb-forest);">Student</strong>
             <span class="nb-pill nb-pill-primary" id="modal-roll-no">--</span>
           </div>
-          <div style="font-size: 0.85rem; color: #52525b;" id="modal-assignment-info">
+          <div style="font-size: 0.85rem; color: var(--cb-muted);" id="modal-assignment-info">
             Coursework details
           </div>
           <div style="margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
@@ -1291,7 +1194,7 @@
         <form id="feedback-form" onsubmit="event.preventDefault(); submitGradeAndFeedback();">
           <input type="hidden" id="modal-submission-id" value="">
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="cb-form-2col">
             <div class="nb-form-group">
               <label for="modal-score-input" class="nb-label">Award Grade / Score</label>
               <input type="text" id="modal-score-input" class="nb-input" placeholder="e.g. 23/25 or A+" required>
@@ -1310,12 +1213,12 @@
             <textarea id="modal-feedback-input" class="nb-textarea" rows="3" placeholder="Provide actionable constructive feedback for student development..." required></textarea>
           </div>
 
-          <div class="nb-modal-footer" style="padding: 1rem 0 0 0; margin-top: 1rem; border-top: 2px solid #000; background: transparent;">
+          <div class="nb-modal-footer" style="padding: 1rem 0 0 0; margin-top: 1rem; background: transparent;">
             <button type="button" class="nb-btn nb-btn-outline nb-btn-sm" onclick="closeFeedbackModal()">
               Cancel
             </button>
-            <button type="submit" class="nb-btn nb-btn-sage nb-btn-sm" style="box-shadow: 4px 4px 0px #000;">
-              💾 Save Grade &amp; Return
+            <button type="submit" class="nb-btn nb-btn-sage nb-btn-sm">
+              Save Grade &amp; Return
             </button>
           </div>
         </form>

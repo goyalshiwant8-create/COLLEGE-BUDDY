@@ -24,6 +24,29 @@
   const STORAGE_BUCKET = 'course-materials';
   const STORAGE_PREFIX = `storage://${STORAGE_BUCKET}/`;
   let activeStudentClient = null;
+  let activeAuthContext = null;
+  let calculatorBound = false;
+  let timetableBound = false;
+  let assignmentsBound = false;
+  let notesBound = false;
+  let marksBound = false;
+  let studentState = {
+    summaries: [],
+    totalHeldAll: 0,
+    totalAttendedAll: 0,
+    timetableRows: [],
+    timetableByDay: {},
+    assignmentsRows: [],
+    submissionsRows: [],
+    submissionsUnavailable: false,
+    assignmentFilter: 'all',
+    assignmentSearch: '',
+    notesRows: [],
+    notesSearch: '',
+    notesSubjectFilter: 'all',
+    marksRows: [],
+    marksSubjectFilter: 'all'
+  };
 
   function safeHttpUrl(url) {
     if (!url || typeof url !== 'string') return '';
@@ -124,7 +147,7 @@
   }
 
   function initNavigation() {
-    const navLinks = document.querySelectorAll('.header-nav-link');
+    const navLinks = document.querySelectorAll('.header-nav-link, #student-mobile-drawer .cb-mobile-drawer-link');
     const sections = ['dashboard', 'attendance', 'timetable', 'assignments', 'notes', 'marks'];
 
     navLinks.forEach((link) => {
@@ -134,8 +157,7 @@
           e.preventDefault();
           const targetEl = document.querySelector(targetId);
           if (targetEl) {
-            navLinks.forEach((l) => l.classList.remove('active'));
-            this.classList.add('active');
+            navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === targetId));
             const offsetPosition = targetEl.getBoundingClientRect().top + window.pageYOffset - 90;
             window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
           }
@@ -241,49 +263,52 @@
       }
     }
 
-    if (heldInput) heldInput.addEventListener('input', calculate);
-    if (attendedInput) attendedInput.addEventListener('input', calculate);
-    if (targetInput) targetInput.addEventListener('input', calculate);
+    if (!calculatorBound) {
+      calculatorBound = true;
+      if (heldInput) heldInput.addEventListener('input', calculate);
+      if (attendedInput) attendedInput.addEventListener('input', calculate);
+      if (targetInput) targetInput.addEventListener('input', calculate);
 
-    if (subjectSelect) {
-      subjectSelect.addEventListener('change', function () {
-        const opt = this.options[this.selectedIndex];
-        const held = opt.getAttribute('data-held');
-        const attended = opt.getAttribute('data-attended');
-        if (held && attended) {
-          heldInput.value = held;
-          attendedInput.value = attended;
+      if (subjectSelect) {
+        subjectSelect.addEventListener('change', function () {
+          const opt = this.options[this.selectedIndex];
+          const held = opt.getAttribute('data-held');
+          const attended = opt.getAttribute('data-attended');
+          if (held && attended) {
+            heldInput.value = held;
+            attendedInput.value = attended;
+            calculate();
+          }
+        });
+      }
+
+      if (btnAttendPlus) {
+        btnAttendPlus.addEventListener('click', () => {
+          heldInput.value = (parseInt(heldInput.value, 10) || 0) + 1;
+          attendedInput.value = (parseInt(attendedInput.value, 10) || 0) + 1;
           calculate();
-        }
-      });
-    }
+        });
+      }
 
-    if (btnAttendPlus) {
-      btnAttendPlus.addEventListener('click', () => {
-        heldInput.value = (parseInt(heldInput.value, 10) || 0) + 1;
-        attendedInput.value = (parseInt(attendedInput.value, 10) || 0) + 1;
-        calculate();
-      });
-    }
+      if (btnBunkPlus) {
+        btnBunkPlus.addEventListener('click', () => {
+          heldInput.value = (parseInt(heldInput.value, 10) || 0) + 1;
+          calculate();
+        });
+      }
 
-    if (btnBunkPlus) {
-      btnBunkPlus.addEventListener('click', () => {
-        heldInput.value = (parseInt(heldInput.value, 10) || 0) + 1;
-        calculate();
-      });
-    }
-
-    if (btnReset) {
-      btnReset.addEventListener('click', () => {
-        if (subjectSelect) {
-          const opt = subjectSelect.options[subjectSelect.selectedIndex];
-          heldInput.value = opt.getAttribute('data-held') || '30';
-          attendedInput.value = opt.getAttribute('data-attended') || '24';
-        }
-        targetInput.value = '75';
-        calculate();
-        showToast('Calculator Reset', 'Restored attendance simulation values.', 'primary');
-      });
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          if (subjectSelect) {
+            const opt = subjectSelect.options[subjectSelect.selectedIndex];
+            heldInput.value = opt.getAttribute('data-held') || '30';
+            attendedInput.value = opt.getAttribute('data-attended') || '24';
+          }
+          targetInput.value = '75';
+          calculate();
+          showToast('Calculator Reset', 'Restored attendance simulation values.', 'primary');
+        });
+      }
     }
 
     document.querySelectorAll('.load-calc-btn').forEach((btn) => {
@@ -450,21 +475,25 @@
       if (!byDay[slot.day_of_week]) byDay[slot.day_of_week] = [];
       byDay[slot.day_of_week].push(slot);
     });
+    studentState.timetableByDay = byDay;
 
-    // Update Card 4 (Today's Next Lecture)
+    // Update Card 4 (Today's Current or Next Lecture)
+    const now = new Date();
     const daysFull = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const todayName = daysFull[new Date().getDay()];
+    const todayName = daysFull[now.getDay()];
     const todaySlots = byDay[todayName] || [];
+    const nowHm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const nextBadge = document.getElementById('next-lecture-badge');
     const nextTitle = document.getElementById('next-lecture-title');
     const nextMeta = document.getElementById('next-lecture-meta');
     const nextFooter = document.getElementById('next-lecture-footer');
 
     if (todaySlots.length > 0) {
-      const slot = todaySlots[0];
-      if (nextBadge) nextBadge.textContent = formatTime(slot.start_time);
-      if (nextTitle) nextTitle.textContent = slot.subjects?.name || 'Scheduled Lecture';
-      if (nextMeta) nextMeta.textContent = `${slot.profiles?.full_name || 'Faculty'} • ${slot.room_number || 'Campus Room'}`;
+      const currentOrNext = todaySlots.find((s) => String(s.end_time || '').slice(0, 5) >= nowHm) || todaySlots[0];
+      const isLiveNow = String(currentOrNext.start_time || '').slice(0, 5) <= nowHm && String(currentOrNext.end_time || '').slice(0, 5) >= nowHm;
+      if (nextBadge) nextBadge.textContent = isLiveNow ? 'LIVE NOW' : formatTime(currentOrNext.start_time);
+      if (nextTitle) nextTitle.textContent = currentOrNext.subjects?.name || 'Scheduled Lecture';
+      if (nextMeta) nextMeta.textContent = `${currentOrNext.profiles?.full_name || 'Faculty'} • ${currentOrNext.room_number || 'Campus Room'}`;
       if (nextFooter) nextFooter.textContent = `${todayName} (${todaySlots.length} slot(s) scheduled today)`;
     } else {
       if (nextBadge) nextBadge.textContent = todayName.toUpperCase();
@@ -475,55 +504,64 @@
 
     function renderDaySchedule(dayKey) {
       if (!container) return;
-      const slots = byDay[dayKey] || [];
+      const slots = (studentState.timetableByDay && studentState.timetableByDay[dayKey]) || [];
       if (slots.length === 0) {
         container.innerHTML = `
           <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2.5rem;">
             <h3>No Lectures Scheduled on ${escapeHtml(dayKey)}</h3>
-            <p style="margin: 0; color: #52525b;">No timetable slots published for your class on this day.</p>
+            <p style="margin: 0; color: var(--cb-muted);">No timetable slots published for your class on this day.</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = slots.map((slot) => `
-        <div class="timetable-slot-card">
+      container.innerHTML = slots.map((slot) => {
+        const isCurrent = dayKey === todayName &&
+          String(slot.start_time || '').slice(0, 5) <= nowHm &&
+          String(slot.end_time || '').slice(0, 5) >= nowHm;
+        return `
+        <div class="timetable-slot-card ${isCurrent ? 'current-active' : ''}">
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
               <span class="slot-time-badge">${escapeHtml(formatTime(slot.start_time))} – ${escapeHtml(formatTime(slot.end_time))}</span>
-              <span class="nb-badge nb-badge-sage">SLOT ${escapeHtml(slot.slot_index)}</span>
+              <span class="nb-badge ${isCurrent ? 'nb-badge-success' : 'nb-badge-sage'}">${isCurrent ? 'Live Now' : 'Slot ' + escapeHtml(slot.slot_index)}</span>
             </div>
-            <div style="font-size: 0.75rem; font-family: var(--nb-font-mono); font-weight: 800; color: #52525b; text-transform: uppercase;">
+            <div style="font-size: 0.75rem; font-family: var(--nb-font-mono); font-weight: 700; color: var(--cb-muted); text-transform: uppercase;">
               ${escapeHtml(slot.subjects?.code || 'COURSE')}
             </div>
-            <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.25rem; line-height: 1.2; margin: 0.35rem 0 0.5rem 0;">
+            <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.2rem; line-height: 1.25; margin: 0.35rem 0 0.5rem 0; color: var(--cb-forest);">
               ${escapeHtml(slot.subjects?.name || 'Subject')}
             </div>
           </div>
-          <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 0.75rem; margin-top: 0.75rem; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600;">
-            <span>📍 ${escapeHtml(slot.room_number || 'TBA')}</span>
-            <span style="font-weight: 700;">👨‍🏫 ${escapeHtml(slot.profiles?.full_name || 'Faculty')}</span>
+          <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 0.75rem; margin-top: 0.75rem; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; flex-wrap: wrap; gap: 0.4rem;">
+            <span>Room: ${escapeHtml(slot.room_number || 'TBA')}</span>
+            <span style="font-weight: 700; color: var(--cb-forest);">${escapeHtml(slot.profiles?.full_name || 'Faculty')}</span>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
-    dayTabs.forEach((tab) => {
-      tab.addEventListener('click', function () {
-        dayTabs.forEach((t) => { t.className = 'nb-btn nb-btn-sm nb-btn-secondary day-tab'; });
-        this.className = 'nb-btn nb-btn-sm day-tab active';
-        renderDaySchedule(this.getAttribute('data-day'));
-      });
-    });
-
-    if (jumpTodayBtn) {
-      jumpTodayBtn.addEventListener('click', () => {
-        const target = todayName === 'Sunday' ? 'Monday' : todayName;
-        dayTabs.forEach((t) => {
-          if (t.getAttribute('data-day') === target) t.click();
+    if (!timetableBound) {
+      timetableBound = true;
+      dayTabs.forEach((tab) => {
+        tab.addEventListener('click', function () {
+          dayTabs.forEach((t) => { t.className = 'nb-btn nb-btn-sm nb-btn-secondary day-tab'; });
+          this.className = 'nb-btn nb-btn-sm day-tab active';
+          renderDaySchedule(this.getAttribute('data-day'));
         });
-        showToast('Schedule Loaded', `Showing timetable for ${target}.`, 'primary');
       });
+
+      if (jumpTodayBtn) {
+        jumpTodayBtn.addEventListener('click', () => {
+          const currentDay = daysFull[new Date().getDay()];
+          const target = currentDay === 'Sunday' ? 'Monday' : currentDay;
+          dayTabs.forEach((t) => {
+            if (t.getAttribute('data-day') === target) t.click();
+          });
+          showToast('Schedule Loaded', `Showing timetable for ${target}.`, 'primary');
+        });
+      }
     }
 
     const initialDay = todayName === 'Sunday' ? 'Monday' : todayName;
@@ -537,9 +575,104 @@
     renderDaySchedule(initialDay);
   }
 
-  function initAssignments(assignmentsRows, submissionsRows, submissionsUnavailable = false) {
+  function renderFilteredAssignments() {
     const grid = document.getElementById('assignments-grid');
+    if (!grid) return;
+
+    const currentFilter = studentState.assignmentFilter;
+    const query = studentState.assignmentSearch;
+
+    if (currentFilter === 'submissions') {
+      const filteredSubs = studentState.submissionsRows.filter((sub) => {
+        if (!query) return true;
+        const hay = `${sub.title || ''} ${sub.subjects?.name || ''} ${sub.subjects?.code || ''} ${sub.feedback_note || ''}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      if (filteredSubs.length === 0) {
+        grid.innerHTML = `
+          <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2.25rem;">
+            <h3>${studentState.submissionsUnavailable ? 'Submission Records Not Enabled' : 'No Matching Submission Records'}</h3>
+            <p style="margin: 0; color: var(--cb-muted);">${studentState.submissionsUnavailable ? 'The submissions evaluation table is not enabled in Supabase yet.' : 'Submission evaluations recorded by faculty will appear here.'}</p>
+          </div>
+        `;
+        return;
+      }
+      grid.innerHTML = filteredSubs.map((sub) => {
+        const pill = sub.status === 'graded' ? 'nb-pill-success' : sub.status === 'returned' ? 'nb-pill-warning' : 'nb-pill-sage';
+        return `
+          <div class="assignment-card">
+            <div>
+              <div style="display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                <span class="subject-code-tag">${escapeHtml(sub.subjects?.code || 'SUB')} • ${escapeHtml(sub.subjects?.name || 'Course')}</span>
+                <span class="nb-pill ${pill}">${escapeHtml((sub.status || 'submitted').toUpperCase())}${sub.grade ? ' • ' + escapeHtml(sub.grade) : ''}</span>
+              </div>
+              <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.15rem; margin-bottom: 0.5rem;">
+                ${escapeHtml(sub.title)}
+              </div>
+              <div style="font-size: 0.82rem; color: var(--cb-muted); font-weight: 600;">
+                Recorded: ${new Date(sub.submitted_at).toLocaleDateString()}
+              </div>
+            </div>
+            <div style="margin-top: 1rem;">
+              ${sub.feedback_note ? `
+                <div style="background-color: var(--cb-mint-soft); border: 1px solid rgba(47, 125, 78, 0.24); border-radius: 10px; padding: 0.65rem; font-size: 0.85rem;">
+                  <strong>Faculty Note:</strong> ${escapeHtml(sub.feedback_note)}
+                </div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      return;
+    }
+
+    const list = studentState.assignmentsRows.filter((a) => {
+      if (currentFilter !== 'all' && a.status !== currentFilter) return false;
+      if (!query) return true;
+      const hay = `${a.title || ''} ${a.description || ''} ${a.questions || ''} ${a.subjects?.name || ''} ${a.subjects?.code || ''}`.toLowerCase();
+      return hay.includes(query);
+    });
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2.25rem;">
+          <h3>No Matching Assignments</h3>
+          <p style="margin: 0; color: var(--cb-muted);">Assignments published by your faculty will appear here.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = list.map((a) => {
+      const dueStr = a.due_date ? new Date(a.due_date).toLocaleDateString() : 'No deadline set';
+      const pillClass = a.status === 'published' ? 'nb-pill-primary' : 'nb-pill-white';
+      const refLink = isMaterialUrl(a.reference_url);
+      return `
+        <div class="assignment-card">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+              <span class="subject-code-tag">${escapeHtml(a.subjects?.code || 'SUB')} • ${escapeHtml(a.subjects?.name || 'Course')}</span>
+              <span class="nb-pill ${pillClass}">${escapeHtml((a.status || 'published').toUpperCase())}</span>
+            </div>
+            <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1.15rem; line-height: 1.25; margin-bottom: 0.5rem;">
+              ${escapeHtml(a.title)}
+            </div>
+            ${a.description ? `<p style="font-size: 0.9rem; color: var(--cb-muted); margin-bottom: 0.75rem;">${escapeHtml(a.description)}</p>` : ''}
+            ${a.questions ? `<div style="background: var(--cb-sand); border: 1px solid rgba(30, 58, 43, 0.14); border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; margin-bottom: 0.75rem;"><strong>Questions / Prompts:</strong><br>${escapeHtml(a.questions)}</div>` : ''}
+            ${refLink ? `<div style="margin-bottom: 0.75rem;"><button type="button" class="nb-btn nb-btn-sm nb-btn-outline" onclick="openStudentMaterial('${escapeHtml(refLink)}', '', '')">Open Question Sheet / Link ↗</button></div>` : ''}
+          </div>
+          <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 0.75rem; margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; flex-wrap: wrap; gap: 0.5rem; color: var(--cb-forest);">
+            <span>Due: ${escapeHtml(dueStr)}</span>
+            <span>Max Marks: ${escapeHtml(a.total_marks)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function initAssignments(assignmentsRows, submissionsRows, submissionsUnavailable = false) {
     const filterBtns = document.querySelectorAll('.assignment-filter-btn');
+    const searchInput = document.getElementById('assignments-search-input');
     const countAllEl = document.getElementById('count-all');
     const countPubEl = document.getElementById('count-published');
     const countClosedEl = document.getElementById('count-closed');
@@ -550,6 +683,10 @@
     const metricDue = document.getElementById('assignments-next-due');
     const metricFooter = document.getElementById('assignments-summary-footer');
 
+    studentState.assignmentsRows = assignmentsRows;
+    studentState.submissionsRows = submissionsRows;
+    studentState.submissionsUnavailable = submissionsUnavailable;
+
     const published = assignmentsRows.filter((a) => a.status === 'published');
     const closed = assignmentsRows.filter((a) => a.status === 'closed');
 
@@ -558,7 +695,7 @@
     if (countClosedEl) countClosedEl.textContent = String(closed.length);
     if (countSubEl) countSubEl.textContent = String(submissionsRows.length);
 
-    if (metricVal) metricVal.innerHTML = `${published.length} <span style="font-size: 1.1rem; color: #52525b; font-weight: 700;">ACTIVE</span>`;
+    if (metricVal) metricVal.innerHTML = `${published.length} <span style="font-size: 1.05rem; color: var(--cb-muted); font-weight: 700;">ACTIVE</span>`;
     if (metricPill) {
       metricPill.className = published.length > 0 ? 'nb-pill nb-pill-warning' : 'nb-pill nb-pill-success';
       metricPill.textContent = `${published.length} PUBLISHED`;
@@ -578,118 +715,57 @@
       }
     }
 
-    let currentFilter = 'all';
+    if (!assignmentsBound) {
+      assignmentsBound = true;
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', function () {
+          filterBtns.forEach((b) => { b.className = 'nb-pill nb-pill-white assignment-filter-btn'; });
+          this.className = 'nb-pill nb-pill-dark assignment-filter-btn active';
+          studentState.assignmentFilter = this.getAttribute('data-filter') || 'all';
+          renderFilteredAssignments();
+        });
+      });
 
-    function render() {
-      if (!grid) return;
-
-      if (currentFilter === 'submissions') {
-        if (submissionsRows.length === 0) {
-          grid.innerHTML = `
-            <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2.5rem;">
-              <h3>${submissionsUnavailable ? 'Submission Records Not Enabled' : 'No Submission Records Found'}</h3>
-              <p style="margin: 0; color: #52525b;">${submissionsUnavailable ? 'The submissions evaluation table is not enabled in Supabase yet.' : 'Submission evaluations recorded by faculty will appear here.'}</p>
-            </div>
-          `;
-          return;
-        }
-        grid.innerHTML = submissionsRows.map((sub) => {
-          const pill = sub.status === 'graded' ? 'nb-pill-success' : sub.status === 'returned' ? 'nb-pill-warning' : 'nb-pill-sage';
-          return `
-            <div class="assignment-card">
-              <div>
-                <div style="display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
-                  <span class="subject-code-tag">${escapeHtml(sub.subjects?.code || 'SUB')} • ${escapeHtml(sub.subjects?.name || 'Course')}</span>
-                  <span class="nb-pill ${pill}">${escapeHtml((sub.status || 'submitted').toUpperCase())}${sub.grade ? ' • ' + escapeHtml(sub.grade) : ''}</span>
-                </div>
-                <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.2rem; margin-bottom: 0.5rem;">
-                  ${escapeHtml(sub.title)}
-                </div>
-                <div style="font-size: 0.82rem; color: #52525b; font-weight: 600;">
-                  Recorded: ${new Date(sub.submitted_at).toLocaleDateString()}
-                </div>
-              </div>
-              <div style="margin-top: 1rem;">
-                ${sub.feedback_note ? `
-                  <div style="background-color: #eaf5ee; border: 1px solid rgba(47, 125, 78, 0.24); border-radius: 10px; padding: 0.6rem; font-size: 0.85rem;">
-                    <strong>Faculty Note:</strong> ${escapeHtml(sub.feedback_note)}
-                  </div>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
-        return;
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          studentState.assignmentSearch = this.value.trim().toLowerCase();
+          renderFilteredAssignments();
+        });
       }
-
-      const list = assignmentsRows.filter((a) => currentFilter === 'all' || a.status === currentFilter);
-      if (list.length === 0) {
-        grid.innerHTML = `
-          <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2.5rem;">
-            <h3>No Assignments Available</h3>
-            <p style="margin: 0; color: #52525b;">Assignments published by your faculty will appear here.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = list.map((a) => {
-        const dueStr = a.due_date ? new Date(a.due_date).toLocaleDateString() : 'No deadline set';
-        const pillClass = a.status === 'published' ? 'nb-pill-primary' : 'nb-pill-white';
-        const refLink = isMaterialUrl(a.reference_url);
-        return `
-          <div class="assignment-card">
-            <div>
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
-                <span class="subject-code-tag">${escapeHtml(a.subjects?.code || 'SUB')} • ${escapeHtml(a.subjects?.name || 'Course')}</span>
-                <span class="nb-pill ${pillClass}">${escapeHtml((a.status || 'published').toUpperCase())}</span>
-              </div>
-              <div style="font-family: var(--nb-font-heading); font-weight: 800; font-size: 1.2rem; line-height: 1.25; margin-bottom: 0.5rem;">
-                ${escapeHtml(a.title)}
-              </div>
-              ${a.description ? `<p style="font-size: 0.9rem; color: #272727; margin-bottom: 0.75rem;">${escapeHtml(a.description)}</p>` : ''}
-              ${a.questions ? `<div style="background: var(--cb-sand); border: 1px solid rgba(30, 58, 43, 0.14); border-radius: 10px; padding: 0.65rem; font-size: 0.85rem; margin-bottom: 0.75rem;"><strong>Questions / Prompts:</strong><br>${escapeHtml(a.questions)}</div>` : ''}
-              ${refLink ? `<div style="margin-bottom: 0.75rem;"><button type="button" class="nb-btn nb-btn-sm nb-btn-outline" onclick="openStudentMaterial('${escapeHtml(refLink)}', '', '')">📎 Open Question Sheet / Link ↗</button></div>` : ''}
-            </div>
-            <div style="border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 0.75rem; margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; flex-wrap: wrap; gap: 0.5rem;">
-              <span>🗓️ Due: ${escapeHtml(dueStr)}</span>
-              <span>💯 Max Marks: ${escapeHtml(a.total_marks)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', function () {
-        filterBtns.forEach((b) => { b.className = 'nb-pill nb-pill-white assignment-filter-btn'; });
-        this.className = 'nb-pill nb-pill-dark assignment-filter-btn active';
-        currentFilter = this.getAttribute('data-filter');
-        render();
-      });
-    });
-
-    render();
+    renderFilteredAssignments();
   }
 
-  function renderNotesSection(notesRows) {
+  function renderFilteredNotes() {
     const grid = document.getElementById('student-notes-grid');
     const countBadge = document.getElementById('student-notes-count');
-    if (countBadge) {
-      countBadge.textContent = `${notesRows.length} MATERIAL${notesRows.length === 1 ? '' : 'S'}`;
-    }
     if (!grid) return;
 
-    if (notesRows.length === 0) {
+    const query = studentState.notesSearch;
+    const subjFilter = studentState.notesSubjectFilter;
+    const filtered = studentState.notesRows.filter((n) => {
+      if (subjFilter !== 'all' && String(n.subject_id) !== subjFilter) return false;
+      if (!query) return true;
+      const hay = `${n.title || ''} ${n.description || ''} ${n.file_name || ''} ${n.subjects?.name || ''} ${n.subjects?.code || ''}`.toLowerCase();
+      return hay.includes(query);
+    });
+
+    if (countBadge) {
+      countBadge.textContent = `${filtered.length} Material${filtered.length === 1 ? '' : 's'}`;
+    }
+
+    if (filtered.length === 0) {
       grid.innerHTML = `
         <div class="nb-card" style="grid-column: 1 / -1; text-align: center; padding: 2.25rem;">
-          <h3>No Study Materials Published Yet</h3>
+          <h3>${studentState.notesRows.length === 0 ? 'No Study Materials Published Yet' : 'No Matching Study Materials'}</h3>
           <p style="margin: 0; color: var(--cb-muted);">Lecture notes and PDFs uploaded by your faculty will appear here automatically.</p>
         </div>
       `;
       return;
     }
 
-    grid.innerHTML = notesRows.map((n) => {
+    grid.innerHTML = filtered.map((n) => {
       const matUrl = isMaterialUrl(n.file_url);
       const canDownload = Boolean(matUrl || n.drive_file_id);
       const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString() : 'Recent';
@@ -706,25 +782,130 @@
             ${n.description ? `<p style="font-size: 0.9rem; color: var(--cb-muted); margin-bottom: 0.85rem;">${escapeHtml(n.description)}</p>` : ''}
           </div>
           <div style="border-top: 1px solid rgba(30, 58, 43, 0.10); padding-top: 0.75rem; margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-            ${n.file_name ? `<span style="font-family: var(--nb-font-mono); font-size: 0.74rem; color: var(--cb-muted);">${escapeHtml(n.file_name)}</span>` : '<span style="font-size: 0.78rem; color: var(--cb-muted);">Study Material</span>'}
-            ${canDownload ? `<button type="button" class="nb-btn nb-btn-sm nb-btn-sage" onclick="openStudentMaterial('${escapeHtml(n.file_url || '')}', '${escapeHtml(n.id)}', '${escapeHtml(n.drive_file_id || '')}')">📥 View / Download</button>` : ''}
+            ${n.file_name ? `<span style="font-family: var(--nb-font-mono); font-size: 0.74rem; color: var(--cb-muted); overflow-wrap: anywhere;">${escapeHtml(n.file_name)}</span>` : '<span style="font-size: 0.78rem; color: var(--cb-muted);">Study Material</span>'}
+            ${canDownload ? `<button type="button" class="nb-btn nb-btn-sm nb-btn-sage" onclick="openStudentMaterial('${escapeHtml(n.file_url || '')}', '${escapeHtml(n.id)}', '${escapeHtml(n.drive_file_id || '')}')">View / Download ↗</button>` : ''}
           </div>
         </div>
       `;
     }).join('');
   }
 
-  function renderMarksSection(marksRows) {
+  function renderNotesSection(notesRows) {
+    studentState.notesRows = notesRows;
+    const subjSelect = document.getElementById('notes-subject-filter');
+    const searchInput = document.getElementById('notes-search-input');
+
+    if (subjSelect) {
+      const prev = studentState.notesSubjectFilter;
+      const seen = new Map();
+      notesRows.forEach((n) => {
+        if (n.subject_id && !seen.has(String(n.subject_id))) {
+          const label = n.subjects ? `${n.subjects.code || ''} ${n.subjects.name || ''}`.trim() : 'Subject';
+          seen.set(String(n.subject_id), label || 'Subject');
+        }
+      });
+      subjSelect.innerHTML = '<option value="all">All Subjects</option>' +
+        Array.from(seen.entries())
+          .map(([id, label]) => `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`)
+          .join('');
+      if (prev !== 'all' && seen.has(prev)) {
+        subjSelect.value = prev;
+      } else {
+        studentState.notesSubjectFilter = 'all';
+      }
+    }
+
+    if (!notesBound) {
+      notesBound = true;
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          studentState.notesSearch = this.value.trim().toLowerCase();
+          renderFilteredNotes();
+        });
+      }
+      if (subjSelect) {
+        subjSelect.addEventListener('change', function () {
+          studentState.notesSubjectFilter = this.value || 'all';
+          renderFilteredNotes();
+        });
+      }
+    }
+
+    renderFilteredNotes();
+  }
+
+  function renderFilteredMarksTable() {
     const tbody = document.getElementById('marks-table-body');
+    if (!tbody) return;
+    const filterSubj = studentState.marksSubjectFilter;
+    const rows = studentState.marksRows.filter((m) => filterSubj === 'all' || String(m.subject_id) === filterSubj);
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 2rem;">${studentState.marksRows.length === 0 ? 'No marks have been entered by faculty yet.' : 'No marks found for the selected subject.'}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map((m) => {
+      const obt = Number(m.marks_obtained) || 0;
+      const max = Number(m.max_marks) || 100;
+      const pct = max > 0 ? (obt / max) * 100 : 0;
+      const g = getUgcGrade(pct);
+      return `
+        <tr>
+          <td><span class="subject-code-tag">${escapeHtml(m.subjects?.code || 'SUB')}</span></td>
+          <td><strong>${escapeHtml(m.subjects?.name || 'Subject')}</strong></td>
+          <td>${escapeHtml(m.exam_type)}</td>
+          <td><strong>${obt}</strong></td>
+          <td>${max}</td>
+          <td><strong>${pct.toFixed(1)}%</strong></td>
+          <td><span class="nb-pill ${g.pill}">${g.grade} (${g.label})</span></td>
+          <td>${escapeHtml(m.remarks || '—')}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderMarksSection(marksRows) {
     const gpaValEl = document.getElementById('overall-gpa-val');
     const gpaPillEl = document.getElementById('overall-gpa-pill');
     const gpaSubEl = document.getElementById('overall-gpa-sub');
     const gpaFooterEl = document.getElementById('overall-gpa-footer');
+    const subjSelect = document.getElementById('marks-subject-filter');
+
+    studentState.marksRows = marksRows;
+
+    if (subjSelect) {
+      const prev = studentState.marksSubjectFilter;
+      const seen = new Map();
+      marksRows.forEach((m) => {
+        if (m.subject_id && !seen.has(String(m.subject_id))) {
+          const label = m.subjects ? `${m.subjects.code || ''} ${m.subjects.name || ''}`.trim() : 'Subject';
+          seen.set(String(m.subject_id), label || 'Subject');
+        }
+      });
+      subjSelect.innerHTML = '<option value="all">All Subjects</option>' +
+        Array.from(seen.entries())
+          .map(([id, label]) => `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`)
+          .join('');
+      if (prev !== 'all' && seen.has(prev)) {
+        subjSelect.value = prev;
+      } else {
+        studentState.marksSubjectFilter = 'all';
+      }
+    }
+
+    if (!marksBound) {
+      marksBound = true;
+      if (subjSelect) {
+        subjSelect.addEventListener('change', function () {
+          studentState.marksSubjectFilter = this.value || 'all';
+          renderFilteredMarksTable();
+        });
+      }
+    }
 
     if (marksRows.length === 0) {
-      if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem;">No marks have been entered by faculty yet.</td></tr>';
-      }
+      renderFilteredMarksTable();
       if (gpaValEl) gpaValEl.textContent = '—';
       if (gpaPillEl) { gpaPillEl.className = 'nb-pill nb-pill-white'; gpaPillEl.textContent = 'NO MARKS'; }
       if (gpaSubEl) gpaSubEl.textContent = 'Awaiting faculty evaluation';
@@ -742,7 +923,7 @@
     const overallPct = totalMax > 0 ? (totalObtained / totalMax) * 100 : 0;
     const overallGrade = getUgcGrade(overallPct);
 
-    if (gpaValEl) gpaValEl.innerHTML = `${overallGrade.point.toFixed(1)} <span style="font-size: 1.1rem; color: #52525b; font-weight: 700;">SGPA</span>`;
+    if (gpaValEl) gpaValEl.innerHTML = `${overallGrade.point.toFixed(1)} <span style="font-size: 1.05rem; color: var(--cb-muted); font-weight: 700;">SGPA</span>`;
     if (gpaPillEl) {
       gpaPillEl.className = `nb-pill ${overallGrade.pill}`;
       gpaPillEl.textContent = `${overallGrade.grade} • ${overallGrade.label.toUpperCase()}`;
@@ -750,35 +931,10 @@
     if (gpaSubEl) gpaSubEl.textContent = `Aggregate: ${totalObtained} / ${totalMax} (${overallPct.toFixed(1)}%)`;
     if (gpaFooterEl) gpaFooterEl.textContent = `Computed across ${marksRows.length} evaluated assessment(s).`;
 
-    if (tbody) {
-      tbody.innerHTML = marksRows.map((m) => {
-        const obt = Number(m.marks_obtained) || 0;
-        const max = Number(m.max_marks) || 100;
-        const pct = max > 0 ? (obt / max) * 100 : 0;
-        const g = getUgcGrade(pct);
-        return `
-          <tr>
-            <td><span class="subject-code-tag">${escapeHtml(m.subjects?.code || 'SUB')}</span></td>
-            <td><strong>${escapeHtml(m.subjects?.name || 'Subject')}</strong></td>
-            <td>${escapeHtml(m.exam_type)}</td>
-            <td><strong>${obt}</strong></td>
-            <td>${max}</td>
-            <td><strong>${pct.toFixed(1)}%</strong></td>
-            <td><span class="nb-pill ${g.pill}">${g.grade} (${g.label})</span></td>
-            <td>${escapeHtml(m.remarks || '—')}</td>
-          </tr>
-        `;
-      }).join('');
-    }
+    renderFilteredMarksTable();
   }
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    initNavigation();
-
-    if (!window.CollegeBuddyAuth) return;
-    const auth = await window.CollegeBuddyAuth.requireRole('student');
-    if (!auth) return;
-
+  async function loadStudentWorkspace(auth, showSyncToast = false) {
     const { client, user, profile } = auth;
     activeStudentClient = client;
     const displayName = profile.full_name || user.email || 'Student';
@@ -912,6 +1068,39 @@
 
     if (warnings.length > 0) {
       showToast('Partial Sync Warning', warnings[0], 'danger');
+    } else if (showSyncToast) {
+      showToast('Synced Live Data', 'Attendance, notes, assignments & marks refreshed.', 'success');
     }
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    initNavigation();
+
+    if (!window.CollegeBuddyAuth) return;
+    const auth = await window.CollegeBuddyAuth.requireRole('student');
+    if (!auth) return;
+    activeAuthContext = auth;
+
+    const refreshBtns = [
+      document.getElementById('btn-student-refresh'),
+      document.getElementById('btn-student-mobile-refresh')
+    ].filter(Boolean);
+
+    refreshBtns.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!activeAuthContext) return;
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+        try {
+          await loadStudentWorkspace(activeAuthContext, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = orig;
+        }
+      });
+    });
+
+    await loadStudentWorkspace(auth, false);
   });
 })();

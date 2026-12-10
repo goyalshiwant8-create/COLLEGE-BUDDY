@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BVIMR / COLLEGE BUDDY - ADMIN CONTROL CENTER</title>
+  <title>BVIMR / College Buddy — Admin Control Center</title>
   <script src="splash-intro.js"></script>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#141414">
+  <meta name="theme-color" content="#f6f4ee">
   <!-- Typography: Fraunces, Plus Jakarta Sans & JetBrains Mono via Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -226,12 +226,12 @@
       width: 100%;
     }
 
-    /* Stat Cards Grid */
+    /* Admin Metrics Grid */
     .admin-stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
     }
 
     /* Filter Toolbar */
@@ -239,19 +239,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.9rem;
       flex-wrap: wrap;
       margin-bottom: 1.5rem;
-      padding: 1.25rem;
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: 0.75rem;
-      box-shadow: 4px 4px 0px 0px #000000;
+      padding: 1.05rem 1.2rem;
+      background-color: var(--cb-canvas);
+      border: 1px solid rgba(30, 58, 43, 0.12);
+      border-radius: 16px;
+      box-shadow: var(--nb-shadow-xs);
     }
 
     .admin-search-box {
-      flex: 1;
-      min-width: 260px;
+      flex: 1 1 240px;
+      min-width: min(100%, 220px);
       display: flex;
       align-items: center;
       position: relative;
@@ -260,54 +260,65 @@
     .admin-filter-group {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex-wrap: wrap;
     }
 
     .filter-pill-btn {
-      font-family: var(--nb-font-heading);
+      font-family: var(--nb-font-body);
       font-weight: 700;
       font-size: 0.8rem;
-      text-transform: uppercase;
-      padding: 0.4rem 0.85rem;
-      border: 2px solid #000000;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid rgba(30, 58, 43, 0.16);
       border-radius: 9999px;
-      background-color: #ffffff;
-      color: #000000;
+      background-color: var(--cb-surface);
+      color: var(--cb-muted);
       cursor: pointer;
-      box-shadow: 2px 2px 0px 0px #000000;
       transition: var(--nb-transition-fast);
     }
 
     .filter-pill-btn:hover {
-      background-color: var(--nb-primary);
-      transform: translate(-1px, -1px);
+      background-color: var(--cb-mint-soft);
+      color: var(--cb-forest);
     }
 
     .filter-pill-btn.active {
-      background-color: #000000;
+      background-color: var(--cb-forest);
       color: #ffffff;
-      box-shadow: none;
-      transform: translate(2px, 2px);
+      border-color: var(--cb-forest);
+      box-shadow: 0 4px 12px rgba(30, 58, 43, 0.18);
     }
 
     /* Table Rating Stars */
     .star-rating {
-      color: #000000;
+      color: var(--cb-amber);
       font-size: 1.05rem;
       letter-spacing: 2px;
       white-space: nowrap;
     }
 
+    .admin-mobile-only-item {
+      display: none;
+    }
+
     /* Responsive Mobile Navigation */
     .admin-mobile-toggle {
       display: none;
-      background: #000000;
-      color: #ffffff;
-      border: 2px solid #000000;
-      border-radius: 6px;
-      padding: 0.5rem;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--cb-surface);
+      color: var(--cb-forest);
+      border: 1px solid rgba(30, 58, 43, 0.18);
+      border-radius: 12px;
+      padding: 0;
       cursor: pointer;
+      box-shadow: var(--nb-shadow-xs);
+    }
+
+    .admin-mobile-toggle:hover {
+      background: var(--cb-mint-soft);
     }
 
     @media (max-width: 1140px) {
@@ -320,15 +331,68 @@
       .admin-nav-menu.mobile-open {
         display: flex;
         flex-direction: column;
-        position: absolute;
+        align-items: stretch;
+        position: fixed;
         top: var(--admin-header-h);
         left: 0;
         right: 0;
-        background-color: #ffe17c;
-        border-bottom: 2px solid #000000;
-        box-shadow: 0 8px 0px 0px #000000;
-        padding: 1.5rem;
-        gap: 0.75rem;
+        background-color: #fcfbf8;
+        border-bottom: 1px solid rgba(30, 58, 43, 0.14);
+        box-shadow: 0 20px 44px -12px rgba(21, 41, 30, 0.20);
+        padding: 1rem 1.25rem 1.35rem;
+        gap: 0.45rem;
+        z-index: 990;
+      }
+      .admin-nav-menu.mobile-open .admin-nav-item a {
+        display: block;
+        width: 100%;
+        padding: 0.72rem 0.95rem;
+        border-radius: 12px;
+        font-size: 0.94rem;
+      }
+      .admin-nav-menu.mobile-open .admin-mobile-only-item {
+        display: flex;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid rgba(30, 58, 43, 0.10);
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --admin-header-h: 4.35rem;
+      }
+      .admin-header-container {
+        padding: 0 0.85rem;
+        gap: 0.45rem;
+      }
+      .admin-brand-link {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+      }
+      .admin-brand-title {
+        font-size: 0.84rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .admin-header-actions .hide-xs,
+      .admin-portal-switcher {
+        display: none !important;
+      }
+      #supabase-status-pill {
+        max-width: 108px;
+      }
+      .admin-hero-banner {
+        padding: 2rem 1rem;
+      }
+      .admin-content-section {
+        padding: 1.5rem 1rem;
+      }
+      .admin-footer {
+        padding: 2.5rem 1rem 4.75rem;
       }
     }
 
@@ -521,50 +585,48 @@
   <header class="admin-fixed-header">
     <div class="admin-header-container">
       
-      <!-- Left: Logo with a 10x10 black square icon containing a #ffe17c bolt -->
       <a href="admin.html" class="admin-brand-link" title="BVIMR Administrative Portal">
         <div class="admin-bolt-icon" aria-hidden="true">
-          <!-- Bolt icon in #ffe17c -->
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffe17c" stroke="#ffe17c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
           </svg>
         </div>
-        <span class="admin-brand-title">BVIMR / COLLEGE BUDDY - ADMIN</span>
+        <span class="admin-brand-title">BVIMR / College Buddy</span>
       </a>
 
-      <!-- Center: Navigation links in bold Satoshi -->
+      <!-- Center: Navigation links -->
       <nav aria-label="Admin Navigation">
         <ul class="admin-nav-menu" id="admin-nav-menu">
           <li class="admin-nav-item"><a href="#feedback-manager" class="active">Feedback Manager</a></li>
           <li class="admin-nav-item"><a href="#user-directory">Student &amp; Faculty Directory</a></li>
           <li class="admin-nav-item"><a href="#system-logs">System Logs</a></li>
+          <li class="admin-mobile-only-item">
+            <a href="index.html" class="nb-btn nb-btn-sm nb-btn-outline">Campus Home</a>
+            <button type="button" data-auth-signout class="nb-btn nb-btn-sm nb-btn-danger">Sign Out</button>
+          </li>
         </ul>
       </nav>
 
       <!-- Right: Supabase Connection Badge, Portal Switcher, Sign Out button -->
       <div class="admin-header-actions">
-        <!-- Supabase Connection Badge -->
         <span id="supabase-status-pill" class="nb-pill nb-pill-white" title="Supabase Row Level Security Active">
           <span class="status-dot-pulse"></span>
           <span id="supabase-pill-text">Supabase: Live RLS</span>
         </span>
 
-        <!-- Home Navigation -->
         <div class="admin-portal-switcher" style="display: flex; gap: 0.4rem;">
           <a href="index.html" class="nb-btn nb-btn-sm nb-btn-outline" title="Return to College Buddy Main Landing">
-            <span>🏠 Landing</span>
+            <span>Landing</span>
           </a>
         </div>
 
-        <!-- Sign Out Button -->
-        <button type="button" id="admin-signout-btn" data-auth-signout class="nb-btn nb-btn-sm nb-btn-dark" title="Sign out of Admin Session">
+        <button type="button" id="admin-signout-btn" data-auth-signout class="nb-btn nb-btn-sm nb-btn-dark hide-xs" title="Sign out of Admin Session">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           <span>Sign Out</span>
         </button>
 
-        <!-- Mobile Menu Toggle Button -->
-        <button type="button" class="admin-mobile-toggle" id="admin-mobile-toggle" aria-label="Toggle Navigation">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <button type="button" class="admin-mobile-toggle" id="admin-mobile-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
       </div>
 
@@ -576,19 +638,19 @@
        ======================================================================== -->
   <div class="admin-main-wrapper">
 
-    <!-- HERO BANNER (32px radial dot pattern on #ffe17c) -->
+    <!-- HERO BANNER -->
     <section class="admin-hero-banner nb-dot-pattern" aria-label="Admin Control Center Banner">
       <div class="admin-hero-content">
         <div class="admin-hero-badge-row">
-          <span class="nb-badge nb-badge-dark">ADMINISTRATIVE V2.0</span>
+          <span class="nb-badge nb-badge-dark">Administrative Console</span>
           <span class="nb-pill nb-pill-white">
             <span class="status-dot-pulse"></span>
-            PRODUCTION GATEWAY
+            Production Gateway
           </span>
-          <span class="nb-pill nb-pill-sage">POSTGRES 15.1 &bull; RLS ENFORCED</span>
+          <span class="nb-pill nb-pill-sage">Postgres RLS Enforced</span>
         </div>
 
-        <h1 class="admin-hero-title nb-h1">ADMINISTRATIVE CONTROL CENTER</h1>
+        <h1 class="admin-hero-title nb-h1">Administrative Control Center</h1>
         
         <p class="admin-hero-desc">
           Centralized governance portal for Bharati Vidyapeeth Institute of Management &amp; Research (BVIMR). Audit live student feedback, resolve academic grievances, and manage student &amp; faculty rosters.
@@ -618,75 +680,74 @@
 
       <!-- ====================================================================
            3. FOUR ADMIN METRIC CARDS
-           Total Feedback, Average Rating, Active Users, Supabase Status
            ==================================================================== -->
-      <section class="admin-stats-grid" aria-label="Key Performance Indicators">
+      <section class="admin-stats-grid cb-reveal" aria-label="Key Performance Indicators">
         
         <!-- Card 1: Total Feedback -->
         <div class="nb-stat-card nb-card-hover">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-            <span class="nb-stat-label">TOTAL FEEDBACK</span>
-            <div style="width: 36px; height: 36px; background-color: #ffe17c; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #000;">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#000" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nb-stat-label">Total Feedback</span>
+            <div style="width: 36px; height: 36px; background-color: var(--cb-amber-soft); border: 1px solid rgba(107, 68, 35, 0.22); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--cb-wood);">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             </div>
           </div>
           <div class="nb-stat-value" id="stat-total-feedback">0</div>
-          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #52525b;">
+          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 500; color: var(--cb-muted);">
             All student submissions in Supabase
           </div>
           <div class="nb-progress" style="height: 0.5rem; margin-top: 0.75rem;">
-            <div class="nb-progress-bar" style="width: 100%; background-color: #ffe17c;"></div>
+            <div class="nb-progress-bar" style="width: 100%; background-color: var(--cb-amber);"></div>
           </div>
         </div>
 
         <!-- Card 2: Average Rating -->
         <div class="nb-stat-card nb-card-hover">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-            <span class="nb-stat-label">AVERAGE RATING</span>
-            <div style="width: 36px; height: 36px; background-color: #ffe17c; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #000;">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="#000" stroke="#000" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nb-stat-label">Average Rating</span>
+            <div style="width: 36px; height: 36px; background-color: var(--cb-amber-soft); border: 1px solid rgba(107, 68, 35, 0.22); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--cb-amber);">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             </div>
           </div>
           <div class="nb-stat-value" id="stat-avg-rating">0.0 ★</div>
-          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #52525b;" id="stat-avg-note">
+          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 500; color: var(--cb-muted);" id="stat-avg-note">
             Student satisfaction index (out of 5.0)
           </div>
           <div class="nb-progress" style="height: 0.5rem; margin-top: 0.75rem;">
-            <div class="nb-progress-bar" id="stat-avg-progress-bar" style="width: 80%; background-color: #ffe17c;"></div>
+            <div class="nb-progress-bar" id="stat-avg-progress-bar" style="width: 80%; background-color: var(--cb-amber);"></div>
           </div>
         </div>
 
-        <!-- Card 3: Active Users (Students + Faculty) -->
+        <!-- Card 3: Active Users -->
         <div class="nb-stat-card nb-card-hover">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-            <span class="nb-stat-label">ACTIVE USERS</span>
-            <div style="width: 36px; height: 36px; background-color: #b7c6c2; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #000;">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#000" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="nb-stat-label">Active Users</span>
+            <div style="width: 36px; height: 36px; background-color: var(--cb-mint-soft); border: 1px solid rgba(68, 117, 85, 0.22); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--cb-forest);">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
           </div>
           <div class="nb-stat-value" id="stat-active-users">0</div>
-          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #52525b;" id="stat-active-users-sub">
+          <div style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 500; color: var(--cb-muted);" id="stat-active-users-sub">
             Loading directory profiles from Supabase...
           </div>
           <div class="nb-progress" style="height: 0.5rem; margin-top: 0.75rem;">
-            <div class="nb-progress-bar" style="width: 100%; background-color: #b7c6c2;"></div>
+            <div class="nb-progress-bar" style="width: 100%; background-color: var(--cb-leaf);"></div>
           </div>
         </div>
 
-        <!-- Card 4: Supabase Status (Live / RLS Secured) -->
+        <!-- Card 4: Supabase Status -->
         <div class="nb-stat-card nb-card-hover">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-            <span class="nb-stat-label">SUPABASE STATUS</span>
-            <div style="width: 36px; height: 36px; background-color: #28c840; border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0px #000;">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#000" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="nb-stat-label">Supabase Status</span>
+            <div style="width: 36px; height: 36px; background-color: #e7f4eb; border: 1px solid rgba(47, 125, 78, 0.24); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--nb-success);">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
           </div>
-          <div class="nb-stat-value" style="font-size: 1.65rem;" id="stat-db-status">Checking...</div>
-          <div id="stat-db-host" style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #52525b;">
+          <div class="nb-stat-value" style="font-size: 1.55rem;" id="stat-db-status">Checking...</div>
+          <div id="stat-db-host" style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 500; color: var(--cb-muted); overflow-wrap: anywhere;">
             Verifying Supabase session...
           </div>
           <div class="nb-progress" style="height: 0.5rem; margin-top: 0.75rem;">
-            <div class="nb-progress-bar" style="width: 100%; background-color: #28c840;"></div>
+            <div class="nb-progress-bar" style="width: 100%; background-color: var(--nb-success);"></div>
           </div>
         </div>
 
@@ -694,17 +755,15 @@
 
       <!-- ====================================================================
            5. LIVE FEEDBACK MANAGER SECTION
-           Search, filter pills (All, 5-Star, Critical, Pending), Refresh button,
-           and Complete Feedback Table
            ==================================================================== -->
-      <section id="feedback-manager" class="nb-card-lg" style="margin-bottom: 3rem;" aria-label="Feedback Manager">
+      <section id="feedback-manager" class="nb-card-lg cb-reveal" style="margin-bottom: 2.5rem;" aria-label="Feedback Manager">
         <div class="nb-card-header" style="flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <h2 class="nb-h2" style="margin: 0;">LIVE FEEDBACK MANAGER</h2>
-              <span class="nb-badge nb-badge-primary">SUPABASE PUBLIC.FEEDBACK</span>
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <h2 class="nb-h2" style="margin: 0;">Live Feedback Manager</h2>
+              <span class="nb-badge nb-badge-primary">Supabase Feedback</span>
             </div>
-            <p style="margin: 0.25rem 0 0; font-size: 0.95rem; color: #52525b;">
+            <p style="margin: 0.25rem 0 0; font-size: 0.94rem; color: var(--cb-muted);">
               Audit student reviews, resolve reported issues, and reply directly with authenticated administrative privileges.
             </p>
           </div>
@@ -798,30 +857,40 @@
            Tabs to inspect & manage Students (Roll No, Name, Sem, Status)
            and Faculty (Dept, Designation), with 'Add User' modal
            ==================================================================== -->
-      <section id="user-directory" class="nb-card-lg" style="margin-bottom: 3rem;" aria-label="User Directory Manager">
+      <section id="user-directory" class="nb-card-lg cb-reveal" style="margin-bottom: 2.5rem;" aria-label="User Directory Manager">
         <div class="nb-card-header" style="flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <h2 class="nb-h2" style="margin: 0;">USER DIRECTORY MANAGER</h2>
-              <span class="nb-badge nb-badge-sage">ACADEMIC ROSTER</span>
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <h2 class="nb-h2" style="margin: 0;">User Directory Manager</h2>
+              <span class="nb-badge nb-badge-sage">Academic Roster</span>
             </div>
-            <p style="margin: 0.25rem 0 0; font-size: 0.95rem; color: #52525b;">
+            <p style="margin: 0.25rem 0 0; font-size: 0.94rem; color: var(--cb-muted);">
               Audit enrolled BCA student profiles, verify semester status, and manage assigned faculty departments.
             </p>
           </div>
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <button type="button" class="nb-btn nb-btn-sm nb-btn-primary" id="btn-add-user-modal-trigger">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span>+ Add Student</span>
+              <span>Add Student</span>
             </button>
             <button type="button" class="nb-btn nb-btn-sm nb-btn-sage" id="btn-add-faculty-modal-trigger">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span>+ Add Faculty</span>
+              <span>Add Faculty</span>
             </button>
           </div>
         </div>
 
-        <!-- Brutalist Folder Tabs -->
+        <!-- Live Directory Search Bar -->
+        <div class="cb-toolbar-filter-row" style="margin-bottom: 1.15rem;">
+          <div class="cb-search-input-wrap">
+            <span class="cb-search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input type="text" id="directory-search-input" class="nb-input" placeholder="Search directory by name, ERP/roll ID, email, class, or subject..." autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Tabs -->
         <ul class="nb-tabs" role="tablist">
           <li>
             <button type="button" class="nb-tab-btn active" id="tab-students-btn" role="tab" aria-selected="true" aria-controls="tab-students-panel">
@@ -882,14 +951,14 @@
       <!-- ====================================================================
            6. SYSTEM LOGS & AUDIT TRAIL CARD
            ==================================================================== -->
-      <section id="system-logs" class="nb-card-lg" style="margin-bottom: 3rem;" aria-label="System Logs">
+      <section id="system-logs" class="nb-card-lg cb-reveal" style="margin-bottom: 2.5rem;" aria-label="System Logs">
         <div class="nb-card-header" style="flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <h2 class="nb-h2" style="margin: 0;">SYSTEM AUDIT LOGS</h2>
-              <span class="nb-badge nb-badge-dark">IMMUTABLE LOG</span>
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <h2 class="nb-h2" style="margin: 0;">System Audit Logs</h2>
+              <span class="nb-badge nb-badge-dark">Immutable Log</span>
             </div>
-            <p style="margin: 0.25rem 0 0; font-size: 0.95rem; color: #52525b;">
+            <p style="margin: 0.25rem 0 0; font-size: 0.94rem; color: var(--cb-muted);">
               High-resolution event stream of administrative actions, user logins, and database commits.
             </p>
           </div>
@@ -915,7 +984,7 @@
     <div class="nb-modal" style="max-width: 640px;">
       
       <div class="nb-modal-header">
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
           <h3 class="nb-modal-title" id="modal-student-name">Feedback Details</h3>
           <span id="modal-status-pill" class="nb-pill nb-pill-dark">New</span>
         </div>
@@ -925,17 +994,17 @@
       <div class="nb-modal-body" style="display: flex; flex-direction: column; gap: 1.25rem;">
         
         <!-- Meta Details Row -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; background-color: #f4f4f5; padding: 1rem; border: 2px solid #000; border-radius: 8px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 0.75rem; background-color: var(--cb-sand); padding: 1rem; border: 1px solid rgba(30, 58, 43, 0.14); border-radius: 14px;">
           <div>
-            <span style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Rating</span>
+            <span style="display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--cb-muted);">Rating</span>
             <div class="star-rating" id="modal-rating-stars">★★★★★</div>
           </div>
           <div>
-            <span style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Category</span>
+            <span style="display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--cb-muted);">Category</span>
             <span class="nb-badge nb-badge-primary" id="modal-category">General</span>
           </div>
           <div>
-            <span style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Submitted At</span>
+            <span style="display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--cb-muted);">Submitted At</span>
             <span style="font-size: 0.85rem; font-weight: 600;" id="modal-timestamp">Recently</span>
           </div>
         </div>
@@ -943,12 +1012,12 @@
         <!-- Student Comment Block -->
         <div>
           <label class="nb-label">Student Review / Comment:</label>
-          <div id="modal-opinion" style="background-color: #ffffff; border: 2px solid #000; border-radius: 8px; padding: 1rem; font-size: 0.95rem; line-height: 1.5; box-shadow: 2px 2px 0px #000;">
+          <div id="modal-opinion" style="background-color: var(--cb-sand); border: 1px solid rgba(30, 58, 43, 0.14); border-radius: 14px; padding: 1rem; font-size: 0.95rem; line-height: 1.5;">
             No comment text provided.
           </div>
         </div>
 
-        <!-- Admin Reply Form (rendered only when public.feedback includes admin_reply column) -->
+        <!-- Admin Reply Form -->
         <div id="modal-admin-reply-group" style="display: none;">
           <label for="modal-admin-reply" class="nb-label">Administrative Resolution &amp; Reply:</label>
           <textarea 
@@ -970,7 +1039,7 @@
               Mark as Reviewed
             </button>
             <button type="button" class="nb-btn nb-btn-sm nb-btn-primary btn-modal-status" data-status="Resolved">
-              Mark as Resolved ✓
+              Mark as Resolved
             </button>
           </div>
         </div>
@@ -1030,7 +1099,7 @@
             <input type="email" id="new-user-email" class="nb-input" placeholder="Enter institutional email" required>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="cb-form-2col">
             <div class="nb-form-group" style="margin: 0;">
               <label for="new-user-id" class="nb-label" id="new-user-id-label">Roll / ERP ID</label>
               <input type="text" id="new-user-id" class="nb-input" placeholder="Enter roll or ERP ID" required>

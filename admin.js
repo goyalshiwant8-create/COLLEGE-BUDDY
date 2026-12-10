@@ -19,6 +19,7 @@
     facultyAssignments: [],
     logs: [],
     searchQuery: '',
+    directorySearch: '',
     activeFilter: 'all',
     selectedFeedbackId: null
   };
@@ -119,8 +120,19 @@
 
   function setupEventListeners() {
     // Mobile menu toggle
-    document.getElementById('admin-mobile-toggle')?.addEventListener('click', () => {
-      document.getElementById('admin-nav-menu')?.classList.toggle('mobile-open');
+    const mobileToggle = document.getElementById('admin-mobile-toggle');
+    const mobileMenu = document.getElementById('admin-nav-menu');
+    mobileToggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = mobileMenu?.classList.toggle('mobile-open');
+      mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (mobileMenu?.classList.contains('mobile-open') && !mobileMenu.contains(e.target) && !mobileToggle?.contains(e.target)) {
+        mobileMenu.classList.remove('mobile-open');
+        mobileToggle?.setAttribute('aria-expanded', 'false');
+      }
     });
 
     // Smooth active nav links
@@ -128,8 +140,15 @@
       link.addEventListener('click', function () {
         document.querySelectorAll('.admin-nav-item a').forEach((a) => a.classList.remove('active'));
         this.classList.add('active');
-        document.getElementById('admin-nav-menu')?.classList.remove('mobile-open');
+        mobileMenu?.classList.remove('mobile-open');
+        mobileToggle?.setAttribute('aria-expanded', 'false');
       });
+    });
+
+    // Directory search
+    document.getElementById('directory-search-input')?.addEventListener('input', (e) => {
+      state.directorySearch = e.target.value.trim().toLowerCase();
+      renderDirectories();
     });
 
     // Search & filter pills
@@ -580,13 +599,24 @@
     const tbody = document.getElementById('students-table-body');
     if (!tbody) return;
 
-    const students = state.profiles.filter((p) => p.role === 'student');
+    const classById = new Map(state.classes.map((c) => [c.id, c]));
+    const q = state.directorySearch || '';
+    const allStudents = state.profiles.filter((p) => p.role === 'student');
+    const students = q
+      ? allStudents.filter((student) => {
+          const enrLabels = state.enrollments
+            .filter((e) => e.student_id === student.id)
+            .map((e) => getClassDisplayLabel(classById.get(e.class_id)))
+            .join(' ');
+          const hay = `${student.full_name || ''} ${student.erp_id || ''} ${student.email || ''} ${enrLabels}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : allStudents;
+
     if (students.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:1.5rem;">No student profiles found. Click "+ Provision Student" to create one.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:1.5rem;">${allStudents.length === 0 ? 'No student profiles found. Click "Add Student" to create one.' : 'No students match your search filter.'}</td></tr>`;
       return;
     }
-
-    const classById = new Map(state.classes.map((c) => [c.id, c]));
 
     tbody.innerHTML = students
       .map((student) => {
@@ -646,13 +676,27 @@
     const tbody = document.getElementById('faculty-table-body');
     if (!tbody) return;
 
-    const staff = state.profiles.filter((p) => p.role === 'faculty' || p.role === 'admin');
+    const subjById = new Map(state.subjects.map((s) => [s.id, s]));
+    const q = state.directorySearch || '';
+    const allStaff = state.profiles.filter((p) => p.role === 'faculty' || p.role === 'admin');
+    const staff = q
+      ? allStaff.filter((member) => {
+          const subjLabels = state.facultyAssignments
+            .filter((fa) => fa.faculty_id === member.id)
+            .map((fa) => {
+              const s = subjById.get(fa.subject_id);
+              return s ? getSubjectDisplayLabel(s) : '';
+            })
+            .join(' ');
+          const hay = `${member.full_name || ''} ${member.erp_id || ''} ${member.email || ''} ${member.role || ''} ${subjLabels}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : allStaff;
+
     if (staff.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:1.5rem;">No faculty or admin profiles found.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem;">${allStaff.length === 0 ? 'No faculty or admin profiles found.' : 'No faculty or admin profiles match your search filter.'}</td></tr>`;
       return;
     }
-
-    const subjById = new Map(state.subjects.map((s) => [s.id, s]));
 
     tbody.innerHTML = staff
       .map((member) => {

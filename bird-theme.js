@@ -125,14 +125,23 @@
     birdBtn.innerHTML = createBirdSvg();
     document.body.appendChild(birdBtn);
 
-    // Bottom-left scroll status pill
-    var statusPill = document.createElement('div');
+    // Bottom-left scroll status pill (tap to return smoothly when scrolled down)
+    var statusPill = document.createElement('button');
+    statusPill.type = 'button';
     statusPill.className = 'cb-scroll-status-pill';
+    statusPill.setAttribute('aria-label', 'Scroll progress — click to return to top');
     statusPill.innerHTML =
       '<span class="cb-scroll-status-dot"></span>' +
       '<span class="cb-scroll-status-label">Perched on Top Branch</span>' +
       '<span style="opacity:0.45;">•</span>' +
       '<span class="cb-scroll-status-pct">0%</span>';
+    statusPill.addEventListener('click', function () {
+      if ((window.scrollY || window.pageYOffset || 0) > 120) {
+        window.flyBackToCanopy();
+      } else {
+        birdBtn.click();
+      }
+    });
     document.body.appendChild(statusPill);
 
     var labelEl = statusPill.querySelector('.cb-scroll-status-label');
@@ -149,8 +158,8 @@
       var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
       var pct = Math.round(ratio * 100);
 
-      // Compute bird vertical travel between top branch (~68px) and footer branch (~viewport - 108px)
-      var topY = 66;
+      // Compute bird vertical travel between top branch and footer branch
+      var topY = window.innerWidth <= 640 ? 74 : 66;
       var bottomY = Math.max(topY + 40, window.innerHeight - 108);
       var birdY = topY + ratio * (bottomY - topY);
       birdBtn.style.top = Math.round(birdY) + 'px';
@@ -195,9 +204,92 @@
     updateBirdPosition();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initBirdTheme);
-  } else {
+  /**
+   * Wires [data-cb-drawer-toggle] buttons to frosted mobile navigation drawers
+   * across landing, login, student, faculty, and admin pages.
+   */
+  function initResponsiveDrawers() {
+    var toggles = document.querySelectorAll('[data-cb-drawer-toggle]');
+    toggles.forEach(function (btn) {
+      var drawerId = btn.getAttribute('data-cb-drawer-toggle');
+      var drawer = drawerId ? document.getElementById(drawerId) : null;
+      if (!drawer || btn.dataset.cbDrawerBound) return;
+      btn.dataset.cbDrawerBound = '1';
+
+      function setDrawerOpen(open) {
+        drawer.classList.toggle('is-open', open);
+        drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.classList.toggle('is-open', open);
+      }
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setDrawerOpen(!drawer.classList.contains('is-open'));
+      });
+
+      drawer.querySelectorAll('a, button').forEach(function (item) {
+        item.addEventListener('click', function () {
+          setDrawerOpen(false);
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (
+          drawer.classList.contains('is-open') &&
+          !drawer.contains(e.target) &&
+          !btn.contains(e.target)
+        ) {
+          setDrawerOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+          setDrawerOpen(false);
+        }
+      });
+    });
+  }
+
+  /**
+   * Gently reveals .cb-reveal sections/cards as they enter the viewport.
+   */
+  function initBotanicalReveal() {
+    var nodes = document.querySelectorAll('.cb-reveal');
+    if (!nodes.length) return;
+    if (
+      typeof IntersectionObserver !== 'function' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      nodes.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+
+    var obs = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    nodes.forEach(function (el) { obs.observe(el); });
+  }
+
+  function bootstrapBotanicalUI() {
     initBirdTheme();
+    initResponsiveDrawers();
+    initBotanicalReveal();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrapBotanicalUI);
+  } else {
+    bootstrapBotanicalUI();
   }
 })();

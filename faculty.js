@@ -33,7 +33,11 @@
     submissionsUnavailable: false,
     notesUnavailable: false,
     attendanceDraft: new Map(), // `${subjectId}|${date}|${studentId}` -> 'present'|'absent'|'late'
-    marksDraft: new Map()       // `${subjectId}|${examType}|${studentId}` -> { marks_obtained, remarks }
+    marksDraft: new Map(),      // `${subjectId}|${examType}|${studentId}` -> { marks_obtained, remarks }
+    attendanceSearch: '',
+    marksSearch: '',
+    assignmentsSearch: '',
+    notesSearch: ''
   };
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -223,12 +227,31 @@
   }
 
   function setupEventListeners() {
-    // Scroll active nav highlight
-    const navLinks = document.querySelectorAll('.faculty-nav-links a');
+    // Scroll active nav highlight (desktop + mobile drawer)
+    const navLinks = document.querySelectorAll('.faculty-nav-links a, #faculty-mobile-drawer .cb-mobile-drawer-link');
     navLinks.forEach((link) => {
       link.addEventListener('click', function () {
-        navLinks.forEach((l) => l.classList.remove('active'));
-        this.classList.add('active');
+        const href = this.getAttribute('href');
+        navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === href));
+      });
+    });
+
+    // Live sync refresh buttons
+    [
+      document.getElementById('btn-faculty-refresh'),
+      document.getElementById('btn-faculty-mobile-refresh')
+    ].filter(Boolean).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+        try {
+          await loadAllFacultyData();
+          showToast('Faculty workspace synced with Supabase.', 'success');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = orig;
+        }
       });
     });
 
@@ -237,6 +260,10 @@
       renderAttendanceTable();
     });
     document.getElementById('attendance-date-input')?.addEventListener('change', () => {
+      renderAttendanceTable();
+    });
+    document.getElementById('attendance-search-input')?.addEventListener('input', (e) => {
+      state.attendanceSearch = e.target.value.trim().toLowerCase();
       renderAttendanceTable();
     });
     document.getElementById('btn-mark-all-present')?.addEventListener('click', () => bulkSetAttendance('present'));
@@ -257,8 +284,22 @@
     document.getElementById('marks-max-input')?.addEventListener('input', () => {
       recalculateAllMarksUI();
     });
+    document.getElementById('marks-search-input')?.addEventListener('input', (e) => {
+      state.marksSearch = e.target.value.trim().toLowerCase();
+      renderMarksTable();
+    });
     document.getElementById('btn-save-marks')?.addEventListener('click', saveMarksToSupabase);
     document.getElementById('btn-export-marks')?.addEventListener('click', exportMarksCSV);
+
+    // Assignments & Notes search listeners
+    document.getElementById('assignments-search-input')?.addEventListener('input', (e) => {
+      state.assignmentsSearch = e.target.value.trim().toLowerCase();
+      renderPublishedAssignments();
+    });
+    document.getElementById('notes-search-input')?.addEventListener('input', (e) => {
+      state.notesSearch = e.target.value.trim().toLowerCase();
+      renderPublishedNotes();
+    });
 
     // Live file attachment previews for Assignments & Notes
     document.getElementById('assign-file-input')?.addEventListener('change', (e) => {
@@ -519,7 +560,7 @@
         badgesEl.innerHTML = state.assignedSubjects
           .map((entry, idx) => {
             const cls = idx % 2 === 0 ? 'nb-pill-primary' : 'nb-pill-sage';
-            return `<span class="nb-pill ${cls}" style="font-size: 0.8rem;">📚 ${escapeHtml(getSubjectLabel(entry))}</span>`;
+            return `<span class="nb-pill ${cls}" style="font-size: 0.8rem;">${escapeHtml(getSubjectLabel(entry))}</span>`;
           })
           .join('');
       }
@@ -609,9 +650,9 @@
               </p>
 
               <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem;">
-                <span class="nb-badge nb-badge-white">👥 ${roster.length} Enrolled</span>
-                <span class="nb-badge nb-badge-white">📅 ${subjSessions} Lectures Logged</span>
-                <span class="nb-badge nb-badge-white">📝 ${subjAssigns} Coursework</span>
+                <span class="nb-badge nb-badge-white">${roster.length} Enrolled</span>
+                <span class="nb-badge nb-badge-white">${subjSessions} Lectures Logged</span>
+                <span class="nb-badge nb-badge-white">${subjAssigns} Coursework</span>
                 <span class="nb-badge ${secBadgeCls}">Avg Attendance: ${subjPct}%</span>
               </div>
 
@@ -626,12 +667,12 @@
               </div>
             </div>
 
-            <div style="display: flex; gap: 0.75rem; border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1rem; margin-top: 0.5rem;">
+            <div style="display: flex; gap: 0.75rem; border-top: 1px solid rgba(30, 58, 43, 0.12); padding-top: 1rem; margin-top: 0.5rem; flex-wrap: wrap;">
               <button type="button" class="nb-btn ${btnCls} nb-btn-sm" onclick="selectClassForAttendance('${escapeHtml(entry.subject.id)}')">
-                ⚡ Take Attendance
+                Take Attendance
               </button>
               <button type="button" class="nb-btn nb-btn-secondary nb-btn-sm" onclick="selectClassForMarks('${escapeHtml(entry.subject.id)}')">
-                📝 Enter Marks
+                Enter Marks
               </button>
             </div>
           </div>
@@ -691,7 +732,20 @@
       return;
     }
 
-    tbody.innerHTML = roster
+    const q = state.attendanceSearch || '';
+    const filteredRoster = q
+      ? roster.filter((student) =>
+          `${student.full_name || ''} ${student.roll_number || ''} ${student.erp_id || ''}`.toLowerCase().includes(q)
+        )
+      : roster;
+
+    if (filteredRoster.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 2rem;">No students match your search filter.</td></tr>';
+      updateAttendanceSummaryTally(roster, subjectId, dateStr);
+      return;
+    }
+
+    tbody.innerHTML = filteredRoster
       .map((student) => {
         const status = getAttendanceStatusForDate(subjectId, dateStr, student.student_id);
         const term = getStudentSubjectTermPct(student.student_id, subjectId);
@@ -929,7 +983,20 @@
       return;
     }
 
-    tbody.innerHTML = roster
+    const q = state.marksSearch || '';
+    const filteredRoster = q
+      ? roster.filter((student) =>
+          `${student.full_name || ''} ${student.roll_number || ''} ${student.erp_id || ''}`.toLowerCase().includes(q)
+        )
+      : roster;
+
+    if (filteredRoster.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No students match your search filter.</td></tr>';
+      updateMarksKPIs(roster, maxMarks);
+      return;
+    }
+
+    tbody.innerHTML = filteredRoster
       .map((student) => {
         const draft = getMarksDraftRow(subjectId, examType, student.student_id);
         const grade = computeGradeInfo(draft.marks_obtained, maxMarks);
@@ -1390,14 +1457,23 @@
     }
     if (!container) return;
 
-    if (state.notes.length === 0) {
+    const q = state.notesSearch || '';
+    const filteredNotes = q
+      ? state.notes.filter((n) => {
+          const entry = state.subjectById.get(n.subject_id);
+          const hay = `${n.title || ''} ${n.description || ''} ${n.file_name || ''} ${entry ? getSubjectLabel(entry) : ''}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : state.notes;
+
+    if (filteredNotes.length === 0) {
       container.innerHTML = state.notesUnavailable
         ? '<div style="text-align:center; padding: 1.5rem; color: var(--cb-muted);">Notes table is not active in Supabase yet.</div>'
-        : '<div style="text-align:center; padding: 1.5rem; color: var(--cb-muted);">No lecture notes uploaded for your subjects yet. Use the form on the left to upload!</div>';
+        : `<div style="text-align:center; padding: 1.5rem; color: var(--cb-muted);">${state.notes.length === 0 ? 'No lecture notes uploaded for your subjects yet. Use the form on the left to upload!' : 'No lecture notes match your search.'}</div>`;
       return;
     }
 
-    container.innerHTML = state.notes
+    container.innerHTML = filteredNotes
       .map((n) => {
         const entry = state.subjectById.get(n.subject_id);
         const subjName = entry ? getSubjectLabel(entry) : 'Assigned Subject';
@@ -1456,12 +1532,21 @@
     }
     if (!container) return;
 
-    if (state.assignments.length === 0) {
-      container.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #52525b;">No assignments published for your subjects yet.</div>';
+    const q = state.assignmentsSearch || '';
+    const filteredAssignments = q
+      ? state.assignments.filter((a) => {
+          const entry = state.subjectById.get(a.subject_id);
+          const hay = `${a.title || ''} ${a.description || ''} ${a.questions || ''} ${entry ? getSubjectLabel(entry) : ''}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : state.assignments;
+
+    if (filteredAssignments.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding: 1.5rem; color: var(--cb-muted);">${state.assignments.length === 0 ? 'No assignments published for your subjects yet.' : 'No assignments match your search.'}</div>`;
       return;
     }
 
-    container.innerHTML = state.assignments
+    container.innerHTML = filteredAssignments
       .map((a) => {
         const entry = state.subjectById.get(a.subject_id);
         const subjName = entry ? getSubjectLabel(entry) : 'Assigned Subject';

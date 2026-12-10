@@ -82,13 +82,13 @@
       width: clamp(11px, 1.8vw, 18px);
       height: clamp(11px, 1.8vw, 18px);
       border-radius: 50%;
-      background: #e05a2b;
-      box-shadow: 0 4px 14px rgba(224, 90, 43, 0.35);
+      background: #dfa24b;
+      box-shadow: 0 4px 14px rgba(223, 162, 75, 0.42);
       margin-left: clamp(3px, 0.7vw, 7px);
       margin-top: clamp(3px, 0.4vw, 6px);
       opacity: 0;
       transform: translateY(-72px) scale(0.7);
-      animation: cbDotDrop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) 1.45s forwards;
+      animation: cbDotDrop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) 1.15s forwards;
     }
 
     .cb-tagline {
@@ -193,12 +193,15 @@
     overlay.appendChild(tagline);
     document.documentElement.appendChild(overlay);
 
+    const exitDelay = isDashboard ? 1850 : 2150;
+    const hideDelay = isDashboard ? 2450 : 2750;
+
     setTimeout(() => {
       overlay.querySelectorAll('.cb-char').forEach((c, i) => {
         c.style.animationDelay = `${(i * 0.03).toFixed(2)}s`;
       });
       overlay.classList.add('cb-exit');
-    }, 2450);
+    }, exitDelay);
 
     setTimeout(() => {
       overlay.classList.add('cb-hide');
@@ -207,7 +210,7 @@
         overlay.remove();
         style.remove();
       }, 480);
-    }, 3100);
+    }, hideDelay);
   }
 
   mountSplash();

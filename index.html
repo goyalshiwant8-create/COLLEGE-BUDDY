@@ -7,7 +7,7 @@
     <meta name="description" content="Unified Academic Portal for Students, Faculty, and Administrators at BVIMR New Delhi.">
     <script src="splash-intro.js"></script>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#141414">
+    <meta name="theme-color" content="#f6f4ee">
     <!-- Typography: Fraunces, Plus Jakarta Sans & JetBrains Mono via Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -987,25 +987,136 @@
             color: #9ab3a3;
         }
 
-        @media (max-width: 768px) {
-            .footer-bottom-bar {
-                padding-right: 0;
-            }
+        /* Showcase Portal Switcher Tabs */
+        .showcase-tabs-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.75rem 1.25rem 0 1.25rem;
+            background-color: var(--cb-surface);
+            flex-wrap: wrap;
+        }
+
+        .showcase-tab-btn {
+            font-family: var(--nb-font-body);
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(30, 58, 43, 0.14);
+            background-color: var(--cb-sand);
+            color: var(--cb-muted);
+            cursor: pointer;
+            transition: var(--nb-transition-fast);
+        }
+
+        .showcase-tab-btn:hover {
+            background-color: var(--cb-mint-soft);
+            color: var(--cb-forest);
+        }
+
+        .showcase-tab-btn.active {
+            background-color: var(--cb-forest);
+            border-color: var(--cb-forest);
+            color: #ffffff;
+        }
+
+        .landing-session-bar {
+            display: none;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            background-color: var(--cb-mint-soft);
+            border: 1px solid rgba(68, 117, 85, 0.24);
+            border-radius: 16px;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--cb-forest);
         }
 
         @media (max-width: 1024px) {
             .hero-container,
             .comparison-grid,
-            .flow-steps-grid,
+            .flow-steps-grid {
+                grid-template-columns: 1fr;
+                gap: 2.25rem;
+            }
+            .features-3col-grid,
+            .personas-bento-grid,
+            .testimonials-grid,
+            .footer-grid-4col {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+            .flow-horizontal-line { display: none; }
+            .landing-nav-links { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .landing-header {
+                padding: 0 1rem;
+                height: 4.35rem;
+            }
+            .hero-section {
+                padding-top: calc(4.35rem + 2rem);
+                padding-bottom: 3.25rem;
+            }
+            .hero-container {
+                padding: 0 1.15rem;
+                gap: 2rem;
+            }
+            .problem-solution-section,
+            .feature-grid-section,
+            .how-it-works-section,
+            .personas-section,
+            .testimonials-section,
+            .final-cta-section {
+                padding: 3.5rem 1.15rem;
+            }
+            .landing-footer {
+                padding: 3rem 1.15rem 5rem 1.15rem;
+            }
             .features-3col-grid,
             .personas-bento-grid,
             .testimonials-grid,
             .footer-grid-4col {
                 grid-template-columns: 1fr;
-                gap: 2rem;
+                gap: 1.25rem;
             }
-            .flow-horizontal-line { display: none; }
-            .landing-nav-links { display: none; }
+            .footer-bottom-bar {
+                padding-right: 0;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .mockup-grid-top {
+                grid-template-columns: 1fr;
+            }
+            .browser-mockup-body {
+                padding: 1.05rem;
+            }
+            .problem-card,
+            .solution-card,
+            .feature-white-card,
+            .persona-bento-card,
+            .asymmetric-testimonial-card,
+            .footer-canopy-card {
+                padding: 1.45rem;
+            }
+            .brand-title-main {
+                font-size: 1.05rem;
+                white-space: nowrap;
+            }
+            .header-cta-btn {
+                padding: 0.44rem 0.85rem;
+                font-size: 0.8rem;
+                white-space: nowrap;
+            }
+            .brand-title-sub {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -1044,17 +1155,40 @@
             </ul>
         </nav>
 
-        <!-- Right: Portal Login Button -->
-        <div style="display: flex; align-items: center; gap: 1rem;">
-            <a href="login.html" class="header-cta-btn">
-                <span>Login / Portal</span>
+        <!-- Right: Portal Login Button + Responsive Menu Toggle -->
+        <div style="display: flex; align-items: center; gap: 0.55rem;">
+            <a href="login.html" id="landing-header-cta" class="header-cta-btn">
+                <span id="landing-header-cta-label">Login / Portal</span>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     <polyline points="12 5 19 12 12 19"/>
                 </svg>
             </a>
+            <button type="button" class="cb-hamburger-btn" data-cb-drawer-toggle="landing-mobile-drawer" aria-label="Open navigation menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="4" y1="7" x2="20" y2="7"/>
+                    <line x1="4" y1="12" x2="20" y2="12"/>
+                    <line x1="4" y1="17" x2="20" y2="17"/>
+                </svg>
+            </button>
         </div>
     </header>
+
+    <!-- Frosted Botanical Mobile Drawer -->
+    <div id="landing-mobile-drawer" class="cb-mobile-drawer" style="--drawer-top: 4.35rem;" aria-hidden="true">
+        <div class="cb-mobile-drawer-links">
+            <a href="#features" class="cb-mobile-drawer-link">Features</a>
+            <a href="#solutions" class="cb-mobile-drawer-link">Solutions</a>
+            <a href="#how-it-works" class="cb-mobile-drawer-link">How It Works</a>
+            <a href="#personas" class="cb-mobile-drawer-link">Dedicated Portals</a>
+            <a href="#testimonials" class="cb-mobile-drawer-link">Testimonials</a>
+        </div>
+        <div class="cb-mobile-drawer-actions">
+            <a href="login.html?role=student" class="nb-btn nb-btn-sm nb-btn-primary">Student Login</a>
+            <a href="login.html?role=faculty" class="nb-btn nb-btn-sm nb-btn-wood">Faculty Login</a>
+            <a href="login.html?role=admin" class="nb-btn nb-btn-sm nb-btn-secondary">Admin Login</a>
+        </div>
+    </div>
 
     <!-- =======================================================================
          2. HERO SECTION
@@ -1082,10 +1216,17 @@
                     Bringing students, faculty, and campus admins together in one serene workspace &mdash; attendance rules, timetables, coursework, internal marks, and live institutional oversight synced smoothly.
                 </p>
 
+                <!-- Active Session Pill (shown dynamically when signed in) -->
+                <div id="landing-session-bar" class="landing-session-bar">
+                    <span class="cb-live-dot"></span>
+                    <span id="landing-session-text">Signed in</span>
+                    <a id="landing-session-btn" href="login.html" class="nb-btn nb-btn-sm nb-btn-primary">Open Portal &rarr;</a>
+                </div>
+
                 <!-- CTA Group -->
                 <div class="hero-cta-group">
-                    <a href="login.html" class="nb-btn nb-btn-primary nb-btn-lg">
-                        <span>Open Login Portal &rarr;</span>
+                    <a href="login.html" id="hero-primary-cta" class="nb-btn nb-btn-primary nb-btn-lg">
+                        <span id="hero-primary-cta-text">Open Login Portal &rarr;</span>
                     </a>
                     <a href="login.html?role=faculty" class="nb-btn nb-btn-wood nb-btn-lg">
                         <span>Faculty Portal</span>
@@ -1113,79 +1254,107 @@
                             <span class="browser-dot nb-dot-yellow"></span>
                             <span class="browser-dot nb-dot-green"></span>
                         </div>
-                        <div class="browser-address">
-                            https://bvimr.collegebuddy.edu/academic-portal
+                        <div id="showcase-address" class="browser-address">
+                            https://college-buddy.app/student.html
                         </div>
-                        <span class="nb-pill nb-pill-primary" style="font-size: 0.72rem; padding: 0.25rem 0.65rem;">
-                            Live State
+                        <span id="showcase-live-badge" class="nb-pill nb-pill-primary" style="font-size: 0.72rem; padding: 0.25rem 0.65rem;">
+                            Student Live
                         </span>
+                    </div>
+
+                    <!-- Interactive Role Showcase Tabs -->
+                    <div class="showcase-tabs-row" role="tablist" aria-label="Preview Portals">
+                        <button type="button" class="showcase-tab-btn active" data-showcase-tab="student" role="tab" aria-selected="true">Student View</button>
+                        <button type="button" class="showcase-tab-btn" data-showcase-tab="faculty" role="tab" aria-selected="false">Faculty View</button>
+                        <button type="button" class="showcase-tab-btn" data-showcase-tab="admin" role="tab" aria-selected="false">Admin View</button>
                     </div>
 
                     <!-- Showcase Body -->
                     <div class="browser-mockup-body">
-                        <!-- Top Row: Two Soft Sand Stat Cards -->
+                        <!-- Top Row: Two Dynamic Stat Cards -->
                         <div class="mockup-grid-top">
                             <div class="mockup-sage-card">
-                                <span style="font-size: 0.78rem; font-weight: 700; color: var(--cb-muted);">Avg. Attendance</span>
-                                <div class="mockup-stat-num">82.4%</div>
-                                <div style="font-family: var(--nb-font-body); font-weight: 600; font-size: 0.78rem; color: var(--cb-leaf);">
+                                <span id="showcase-left-label" style="font-size: 0.78rem; font-weight: 700; color: var(--cb-muted);">Current Attendance</span>
+                                <div id="showcase-left-val" class="mockup-stat-num">82.4%</div>
+                                <div id="showcase-left-sub" style="font-family: var(--nb-font-body); font-weight: 600; font-size: 0.78rem; color: var(--cb-leaf);">
                                     Safe Margin (75% Rule)
                                 </div>
                             </div>
 
                             <div class="mockup-charcoal-card">
-                                <span style="font-size: 0.78rem; font-weight: 700; color: var(--cb-muted);">Role Workspaces</span>
-                                <div class="mockup-stat-num" style="color: var(--cb-wood);">3 Portals</div>
-                                <div style="font-family: var(--nb-font-body); font-weight: 600; font-size: 0.78rem; color: var(--cb-muted);">
-                                    Student • Faculty • Admin
+                                <span id="showcase-right-label" style="font-size: 0.78rem; font-weight: 700; color: var(--cb-muted);">Next Schedule</span>
+                                <div id="showcase-right-val" class="mockup-stat-num" style="color: var(--cb-wood);">10:30 AM</div>
+                                <div id="showcase-right-sub" style="font-family: var(--nb-font-body); font-weight: 600; font-size: 0.78rem; color: var(--cb-muted);">
+                                    DBMS • Room B-204
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Academic Chart Area -->
+                        <!-- Interactive Simulator / Progression Area -->
                         <div class="mockup-chart-box">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
                                 <div>
-                                    <div style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1rem; color: var(--cb-forest);">
-                                        Academic Progression &amp; Grade Ledger
+                                    <div id="showcase-chart-title" style="font-family: var(--nb-font-heading); font-weight: 700; font-size: 1rem; color: var(--cb-forest);">
+                                        Interactive 75% Attendance Check
                                     </div>
-                                    <div style="font-size: 0.78rem; font-family: var(--nb-font-body); color: var(--cb-muted);">
-                                        BCA Cohort • Semester GPA Trends
+                                    <div id="showcase-chart-sub" style="font-size: 0.78rem; font-family: var(--nb-font-body); color: var(--cb-muted);">
+                                        Tap +1 Attend or +1 Miss to test your margin
                                     </div>
                                 </div>
-                                <span class="nb-pill nb-pill-sage">Avg SGPA: 8.72</span>
+                                <span id="showcase-chart-pill" class="nb-pill nb-pill-sage">Live Simulator</span>
                             </div>
 
-                            <div class="mockup-chart-bars">
-                                <div class="mockup-bar" style="height: 48%;" title="Sem 1: 8.40 SGPA"></div>
-                                <div class="mockup-bar" style="height: 65%;" title="Sem 2: 8.65 SGPA"></div>
-                                <div class="mockup-bar bar-sage" style="height: 82%;" title="Sem 3: 8.92 SGPA"></div>
-                                <div class="mockup-bar" style="height: 94%;" title="Sem 4 Projected: 8.90 SGPA"></div>
-                                <div class="mockup-bar bar-sage" style="height: 75%;" title="Internal Assessment"></div>
-                                <div class="mockup-bar" style="height: 88%;" title="Attendance Standing"></div>
+                            <!-- Interactive Mini Attendance Simulator (Student Tab) -->
+                            <div id="landing-mini-sim">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.45rem;">
+                                    <span>Attended: <strong id="sim-mini-att">28</strong> / <strong id="sim-mini-held">34</strong></span>
+                                    <span id="sim-mini-pct" style="font-family: var(--nb-font-mono); color: var(--cb-forest);">82.4%</span>
+                                </div>
+                                <div class="nb-progress" style="height: 0.75rem; margin-bottom: 0.65rem;">
+                                    <div id="sim-mini-bar" class="nb-progress-bar" style="width: 82.4%; background-color: var(--cb-leaf);"></div>
+                                </div>
+                                <div id="sim-mini-verdict" style="font-size: 0.8rem; font-weight: 700; color: var(--cb-forest); margin-bottom: 0.75rem;">
+                                    Safe above 75%: can skip up to 3 lectures.
+                                </div>
+                                <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                                    <button type="button" id="sim-mini-plus" class="nb-btn nb-btn-sm nb-btn-sage">+1 Attend</button>
+                                    <button type="button" id="sim-mini-miss" class="nb-btn nb-btn-sm nb-btn-secondary">+1 Miss</button>
+                                    <button type="button" id="sim-mini-reset" class="nb-btn nb-btn-sm nb-btn-outline">Reset</button>
+                                </div>
                             </div>
 
-                            <div style="display: flex; justify-content: space-between; font-family: var(--nb-font-mono); font-size: 0.7rem; margin-top: 0.45rem; color: var(--cb-muted);">
-                                <span>SEM 1</span>
-                                <span>SEM 2</span>
-                                <span>SEM 3</span>
-                                <span>SEM 4</span>
-                                <span>INTERNALS</span>
-                                <span>FINALS</span>
+                            <!-- Static Bars View (Faculty / Admin Tabs) -->
+                            <div id="showcase-static-bars" style="display: none;">
+                                <div class="mockup-chart-bars">
+                                    <div class="mockup-bar" style="height: 48%;" title="Mon"></div>
+                                    <div class="mockup-bar" style="height: 65%;" title="Tue"></div>
+                                    <div class="mockup-bar bar-sage" style="height: 82%;" title="Wed"></div>
+                                    <div class="mockup-bar" style="height: 94%;" title="Thu"></div>
+                                    <div class="mockup-bar bar-sage" style="height: 75%;" title="Fri"></div>
+                                    <div class="mockup-bar" style="height: 88%;" title="Sat"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-family: var(--nb-font-mono); font-size: 0.7rem; margin-top: 0.45rem; color: var(--cb-muted);">
+                                    <span>MON</span>
+                                    <span>TUE</span>
+                                    <span>WED</span>
+                                    <span>THU</span>
+                                    <span>FRI</span>
+                                    <span>SAT</span>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Soft Mint Access Strip (matching screenshot) -->
-                        <div style="background-color: var(--cb-mint-soft); border: 1px solid rgba(68, 117, 85, 0.20); border-radius: 14px; padding: 0.85rem 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                        <!-- Soft Mint Access Strip -->
+                        <div style="background-color: var(--cb-mint-soft); border: 1px solid rgba(68, 117, 85, 0.20); border-radius: 14px; padding: 0.85rem 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
                             <div>
-                                <div style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.88rem; color: var(--cb-forest);">
-                                    Instant Portal Access
+                                <div id="showcase-cta-title" style="font-family: var(--nb-font-body); font-weight: 700; font-size: 0.88rem; color: var(--cb-forest);">
+                                    Instant Student Access
                                 </div>
-                                <div style="font-size: 0.76rem; color: var(--cb-muted);">
-                                    Jump cleanly into your live dashboard
+                                <div id="showcase-cta-sub" style="font-size: 0.76rem; color: var(--cb-muted);">
+                                    Attendance, timetable, notes &amp; marks ledger
                                 </div>
                             </div>
-                            <a href="login.html?role=student" class="nb-btn nb-btn-sage nb-btn-sm" style="text-decoration: none;">Open Student</a>
+                            <a id="showcase-cta-link" href="login.html?role=student" class="nb-btn nb-btn-sage nb-btn-sm" style="text-decoration: none;">Open Student</a>
                         </div>
                     </div>
                 </div>
@@ -1831,6 +2000,10 @@
         </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="env.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="landing.js"></script>
     <script src="bird-theme.js"></script>
 </body>
 </html>
