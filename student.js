@@ -816,7 +816,7 @@
     const rows = studentState.marksRows.filter((m) => filterSubj === 'all' || String(m.subject_id) === filterSubj);
 
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 2rem;">${studentState.marksRows.length === 0 ? 'No marks have been entered by faculty yet.' : 'No marks found for the selected subject.'}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 2rem;">${studentState.marksRows.length === 0 ? 'No marks have been entered by faculty yet.' : 'No marks found for the selected subject.'}</td></tr>`;
       return;
     }
 
@@ -827,12 +827,12 @@
       const g = getUgcGrade(pct);
       return `
         <tr>
-          <td><span class="subject-code-tag">${escapeHtml(m.subjects?.code || 'SUB')}</span></td>
-          <td><strong>${escapeHtml(m.subjects?.name || 'Subject')}</strong></td>
+          <td>
+            <span class="subject-code-tag">${escapeHtml(m.subjects?.code || 'SUB')}</span>
+            <div style="font-weight: 700; margin-top: 0.15rem;">${escapeHtml(m.subjects?.name || 'Subject')}</div>
+          </td>
           <td>${escapeHtml(m.exam_type)}</td>
-          <td><strong>${obt}</strong></td>
-          <td>${max}</td>
-          <td><strong>${pct.toFixed(1)}%</strong></td>
+          <td><strong>${obt}</strong> / ${max} <span style="font-size: 0.8rem; color: #52525b;">(${pct.toFixed(1)}%)</span></td>
           <td><span class="nb-pill ${g.pill}">${g.grade} (${g.label})</span></td>
           <td>${escapeHtml(m.remarks || '—')}</td>
         </tr>

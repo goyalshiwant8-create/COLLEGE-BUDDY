@@ -65,16 +65,25 @@
         return null;
       }
 
-      // Wire sign-out buttons cleanly
-      document.querySelectorAll('[data-auth-signout]').forEach((btn) => {
+      // Wire sign-out buttons cleanly. Both the legacy data attribute and the
+      // .js-logout-btn class used across the console pages are supported.
+      document.querySelectorAll('[data-auth-signout], .js-logout-btn').forEach((btn) => {
+        if (btn.dataset.authSignoutBound === '1') return;
+        btn.dataset.authSignoutBound = '1';
+
         btn.addEventListener('click', async (e) => {
           e.preventDefault();
+          const originalHtml = btn.innerHTML;
+          btn.disabled = true;
           try {
             await client.auth.signOut();
           } catch (_) {
             // Ignore signOut network errors on redirect
           }
           window.location.href = 'login.html?role=' + encodeURIComponent(expectedRole);
+          // Restore if navigation is blocked (e.g. beforeunload cancellation)
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
         });
       });
 

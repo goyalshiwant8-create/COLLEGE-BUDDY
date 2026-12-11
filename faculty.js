@@ -751,11 +751,11 @@
 
         return `
           <tr>
-            <td><strong>${escapeHtml(student.roll_number)}</strong></td>
             <td>
               <div style="font-weight: 700;">${escapeHtml(student.full_name)}</div>
               <div style="font-size: 0.72rem; color: #52525b;">ERP: ${escapeHtml(student.erp_id)} ${isSavedInDb ? '• Saved' : '• Unsaved'}</div>
             </td>
+            <td><strong>${escapeHtml(student.roll_number)}</strong></td>
             <td>
               <span class="nb-badge ${pctBadgeClass}">${term.pct}% (${term.present}/${term.count})</span>
             </td>
@@ -966,14 +966,14 @@
     if (!tbody) return;
 
     if (!subjectId || !state.subjectById.has(subjectId)) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No assigned subject selected.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem;">No assigned subject selected.</td></tr>';
       updateMarksKPIs([], maxMarks);
       return;
     }
 
     const roster = getRosterForSubject(subjectId);
     if (roster.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No students enrolled in this class section yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem;">No students enrolled in this class section yet.</td></tr>';
       updateMarksKPIs([], maxMarks);
       return;
     }
@@ -986,7 +986,7 @@
       : roster;
 
     if (filteredRoster.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No students match your search filter.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem;">No students match your search filter.</td></tr>';
       updateMarksKPIs(roster, maxMarks);
       return;
     }
@@ -997,8 +997,8 @@
         const grade = computeGradeInfo(draft.marks_obtained, maxMarks);
         return `
           <tr>
-            <td><strong>${escapeHtml(student.roll_number)}</strong></td>
             <td><strong>${escapeHtml(student.full_name)}</strong></td>
+            <td><strong>${escapeHtml(student.roll_number)}</strong></td>
             <td style="text-align: center;">
               <input
                 type="number"
@@ -1012,7 +1012,12 @@
               >
             </td>
             <td style="text-align: center; font-weight: 700;" class="marks-max-col">${escapeHtml(maxMarks)}</td>
-            <td style="text-align: center; font-weight: 800;" id="marks-pct-${escapeHtml(student.student_id)}">${grade.pct !== null ? grade.pct + '%' : '--'}</td>
+            <td style="text-align: center;">
+              <strong id="marks-pct-${escapeHtml(student.student_id)}">${grade.pct !== null ? grade.pct + '%' : '--'}</strong>
+              <div id="marks-grade-${escapeHtml(student.student_id)}" style="margin-top: 0.25rem;">
+                <span class="nb-badge ${grade.badgeClass}">${escapeHtml(grade.label)}</span>
+              </div>
+            </td>
             <td>
               <input
                 type="text"
@@ -1022,9 +1027,6 @@
                 value="${escapeHtml(draft.remarks)}"
                 oninput="updateMarksDraftCell('${escapeHtml(student.student_id)}', 'remarks', this.value)"
               >
-            </td>
-            <td style="text-align: center;" id="marks-grade-${escapeHtml(student.student_id)}">
-              <span class="nb-badge ${grade.badgeClass}">${escapeHtml(grade.label)}</span>
             </td>
           </tr>
         `;

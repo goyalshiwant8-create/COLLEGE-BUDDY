@@ -58,6 +58,12 @@
     });
   }
 
+  function formatStatusLabel(value) {
+    const raw = String(value || 'Pending').trim();
+    if (!raw) return 'Pending';
+    return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+  }
+
   function addSystemLog(tag, message) {
     const now = new Date().toLocaleTimeString('en-IN', { hour12: false });
     state.logs.unshift({ time: now, tag, message });
@@ -314,7 +320,7 @@
       rating: Math.max(0, Math.min(5, Number(row.rating) || 0)),
       category: row.category || row.feature || 'General',
       opinion: row.message || row.comment || row.opinion || '',
-      status: row.status || 'Pending',
+      status: formatStatusLabel(row.status),
       admin_reply: row.admin_reply || '',
       created_at: row.created_at
     };
@@ -352,7 +358,8 @@
     return state.feedback.filter((item) => {
       if (state.activeFilter === '5-star' && item.rating !== 5) return false;
       if (state.activeFilter === 'critical' && item.rating > 2) return false;
-      if (state.activeFilter === 'pending' && item.status.toLowerCase() === 'resolved') return false;
+      if (state.activeFilter === 'pending' && item.status.toLowerCase() !== 'pending') return false;
+      if (state.activeFilter === 'reviewed' && item.status.toLowerCase() !== 'reviewed') return false;
       if (state.activeFilter === 'resolved' && item.status.toLowerCase() !== 'resolved') return false;
 
       if (state.searchQuery) {
@@ -408,7 +415,7 @@
             </td>
             <td>
               <span class="nb-badge ${badgeCls}">${escapeHtml(item.status)}</span>
-              <div style="font-size: 0.72rem; color: #52525b; margin-top: 0.25rem;">${escapeHtml(formatDateTime(item.created_at))}</div>
+              <div style="font-size: 0.72rem; color: #52525b; margin-top: 0.25rem; white-space: nowrap;">${escapeHtml(formatDateTime(item.created_at))}</div>
             </td>
             <td style="text-align: right;">
               <button type="button" class="nb-btn nb-btn-sm nb-btn-primary" onclick="openFeedbackModal('${escapeHtml(String(item.id))}')">
@@ -453,21 +460,22 @@
 
   async function handleQuickFeedbackStatus(newStatus) {
     if (!state.selectedFeedbackId) return;
+    const statusLabel = formatStatusLabel(newStatus);
     try {
       const { error } = await authCtx.client
         .from('feedback')
-        .update({ status: newStatus })
+        .update({ status: statusLabel })
         .eq('id', state.selectedFeedbackId);
 
       if (error) throw error;
 
-      state.modalTargetStatus = newStatus;
+      state.modalTargetStatus = statusLabel;
       const idx = state.feedback.findIndex((f) => String(f.id) === String(state.selectedFeedbackId));
-      if (idx !== -1) state.feedback[idx].status = newStatus;
-      document.getElementById('modal-status-pill').textContent = newStatus;
+      if (idx !== -1) state.feedback[idx].status = statusLabel;
+      document.getElementById('modal-status-pill').textContent = statusLabel;
       renderFeedbackTable();
-      addSystemLog('FEEDBACK', `Updated feedback #${state.selectedFeedbackId} status to ${newStatus}.`);
-      showToast(`Feedback status updated to ${newStatus}.`, 'success');
+      addSystemLog('FEEDBACK', `Updated feedback #${state.selectedFeedbackId} status to ${statusLabel}.`);
+      showToast(`Feedback status updated to ${statusLabel}.`, 'success');
     } catch (err) {
       console.error('Feedback status error:', err);
       showToast('Failed to update feedback status: ' + (err.message || 'RLS/Schema error'), 'error');
@@ -480,7 +488,7 @@
 
     try {
       const updates = {
-        status: state.modalTargetStatus || (reply ? 'Resolved' : 'Reviewed')
+        status: formatStatusLabel(state.modalTargetStatus || (reply ? 'Resolved' : 'Reviewed'))
       };
       if (state.feedbackHasAdminReply) {
         updates.admin_reply = reply;
@@ -611,7 +619,7 @@
       : allStudents;
 
     if (students.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:1.5rem;">${allStudents.length === 0 ? 'No student profiles found. Click "Add Student" to create one.' : 'No students match your search filter.'}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:1.5rem;">${allStudents.length === 0 ? 'No student profiles found. Click "Add Student" to create one.' : 'No students match your search filter.'}</td></tr>`;
       return;
     }
 
@@ -636,8 +644,8 @@
 
         const enrollControl = availableClasses.length > 0
           ? `
-            <div style="display:flex; gap:0.35rem; margin-top:0.35rem; align-items:center;">
-              <select id="enroll-select-${escapeHtml(student.id)}" class="nb-select" style="padding:0.25rem 0.5rem; font-size:0.78rem; min-width:130px; margin:0;">
+            <div style="display:flex; gap:0.35rem; margin-top:0.35rem; align-items:center; flex-wrap:wrap;">
+              <select id="enroll-select-${escapeHtml(student.id)}" class="nb-select" style="padding:0.25rem 0.5rem; font-size:0.78rem; min-width:130px; width:auto; flex:1 1 140px; margin:0; max-width:100%;">
                 ${availableClasses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(getClassDisplayLabel(c))}</option>`).join('')}
               </select>
               <button type="button" class="nb-btn nb-btn-sm nb-btn-primary" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="enrollStudentInClass('${escapeHtml(student.id)}')">Enroll</button>
@@ -647,21 +655,26 @@
 
         return `
           <tr>
-            <td><strong>${escapeHtml(student.erp_id || '--')}</strong></td>
-            <td><strong>${escapeHtml(student.full_name || 'Student')}</strong></td>
-            <td>${escapeHtml(student.email || '--')}</td>
-            <td>${enrPills}${enrollControl}</td>
             <td>
-              <select class="nb-select" style="padding:0.3rem 0.5rem; font-size:0.8rem; width:115px; margin:0;" onchange="changeUserRole('${escapeHtml(student.id)}', this.value, 'student')">
+              <strong>${escapeHtml(student.full_name || 'Student')}</strong>
+              <div style="font-size:0.75rem; color:#52525b;">ERP: ${escapeHtml(student.erp_id || '--')}</div>
+            </td>
+            <td>
+              <div style="font-size:0.82rem;">${escapeHtml(student.email || '--')}</div>
+              <select class="nb-select" style="padding:0.3rem 0.5rem; font-size:0.8rem; max-width:130px; margin:0.35rem 0 0;" onchange="changeUserRole('${escapeHtml(student.id)}', this.value, 'student')">
                 <option value="student" selected>student</option>
                 <option value="faculty">faculty</option>
                 <option value="admin">admin</option>
               </select>
             </td>
-            <td style="text-align: right;">
-              <button type="button" class="nb-btn nb-btn-sm nb-btn-danger" onclick="deleteProfileRecord('${escapeHtml(student.id)}', '${escapeHtml(student.full_name || student.email || 'user')}')">
-                Delete
-              </button>
+            <td>${enrPills}</td>
+            <td>
+              ${enrollControl}
+              <div style="margin-top:0.4rem;">
+                <button type="button" class="nb-btn nb-btn-sm nb-btn-danger" onclick="deleteProfileRecord('${escapeHtml(student.id)}', '${escapeHtml(student.full_name || student.email || 'user')}')">
+                  Delete
+                </button>
+              </div>
             </td>
           </tr>
         `;
@@ -691,7 +704,7 @@
       : allStaff;
 
     if (staff.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem;">${allStaff.length === 0 ? 'No faculty or admin profiles found.' : 'No faculty or admin profiles match your search filter.'}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:1.5rem;">${allStaff.length === 0 ? 'No faculty or admin profiles found.' : 'No faculty or admin profiles match your search filter.'}</td></tr>`;
       return;
     }
 
@@ -718,8 +731,8 @@
         const assignControl = member.role === 'faculty'
           ? (availableSubjs.length > 0
               ? `
-                <div style="display:flex; gap:0.35rem; align-items:center;">
-                  <select id="assign-subj-select-${escapeHtml(member.id)}" class="nb-select" style="padding:0.25rem 0.5rem; font-size:0.78rem; min-width:150px; margin:0;">
+                <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+                  <select id="assign-subj-select-${escapeHtml(member.id)}" class="nb-select" style="padding:0.25rem 0.5rem; font-size:0.78rem; min-width:150px; width:auto; flex:1 1 160px; margin:0; max-width:100%;">
                     ${availableSubjs.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(getSubjectDisplayLabel(s))}</option>`).join('')}
                   </select>
                   <button type="button" class="nb-btn nb-btn-sm nb-btn-sage" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="assignSubjectToFaculty('${escapeHtml(member.id)}')">Assign</button>
@@ -731,7 +744,7 @@
         const roleSelect = isSelf
           ? `<span class="nb-badge nb-badge-dark">admin (You)</span>`
           : `
-            <select class="nb-select" style="padding:0.3rem 0.5rem; font-size:0.8rem; width:115px; margin:0;" onchange="changeUserRole('${escapeHtml(member.id)}', this.value, '${escapeHtml(member.role)}')">
+            <select class="nb-select" style="padding:0.3rem 0.5rem; font-size:0.8rem; max-width:130px; margin:0.35rem 0 0;" onchange="changeUserRole('${escapeHtml(member.id)}', this.value, '${escapeHtml(member.role)}')">
               <option value="student" ${member.role === 'student' ? 'selected' : ''}>student</option>
               <option value="faculty" ${member.role === 'faculty' ? 'selected' : ''}>faculty</option>
               <option value="admin" ${member.role === 'admin' ? 'selected' : ''}>admin</option>
@@ -744,13 +757,19 @@
 
         return `
           <tr>
-            <td><strong>${escapeHtml(member.erp_id || '--')}</strong></td>
-            <td><strong>${escapeHtml(member.full_name || 'Staff Member')}</strong></td>
-            <td>${escapeHtml(member.email || '--')}</td>
+            <td>
+              <strong>${escapeHtml(member.full_name || 'Staff Member')}</strong>
+              <div style="font-size:0.75rem; color:#52525b;">ERP: ${escapeHtml(member.erp_id || '--')}</div>
+            </td>
+            <td>
+              <div style="font-size:0.82rem;">${escapeHtml(member.email || '--')}</div>
+              ${roleSelect}
+            </td>
             <td>${subjPills}</td>
-            <td>${assignControl}</td>
-            <td>${roleSelect}</td>
-            <td style="text-align: right;">${deleteBtn}</td>
+            <td>
+              ${assignControl}
+              <div style="margin-top:0.4rem;">${deleteBtn}</div>
+            </td>
           </tr>
         `;
       })

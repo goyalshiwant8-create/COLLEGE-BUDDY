@@ -93,6 +93,14 @@
             box-shadow: var(--nb-shadow-sm);
         }
 
+        .calc-result-banner {
+            border: 1px solid var(--bp-border);
+            border-radius: 10px;
+            padding: 1rem 1.15rem;
+            box-shadow: var(--nb-shadow-xs);
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
         .day-tab {
             padding: 0.45rem 0.9rem;
             border-radius: 8px;
@@ -159,7 +167,7 @@
             <button type="button" id="btn-student-refresh" class="nb-btn nb-btn-dark nb-btn-sm bp-hide-xs" style="border-color: rgba(255,255,255,0.16);">Sync Data</button>
 
             <div style="position: relative;">
-                <button type="button" id="bp-account-trigger" class="bp-account-btn" aria-expanded="false" aria-haspopup="true">
+                <button type="button" id="bp-account-trigger" class="bp-account-btn" aria-expanded="false" aria-haspopup="true" aria-label="Open account menu">
                     <span id="student-avatar-initials" class="bp-avatar">ST</span>
                     <span id="header-student-name" class="bp-account-name-text">Loading...</span>
                     <span id="header-student-program" style="display: none;"></span>
@@ -582,5 +590,6 @@
     <script src="auth-guard.js"></script>
     <script src="console-ui.js"></script>
     <script src="student.js"></script>
+    <script src="responsive-tables.js"></script>
 </body>
 </html>

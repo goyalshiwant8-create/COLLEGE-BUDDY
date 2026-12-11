@@ -259,9 +259,159 @@
         sessionBtn.textContent = 'Open ' + target.label + ' →';
         sessionBar.style.display = 'inline-flex';
       }
+
+      var feedbackName = document.getElementById('feedback-name');
+      if (feedbackName && !feedbackName.value && profRes.data.full_name) {
+        feedbackName.value = profRes.data.full_name;
+      }
     } catch (_) {
       // Ignore network/config errors cleanly on public landing page
     }
+  }
+
+  function getPublicFeedbackClient() {
+    var cfg = window.SUPABASE_CONFIG || {};
+    var env = window.__COLLEGE_BUDDY_ENV__ || window.ENV || {};
+    var url = cfg.url || env.SUPABASE_URL || env.VITE_SUPABASE_URL;
+    var key = cfg.anonKey || env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+
+    if (!url || !key || !window.supabase || typeof window.supabase.createClient !== 'function') {
+      return null;
+    }
+
+    try {
+      if (!window._cbPublicFeedbackClient) {
+        window._cbPublicFeedbackClient = window.supabase.createClient(
+          String(url).trim(),
+          String(key).trim(),
+          {
+            auth: {
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false
+            }
+          }
+        );
+      }
+      return window._cbPublicFeedbackClient;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function initLandingFeedback() {
+    var form = document.getElementById('landing-feedback-form');
+    if (!form) return;
+
+    var ratingInputs = form.querySelectorAll('input[name="feedback-rating"]');
+    var ratingHint = document.getElementById('feedback-rating-hint');
+    var nameInput = document.getElementById('feedback-name');
+    var categoryInput = document.getElementById('feedback-category');
+    var messageInput = document.getElementById('feedback-message');
+    var charCount = document.getElementById('feedback-char-count');
+    var statusEl = document.getElementById('feedback-submit-status');
+    var submitBtn = document.getElementById('feedback-submit-btn');
+
+    if (charCount && messageInput) {
+      var syncCount = function () {
+        charCount.textContent = messageInput.value.length + ' / 800';
+      };
+      messageInput.addEventListener('input', syncCount);
+      syncCount();
+    }
+
+    ratingInputs.forEach(function (input) {
+      input.addEventListener('change', function () {
+        if (ratingHint && input.value) {
+          ratingHint.textContent = input.value + ' of 5 stars selected.';
+        }
+      });
+    });
+
+    function setStatus(type, text) {
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.className = 'nb-alert bp-feedback-status ' + (type === 'success' ? 'nb-alert-success' : 'nb-alert-danger');
+      statusEl.textContent = text;
+    }
+
+    function clearStatus() {
+      if (!statusEl) return;
+      statusEl.hidden = true;
+      statusEl.textContent = '';
+    }
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      clearStatus();
+
+      var checked = form.querySelector('input[name="feedback-rating"]:checked');
+      var rating = checked ? Number(checked.value) : 0;
+      var category = categoryInput ? categoryInput.value : 'Portal Experience';
+      var message = messageInput ? messageInput.value.trim() : '';
+      var studentName = nameInput ? nameInput.value.trim() : '';
+
+      if (!rating) {
+        setStatus('error', 'Please choose a star rating before submitting.');
+        if (ratingHint) ratingHint.textContent = 'Tap a star to rate your experience.';
+        var firstStar = form.querySelector('input[name="feedback-rating"]');
+        if (firstStar) firstStar.focus();
+        return;
+      }
+      if (message.length < 5) {
+        setStatus('error', 'Please add a few words of feedback (at least 5 characters).');
+        if (messageInput) messageInput.focus();
+        return;
+      }
+
+      var client = getPublicFeedbackClient();
+      if (!client) {
+        setStatus('error', 'Feedback could not connect to Supabase. Please try again later.');
+        return;
+      }
+
+      var payload = {
+        student_name: studentName || 'Anonymous Student',
+        rating: rating,
+        feature: category,
+        message: message
+      };
+
+      var originalLabel = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting Feedback...';
+      }
+
+      try {
+        var result = await client.from('feedback').insert([payload]);
+
+        // If the browser still carries a signed-in session on the default client,
+        // retry once with the shared client so authenticated workspace users are not blocked.
+        if (result.error && /row-level security|permission|policy/i.test(String(result.error.message || ''))) {
+          var sharedClient = typeof window.getSupabaseClient === 'function' ? window.getSupabaseClient() : null;
+          if (sharedClient && sharedClient !== client) {
+            result = await sharedClient.from('feedback').insert([payload]);
+          }
+        }
+
+        if (result.error) throw result.error;
+
+        form.reset();
+        if (categoryInput) categoryInput.value = 'Portal Experience';
+        if (charCount && messageInput) charCount.textContent = messageInput.value.length + ' / 800';
+        if (ratingHint) ratingHint.textContent = 'Tap a star to rate your experience.';
+        setStatus('success', 'Thank you! Your feedback is now in the campus review queue.');
+      } catch (err) {
+        console.error('Campus feedback submission failed:', err);
+        setStatus('error', 'We could not save your feedback right now. Please try again in a moment.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
+        }
+      }
+    });
   }
 
   function initLandingFaq() {
@@ -295,6 +445,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     initHeroShowcase();
     initMiniAttendanceSimulator();
+    initLandingFeedback();
     initLandingFaq();
     detectActiveSession();
   });

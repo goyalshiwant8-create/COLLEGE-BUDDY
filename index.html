@@ -214,12 +214,14 @@
             justify-content: space-between;
             gap: 0.75rem;
             border-bottom: 1px solid #1e293b;
+            min-width: 0;
         }
 
         .bp-showcase-dots {
             display: flex;
             align-items: center;
             gap: 0.35rem;
+            flex-shrink: 0;
         }
 
         .bp-showcase-dots span {
@@ -239,7 +241,13 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            flex: 1 1 auto;
+            min-width: 0;
             max-width: 240px;
+        }
+
+        .bp-showcase-topbar > .nb-badge {
+            flex-shrink: 0;
         }
 
         .bp-showcase-body {
@@ -319,6 +327,25 @@
             border: 1px solid var(--bp-border);
             border-radius: 8px;
             padding: 0.9rem;
+        }
+
+        .bp-showcase-sim-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.65rem;
+        }
+
+        .bp-showcase-sim-head > div {
+            flex: 1 1 110px;
+            min-width: 0;
+        }
+
+        .bp-showcase-sim-head #showcase-chart-pill {
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         /* 4. Sections */
@@ -429,7 +456,8 @@
             }
             .bp-showcase-rail {
                 flex-direction: row;
-                overflow-x: auto;
+                flex-wrap: wrap;
+                overflow-x: visible;
                 border-right: 0;
                 border-bottom: 1px solid #1e293b;
             }
@@ -437,8 +465,13 @@
                 display: none;
             }
             .bp-showcase-tab {
-                white-space: nowrap;
+                white-space: normal;
                 width: auto;
+                flex: 1 1 90px;
+                justify-content: center;
+                text-align: center;
+                padding: 0.5rem 0.45rem;
+                font-size: 0.76rem;
             }
             .bp-showcase-kpis,
             .bp-hero-metrics,
@@ -449,6 +482,142 @@
             }
             .bp-section {
                 padding: 2.5rem 1rem;
+            }
+        }
+
+        /* 9. Campus Feedback */
+        .bp-feedback-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .bp-feedback-copy {
+            padding-top: 0.35rem;
+        }
+
+        .bp-feedback-points {
+            list-style: none;
+            margin: 1.25rem 0 0;
+            padding: 0;
+            display: grid;
+            gap: 0.7rem;
+        }
+
+        .bp-feedback-points li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            font-size: 0.88rem;
+            color: var(--bp-muted);
+        }
+
+        .bp-feedback-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--bp-brand-soft);
+            color: var(--bp-brand);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .bp-feedback-card {
+            padding: 1.5rem;
+        }
+
+        .bp-star-input {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.15rem;
+        }
+
+        .bp-star-input input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        .bp-star-input label {
+            font-size: 1.75rem;
+            line-height: 1;
+            color: #cbd5e1;
+            cursor: pointer;
+            padding: 0 0.12rem;
+            transition: color 0.14s ease, transform 0.14s ease;
+        }
+
+        .bp-star-input:hover label {
+            color: #cbd5e1;
+        }
+
+        .bp-star-input input:checked ~ label,
+        .bp-star-input label:hover,
+        .bp-star-input label:hover ~ label {
+            color: #f59e0b;
+        }
+
+        .bp-star-input label:hover {
+            transform: translateY(-1px);
+        }
+
+        .bp-star-input input:focus-visible + label {
+            outline: 2px solid var(--bp-brand);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        .bp-rating-hint {
+            font-size: 0.75rem;
+            color: var(--bp-muted);
+            margin-top: 0.3rem;
+        }
+
+        .bp-feedback-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 0.85rem;
+        }
+
+        .bp-feedback-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.35rem 1rem;
+            font-size: 0.72rem;
+            color: var(--bp-muted);
+            margin-top: 0.35rem;
+        }
+
+        .bp-feedback-status {
+            margin: 0 0 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .bp-feedback-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+            .bp-feedback-card {
+                padding: 1.15rem;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .bp-feedback-two-col {
+                grid-template-columns: 1fr;
+            }
+            .bp-star-input label {
+                font-size: 1.95rem;
             }
         }
     </style>
@@ -475,6 +644,7 @@
                 <li><a href="#features">Modules</a></li>
                 <li><a href="#portals">Role Consoles</a></li>
                 <li><a href="#how-it-works">Workflow</a></li>
+                <li><a href="#feedback">Feedback</a></li>
                 <li><a href="#faq">Support FAQ</a></li>
             </ul>
         </nav>
@@ -499,6 +669,7 @@
             <a href="#features" class="cb-mobile-drawer-link">Academic Modules</a>
             <a href="#portals" class="cb-mobile-drawer-link">Role Consoles (Student / Faculty / Admin)</a>
             <a href="#how-it-works" class="cb-mobile-drawer-link">Console Workflow</a>
+            <a href="#feedback" class="cb-mobile-drawer-link">Share Campus Feedback</a>
             <a href="#faq" class="cb-mobile-drawer-link">Questions & Help</a>
         </div>
         <div class="cb-mobile-drawer-actions">
@@ -584,7 +755,7 @@
                         </div>
 
                         <div class="bp-showcase-sim-card">
-                            <div class="nb-flex nb-justify-between nb-items-center nb-gap-2" style="margin-bottom: 0.65rem;">
+                            <div class="bp-showcase-sim-head">
                                 <div>
                                     <div id="showcase-chart-title" class="nb-text-sm nb-text-bold">Interactive 75% Attendance Check</div>
                                     <div id="showcase-chart-sub" class="nb-text-xs nb-text-muted">Tap +1 Attend or +1 Miss to test your margin</div>
@@ -772,6 +943,91 @@
                 <div class="nb-accordion-body" hidden>
                     Yes. All Supabase course-materials bucket uploads, external Google Drive resource links, CSV exports, attendance saving, marks grading, and admin provisioning work identically.
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Campus Feedback -->
+    <section id="feedback" class="bp-section" style="padding-top: 0;">
+        <div class="bp-feedback-grid">
+            <div class="bp-feedback-copy">
+                <div class="bp-page-eyebrow">Campus Feedback</div>
+                <h2 class="nb-h2">Help Shape the Next Campus Release</h2>
+                <p class="nb-text-sm nb-text-muted nb-mt-1">
+                    Tell the admin team what is working and what needs attention. Every submission lands in the live Feedback Manager for review and resolution.
+                </p>
+
+                <ul class="bp-feedback-points">
+                    <li>
+                        <span class="bp-feedback-check" aria-hidden="true">✓</span>
+                        <span>Ratings and comments are stored securely in the campus Supabase workspace.</span>
+                    </li>
+                    <li>
+                        <span class="bp-feedback-check" aria-hidden="true">✓</span>
+                        <span>Name is optional — anonymous submissions are welcome and reviewed the same way.</span>
+                    </li>
+                    <li>
+                        <span class="bp-feedback-check" aria-hidden="true">✓</span>
+                        <span>Admins can tag each item as Pending, Reviewed, or Resolved and export the full audit as CSV.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nb-card bp-feedback-card">
+                <form id="landing-feedback-form" novalidate>
+                    <div class="nb-form-group">
+                        <label class="nb-label" id="feedback-rating-label">How would you rate College Buddy? *</label>
+                        <div class="bp-star-input" role="radiogroup" aria-labelledby="feedback-rating-label">
+                            <input type="radio" name="feedback-rating" id="feedback-rate-5" value="5">
+                            <label for="feedback-rate-5" aria-label="5 stars" title="5 stars">★</label>
+                            <input type="radio" name="feedback-rating" id="feedback-rate-4" value="4">
+                            <label for="feedback-rate-4" aria-label="4 stars" title="4 stars">★</label>
+                            <input type="radio" name="feedback-rating" id="feedback-rate-3" value="3">
+                            <label for="feedback-rate-3" aria-label="3 stars" title="3 stars">★</label>
+                            <input type="radio" name="feedback-rating" id="feedback-rate-2" value="2">
+                            <label for="feedback-rate-2" aria-label="2 stars" title="2 stars">★</label>
+                            <input type="radio" name="feedback-rating" id="feedback-rate-1" value="1">
+                            <label for="feedback-rate-1" aria-label="1 star" title="1 star">★</label>
+                        </div>
+                        <div id="feedback-rating-hint" class="bp-rating-hint">Tap a star to rate your experience.</div>
+                    </div>
+
+                    <div class="bp-feedback-two-col">
+                        <div class="nb-form-group">
+                            <label for="feedback-name" class="nb-label">Your Name (optional)</label>
+                            <input type="text" id="feedback-name" class="nb-input" maxlength="80" autocomplete="name" placeholder="Anonymous Student">
+                        </div>
+                        <div class="nb-form-group">
+                            <label for="feedback-category" class="nb-label">Topic *</label>
+                            <select id="feedback-category" class="nb-select" required>
+                                <option value="Portal Experience" selected>Portal Experience</option>
+                                <option value="Academics">Academics</option>
+                                <option value="Attendance">Attendance</option>
+                                <option value="Timetable">Timetable</option>
+                                <option value="Assignments &amp; Notes">Assignments &amp; Notes</option>
+                                <option value="Marks &amp; Exams">Marks &amp; Exams</option>
+                                <option value="Faculty Support">Faculty Support</option>
+                                <option value="Facilities">Facilities</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="nb-form-group">
+                        <label for="feedback-message" class="nb-label">Your Feedback *</label>
+                        <textarea id="feedback-message" class="nb-textarea" rows="4" maxlength="800" required placeholder="Share a suggestion, report an issue, or tell us what to build next..."></textarea>
+                        <div class="bp-feedback-meta">
+                            <span id="feedback-char-count">0 / 800</span>
+                            <span>Reviewed by the campus admin team</span>
+                        </div>
+                    </div>
+
+                    <div id="feedback-submit-status" class="nb-alert bp-feedback-status" role="status" aria-live="polite" hidden></div>
+
+                    <button type="submit" id="feedback-submit-btn" class="nb-btn nb-btn-primary nb-btn-block">
+                        Submit Feedback →
+                    </button>
+                </form>
             </div>
         </div>
     </section>
