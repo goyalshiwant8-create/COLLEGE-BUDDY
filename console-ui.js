@@ -196,6 +196,10 @@
       accTrigger.addEventListener('click', function (e) {
         e.stopPropagation();
         var open = !accMenu.classList.contains('is-open');
+        if (open && window.CollegeBuddyNotifications &&
+            typeof window.CollegeBuddyNotifications.closePanel === 'function') {
+          window.CollegeBuddyNotifications.closePanel();
+        }
         accMenu.classList.toggle('is-open', open);
         accMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
         accTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -269,7 +273,8 @@
     switchView: switchView,
     goBack: goBack,
     getActiveView: function () { return activeViewId; },
-    closeMobileSidebar: closeMobileSidebar
+    closeMobileSidebar: closeMobileSidebar,
+    closeAccountMenu: closeAccountMenu
   };
 
   function bootstrap() {

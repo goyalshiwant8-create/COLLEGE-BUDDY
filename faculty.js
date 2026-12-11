@@ -190,6 +190,10 @@
     authCtx = await window.CollegeBuddyAuth.requireRole('faculty');
     if (!authCtx) return;
 
+    if (window.CollegeBuddyNotifications) {
+      window.CollegeBuddyNotifications.init(authCtx);
+    }
+
     renderFacultyIdentity();
 
     const dateInput = document.getElementById('attendance-date-input');
@@ -242,6 +246,9 @@
         btn.textContent = 'Syncing...';
         try {
           await loadAllFacultyData();
+          if (window.CollegeBuddyNotifications) {
+            window.CollegeBuddyNotifications.refresh();
+          }
           showToast('Faculty workspace synced with Supabase.', 'success');
         } finally {
           btn.disabled = false;

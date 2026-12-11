@@ -99,6 +99,10 @@
     authCtx = await window.CollegeBuddyAuth.requireRole('admin');
     if (!authCtx) return;
 
+    if (window.CollegeBuddyNotifications) {
+      window.CollegeBuddyNotifications.init(authCtx);
+    }
+
     const pillText = document.getElementById('supabase-pill-text');
     const displayName = authCtx.profile.full_name || authCtx.user.email || 'Admin';
     if (pillText) {
@@ -146,7 +150,12 @@
     // Account page quick triggers & console view sync
     document.getElementById('btn-account-add-student')?.addEventListener('click', () => openAddUserModal('student'));
     document.getElementById('btn-account-add-faculty')?.addEventListener('click', () => openAddUserModal('faculty'));
-    document.getElementById('btn-admin-account-refresh')?.addEventListener('click', () => loadAllAdminData());
+    document.getElementById('btn-admin-account-refresh')?.addEventListener('click', () => {
+      loadAllAdminData();
+      if (window.CollegeBuddyNotifications) {
+        window.CollegeBuddyNotifications.refresh();
+      }
+    });
 
     // Directory search
     document.getElementById('directory-search-input')?.addEventListener('input', (e) => {
@@ -181,7 +190,12 @@
     });
 
     document.getElementById('btn-refresh-feedback')?.addEventListener('click', () => loadAllAdminData());
-    document.getElementById('btn-refresh-all')?.addEventListener('click', () => loadAllAdminData());
+    document.getElementById('btn-refresh-all')?.addEventListener('click', () => {
+      loadAllAdminData();
+      if (window.CollegeBuddyNotifications) {
+        window.CollegeBuddyNotifications.refresh();
+      }
+    });
     document.getElementById('btn-export-feedback-csv')?.addEventListener('click', exportFeedbackCSV);
 
     // User directory tabs

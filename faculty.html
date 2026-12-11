@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="neo-brutalist.css">
+    <link rel="stylesheet" href="notifications.css">
     <style>
         .bp-metrics-grid {
             display: grid;
@@ -135,6 +136,26 @@
 
             <button type="button" id="btn-faculty-refresh" class="nb-btn nb-btn-dark nb-btn-sm bp-hide-xs" style="border-color: rgba(255,255,255,0.16);">Sync Workspace</button>
 
+            <div class="bp-notif-wrap">
+                <button type="button" id="bp-notification-trigger" class="bp-notif-btn" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false" aria-controls="bp-notification-panel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span id="bp-notification-badge" class="bp-notif-badge" hidden>0</span>
+                </button>
+                <div id="bp-notification-panel" class="bp-notif-panel" role="dialog" aria-label="Notifications" aria-hidden="true">
+                    <div class="bp-notif-panel-head">
+                        <div>
+                            <div class="bp-notif-panel-title">Notifications</div>
+                            <div id="bp-notification-unread-label" class="bp-notif-panel-sub">Loading...</div>
+                        </div>
+                        <button type="button" id="bp-notification-mark-all" class="bp-notif-mini-btn" disabled>Mark all read</button>
+                    </div>
+                    <div id="bp-notification-list" class="bp-notif-list" aria-live="polite"></div>
+                    <div class="bp-notif-panel-foot">
+                        <button type="button" id="bp-notification-view-all" class="bp-notif-view-all">View all notifications</button>
+                    </div>
+                </div>
+            </div>
+
             <div style="position: relative;">
                 <button type="button" id="bp-account-trigger" class="bp-account-btn" aria-expanded="false" aria-haspopup="true" aria-label="Open account menu">
                     <span id="faculty-avatar-initials" class="bp-avatar">FC</span>
@@ -207,6 +228,10 @@
 
         <div class="bp-sidebar-group-title">Account</div>
         <nav class="bp-sidebar-nav">
+            <button type="button" class="bp-nav-btn" data-bp-nav="notifications">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Notifications</span>
+            </button>
             <button type="button" class="bp-nav-btn" data-bp-nav="account">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
                 <span>My Account</span>
@@ -639,6 +664,37 @@
                 </div>
             </section>
 
+            <!-- VIEW 8: NOTIFICATIONS -->
+            <section id="notifications" class="bp-view" data-bp-view="notifications" data-bp-title="Notifications" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Faculty Activity Feed</div>
+                        <h2 class="bp-page-title">Notifications</h2>
+                        <p class="bp-page-subtitle">Admin announcements, academic updates, administrative instructions, and upcoming deadlines — kept in one place.</p>
+                    </div>
+                    <div class="bp-notif-page-actions">
+                        <button type="button" id="bp-notif-page-mark-all" class="nb-btn nb-btn-outline nb-btn-sm">Mark all read</button>
+                        <button type="button" id="bp-notif-page-clear" class="nb-btn nb-btn-danger nb-btn-sm">Clear all</button>
+                    </div>
+                </div>
+
+                <div class="bp-notif-page-toolbar">
+                    <div class="bp-notif-tabs" role="tablist" aria-label="Filter notifications">
+                        <button type="button" class="bp-notif-tab is-active" data-notif-filter="all" role="tab" aria-selected="true">All</button>
+                        <button type="button" class="bp-notif-tab" data-notif-filter="unread" role="tab" aria-selected="false">Unread <span id="bp-notif-tab-unread" class="bp-notif-tab-count">0</span></button>
+                    </div>
+                    <div class="bp-notif-page-meta">
+                        <span id="bp-notif-page-count">Loading notifications...</span>
+                    </div>
+                </div>
+
+                <div id="bp-notification-page-list" class="bp-notif-page-list" aria-live="polite"></div>
+
+                <div class="bp-notif-page-foot">
+                    <button type="button" id="bp-notif-load-more" class="nb-btn nb-btn-outline nb-btn-sm" hidden>Load more</button>
+                </div>
+            </section>
+
         </div>
     </main>
 
@@ -696,6 +752,7 @@
     <script src="supabase-config.js"></script>
     <script src="auth-guard.js"></script>
     <script src="console-ui.js"></script>
+    <script src="notifications.js"></script>
     <script src="faculty.js"></script>
     <script src="responsive-tables.js"></script>
 </body>

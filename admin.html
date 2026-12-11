@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="neo-brutalist.css">
+    <link rel="stylesheet" href="notifications.css">
     <style>
         .bp-metrics-grid {
             display: grid;
@@ -142,6 +143,26 @@
 
             <button type="button" id="btn-refresh-all" class="nb-btn nb-btn-dark nb-btn-sm bp-hide-xs" style="border-color: rgba(255,255,255,0.16);">Refresh Data</button>
 
+            <div class="bp-notif-wrap">
+                <button type="button" id="bp-notification-trigger" class="bp-notif-btn" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false" aria-controls="bp-notification-panel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span id="bp-notification-badge" class="bp-notif-badge" hidden>0</span>
+                </button>
+                <div id="bp-notification-panel" class="bp-notif-panel" role="dialog" aria-label="Notifications" aria-hidden="true">
+                    <div class="bp-notif-panel-head">
+                        <div>
+                            <div class="bp-notif-panel-title">Notifications</div>
+                            <div id="bp-notification-unread-label" class="bp-notif-panel-sub">Loading...</div>
+                        </div>
+                        <button type="button" id="bp-notification-mark-all" class="bp-notif-mini-btn" disabled>Mark all read</button>
+                    </div>
+                    <div id="bp-notification-list" class="bp-notif-list" aria-live="polite"></div>
+                    <div class="bp-notif-panel-foot">
+                        <button type="button" id="bp-notification-view-all" class="bp-notif-view-all">View all notifications</button>
+                    </div>
+                </div>
+            </div>
+
             <div style="position: relative;">
                 <button type="button" id="bp-account-trigger" class="bp-account-btn" aria-expanded="false" aria-haspopup="true" aria-label="Open account menu">
                     <span id="admin-avatar-initials" class="bp-avatar">AD</span>
@@ -197,10 +218,18 @@
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
                 <span>System Logs</span>
             </button>
+            <button type="button" class="bp-nav-btn" data-bp-nav="announcements">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                <span>Announcements</span>
+            </button>
         </nav>
 
         <div class="bp-sidebar-group-title">Account</div>
         <nav class="bp-sidebar-nav">
+            <button type="button" class="bp-nav-btn" data-bp-nav="notifications">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Notifications</span>
+            </button>
             <button type="button" class="bp-nav-btn" data-bp-nav="account">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
                 <span>My Account</span>
@@ -489,6 +518,110 @@
                 </div>
             </section>
 
+            <!-- VIEW 6: NOTIFICATIONS -->
+            <section id="notifications" class="bp-view" data-bp-view="notifications" data-bp-title="Notifications" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">System Activity Feed</div>
+                        <h2 class="bp-page-title">Notifications</h2>
+                        <p class="bp-page-subtitle">New feedback, student and faculty account activity, academic publishing, and platform announcements — kept in one place.</p>
+                    </div>
+                    <div class="bp-notif-page-actions">
+                        <button type="button" id="bp-notif-page-mark-all" class="nb-btn nb-btn-outline nb-btn-sm">Mark all read</button>
+                        <button type="button" id="bp-notif-page-clear" class="nb-btn nb-btn-danger nb-btn-sm">Clear all</button>
+                    </div>
+                </div>
+
+                <div class="bp-notif-page-toolbar">
+                    <div class="bp-notif-tabs" role="tablist" aria-label="Filter notifications">
+                        <button type="button" class="bp-notif-tab is-active" data-notif-filter="all" role="tab" aria-selected="true">All</button>
+                        <button type="button" class="bp-notif-tab" data-notif-filter="unread" role="tab" aria-selected="false">Unread <span id="bp-notif-tab-unread" class="bp-notif-tab-count">0</span></button>
+                    </div>
+                    <div class="bp-notif-page-meta">
+                        <label id="bp-notif-admin-scope" class="bp-notif-scope-toggle">
+                            <input type="checkbox" id="bp-notif-admin-all">
+                            <span>All system notifications</span>
+                        </label>
+                        <span id="bp-notif-page-count">Loading notifications...</span>
+                    </div>
+                </div>
+
+                <div id="bp-notification-page-list" class="bp-notif-page-list" aria-live="polite"></div>
+
+                <div class="bp-notif-page-foot">
+                    <button type="button" id="bp-notif-load-more" class="nb-btn nb-btn-outline nb-btn-sm" hidden>Load more</button>
+                </div>
+            </section>
+
+            <!-- VIEW 7: ANNOUNCEMENTS -->
+            <section id="announcements" class="bp-view" data-bp-view="announcements" data-bp-title="Announcements" hidden>
+                <div class="bp-page-header">
+                    <div>
+                        <div class="bp-page-eyebrow">Campus Communication</div>
+                        <h2 class="bp-page-title">Announcements</h2>
+                        <p class="bp-page-subtitle">Publish college announcements, academic updates, exam notices, instructions, and deadlines. Every notice fans out to the selected audience in realtime.</p>
+                    </div>
+                </div>
+
+                <div class="bp-notif-announce-grid">
+                    <form id="admin-announcement-form" class="nb-card">
+                        <h3 class="nb-h4 nb-mb-3">Compose Announcement</h3>
+
+                        <div class="nb-form-group">
+                            <label for="announcement-title" class="nb-label">Title *</label>
+                            <input type="text" id="announcement-title" class="nb-input" maxlength="140" placeholder="e.g., Mid-term examination schedule released" required>
+                        </div>
+
+                        <div class="cb-form-2col">
+                            <div class="nb-form-group">
+                                <label for="announcement-category" class="nb-label">Category</label>
+                                <select id="announcement-category" class="nb-select">
+                                    <option value="general">General</option>
+                                    <option value="academic">Academic</option>
+                                    <option value="exam">Exam</option>
+                                    <option value="deadline">Deadline</option>
+                                    <option value="instruction">Instruction</option>
+                                    <option value="platform">Platform</option>
+                                </select>
+                            </div>
+                            <div class="nb-form-group">
+                                <label for="announcement-audience" class="nb-label">Audience</label>
+                                <select id="announcement-audience" class="nb-select">
+                                    <option value="all">Everyone</option>
+                                    <option value="student">Students</option>
+                                    <option value="faculty">Faculty</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="nb-form-group">
+                            <label for="announcement-event-at" class="nb-label">Exam / Deadline / Event Date &amp; Time <span class="nb-text-muted nb-text-xs">(optional)</span></label>
+                            <input type="datetime-local" id="announcement-event-at" class="nb-input">
+                            <div class="nb-text-xs nb-text-muted" style="margin-top: 0.3rem;">Set this on exam or deadline notices to trigger an automatic 24-hour reminder.</div>
+                        </div>
+
+                        <div class="nb-form-group">
+                            <label for="announcement-body" class="nb-label">Message *</label>
+                            <textarea id="announcement-body" class="nb-textarea" rows="5" maxlength="3000" placeholder="Write the complete announcement..." required></textarea>
+                        </div>
+
+                        <div class="nb-flex" style="justify-content: flex-end;">
+                            <button type="submit" id="announcement-publish-btn" class="nb-btn nb-btn-primary nb-btn-sm">Publish Announcement</button>
+                        </div>
+                    </form>
+
+                    <div class="nb-card">
+                        <div class="nb-flex nb-justify-between nb-items-center nb-mb-3">
+                            <h3 class="nb-h4" style="margin: 0;">Recent Announcements</h3>
+                            <button type="button" id="announcement-refresh-btn" class="nb-btn nb-btn-outline nb-btn-sm">Refresh</button>
+                        </div>
+                        <div id="admin-announcement-list" class="bp-notif-announce-list">
+                            <div class="bp-notif-unavailable">Loading announcements...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
         </div>
     </main>
 
@@ -602,6 +735,7 @@
     <script src="supabase-config.js"></script>
     <script src="auth-guard.js"></script>
     <script src="console-ui.js"></script>
+    <script src="notifications.js"></script>
     <script src="admin.js"></script>
     <script src="responsive-tables.js"></script>
 </body>

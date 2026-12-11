@@ -1075,6 +1075,10 @@
     if (!auth) return;
     activeAuthContext = auth;
 
+    if (window.CollegeBuddyNotifications) {
+      window.CollegeBuddyNotifications.init(auth);
+    }
+
     const refreshBtns = [
       document.getElementById('btn-student-refresh'),
       document.getElementById('btn-student-mobile-refresh'),
@@ -1089,6 +1093,9 @@
         btn.textContent = 'Syncing...';
         try {
           await loadStudentWorkspace(activeAuthContext, true);
+          if (window.CollegeBuddyNotifications) {
+            window.CollegeBuddyNotifications.refresh();
+          }
         } finally {
           btn.disabled = false;
           btn.textContent = orig;
