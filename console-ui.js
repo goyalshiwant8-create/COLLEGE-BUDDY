@@ -2,6 +2,7 @@
  * College Buddy — BytePlus-Inspired Multi-View Console Shell (console-ui.js)
  * Handles:
  *   • Sidebar view switching (each module opens as a clean dedicated page view)
+ *   • Internal Back navigation (previous console view → dashboard fallback)
  *   • URL hash routing & browser Back/Forward synchronization
  *   • Mobile collapsible sidebar drawer + backdrop
  *   • Account dropdown menu in Topbar + dedicated My Account view shortcuts
@@ -11,12 +12,20 @@
   'use strict';
 
   var activeViewId = '';
+  var viewHistory = [];
+  var MAX_VIEW_HISTORY = 25;
 
   function getConsoleViews() {
     return Array.prototype.slice.call(document.querySelectorAll('.bp-view[data-bp-view]'));
   }
 
-  function switchView(viewId, updateHash) {
+  function getHomeViewId() {
+    var views = getConsoleViews();
+    var home = views.find(function (v) { return v.hasAttribute('data-bp-home'); }) || views[0];
+    return home ? home.getAttribute('data-bp-view') || '' : '';
+  }
+
+  function switchView(viewId, updateHash, options) {
     var views = getConsoleViews();
     if (!views.length) return false;
 
@@ -26,7 +35,17 @@
 
     if (!target) {
       target = views[0];
-      viewId = target.getAttribute('data-bp-view');
+    }
+    viewId = target.getAttribute('data-bp-view') || viewId;
+
+    // Track the view we are leaving so the header Back button can return to it.
+    if (!options || options.record !== false) {
+      if (activeViewId && viewId && activeViewId !== viewId) {
+        if (viewHistory[viewHistory.length - 1] !== activeViewId) {
+          viewHistory.push(activeViewId);
+          if (viewHistory.length > MAX_VIEW_HISTORY) viewHistory.shift();
+        }
+      }
     }
 
     activeViewId = viewId;
@@ -68,6 +87,32 @@
     // Ensure clean scroll to top of workspace page (never stuck scrolled halfway)
     window.scrollTo({ top: 0, behavior: 'auto' });
     return true;
+  }
+
+  function goBack() {
+    var views = getConsoleViews();
+    if (!views.length) return false;
+
+    var currentId = activeViewId;
+    var targetId = '';
+
+    // Walk our own view history; never touch browser history, so external or
+    // authentication pages can never be reached through the Back control.
+    while (viewHistory.length) {
+      var candidate = viewHistory.pop();
+      if (!candidate || candidate === currentId) continue;
+      if (views.some(function (v) { return v.getAttribute('data-bp-view') === candidate; })) {
+        targetId = candidate;
+        break;
+      }
+    }
+
+    // No previous console view (direct deep link, fresh load): go to dashboard.
+    if (!targetId) targetId = getHomeViewId();
+    if (!targetId) return false;
+
+    if (targetId === currentId) return true;
+    return switchView(targetId, true, { record: false });
   }
 
   function openMobileSidebar() {
@@ -122,6 +167,15 @@
       switchView(viewId, true);
     });
 
+    // Header Back control: previous console view, never browser history.
+    var backBtn = document.querySelector('[data-bp-back]');
+    if (backBtn) {
+      backBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        goBack();
+      });
+    }
+
     // Mobile sidebar drawer controls
     var mobileBtn = document.getElementById('bp-mobile-menu-btn');
     var backdrop = document.getElementById('bp-sidebar-backdrop');
@@ -165,7 +219,7 @@
 
     window.addEventListener('hashchange', function () {
       var hashView = (window.location.hash || '').replace(/^#/, '');
-      if (hashView) switchView(hashView, false);
+      if (hashView) switchView(hashView, false, { record: false });
     });
 
     // Initial active view from URL hash or first marked active view
@@ -213,6 +267,7 @@
 
   window.CollegeBuddyConsole = {
     switchView: switchView,
+    goBack: goBack,
     getActiveView: function () { return activeViewId; },
     closeMobileSidebar: closeMobileSidebar
   };
